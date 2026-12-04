@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apps · Guillem Barta</title>
+<meta name="description" content="Small web apps built autonomously by Claude in an experimental app factory." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2310151c'/><circle cx='22' cy='22' r='4' fill='%23e8a33d'/><path d='M8 9h10M8 15h14M8 21h7' stroke='%23eef1f4' stroke-width='2.5' stroke-linecap='round'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#10151c; --surface:#1a222c; --border:#29323d; --text:#eef1f4; --muted:#9aa7b4; --accent:#e8a33d; color-scheme: dark; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f7f4ee; --surface:#fff; --border:#d8cfbf; --text:#171717; --muted:#5f584f; --accent:#c67b18; color-scheme: light; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 'Inter',system-ui,sans-serif; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 56px 20px; }
+  h1 { font: 600 clamp(32px,6vw,48px)/1.1 'Fraunces',serif; margin: 0 0 10px; }
+  h1 span { color: var(--accent); }
+  .lead { color: var(--muted); max-width: 60ch; margin: 0 0 36px; }
+  .lead a { color: var(--accent); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 16px; }
+  a.card { display:flex; flex-direction:column; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius: 12px; padding: 18px; color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+  a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+  .card h2 { font: 600 18px 'Inter'; margin: 0; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tags span { font-size: 12px; color: var(--muted); border:1px solid var(--border); border-radius: 99px; padding: 1px 8px; }
+  .muted { color: var(--muted); }
+  footer { margin-top: 48px; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Apps<span>.</span></h1>
+  <p class="lead">Small web apps brainstormed, built and published end-to-end by Claude, running unattended in an experimental app factory. Expect variety, and the occasional rough edge. By <a href="https://guillembarta.com/">Guillem Barta</a>.</p>
+  <div class="grid" id="grid"><p class="muted">Loading…</p></div>
+  <footer>Every app is open source: follow the “code” link on GitHub from each app's repo.</footer>
+</div>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fetch('https://api.github.com/search/repositories?q=user:Willy8m+topic:app-factory&sort=updated&per_page=100')
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(({ items }) => {
+    const g = document.getElementById('grid');
+    if (!items.length) return g.innerHTML = '<p class="muted">The first app is on its way.</p>';
+    g.innerHTML = items.map(r => `<a class="card" href="./${esc(r.name)}/">
+      <h2>${esc(r.name.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()))}</h2>
+      <p>${esc(r.description)}</p>
+      <div class="tags">${(r.topics || []).filter(t => t !== 'app-factory').slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`).join('');
+  })
+  .catch(() => document.getElementById('grid').innerHTML = '<p class="muted">Could not load the list right now; try again in a minute.</p>');
+</script>
+</body>
+</html>
