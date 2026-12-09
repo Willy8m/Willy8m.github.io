@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Polyrhythm Wheel — see and hear rhythms collide</title>
+  <meta name="description" content="A playable polyrhythm toy: stack up to four rhythmic rings, toggle beats, and hear 3 against 2, clave and more spin together. Shareable by link." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1d2a'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23ff6b4a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%2320c4b0' stroke-width='3'/%3E%3Cpath d='M32 32 L32 6' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='10' r='5' fill='%23ff6b4a'/%3E%3Ccircle cx='32' cy='20' r='4' fill='%2320c4b0'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="var(--c0)" stroke-width="4"/><circle cx="32" cy="32" r="12" fill="none" stroke="var(--c1)" stroke-width="4"/><path d="M32 32 L32 6" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <h1>Polyrhythm Wheel</h1>
+    </div>
+    <p class="hint">Press <kbd>Space</kbd> or ▶ to play. Click dots on the wheel (or the chips) to switch beats on and off.</p>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="Rhythm wheel">
+      <canvas id="wheel" role="img" aria-label="Rotating rhythm wheel"></canvas>
+      <div class="center-label" aria-hidden="true"><span id="ratio">3 : 2</span><small id="grid"></small></div>
+    </section>
+
+    <section class="panel" aria-label="Controls">
+      <div class="transport">
+        <button id="play" class="play" aria-label="Play" title="Play / pause (Space)">
+          <svg id="playIcon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+        </button>
+        <div class="tempo">
+          <label for="cycle">Cycle length <output id="cycleOut">2.0 s</output></label>
+          <input id="cycle" type="range" min="1" max="8" step="0.1" value="2" />
+          <small id="pulse" class="muted"></small>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="preset" class="sr-only">Preset</label>
+        <select id="preset">
+          <option value="">Load a preset…</option>
+        </select>
+        <button id="share" class="ghost" title="Copy a link to this rhythm">Copy link</button>
+      </div>
+
+      <ol id="rings" class="rings" aria-label="Rings"></ol>
+      <button id="addRing" class="add">+ Add ring</button>
+      <p class="muted small">Tip: each ring splits one cycle into equal steps. Rings with different step counts drift against each other and only line up on the downbeat — that tension is a polyrhythm.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

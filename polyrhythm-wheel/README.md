@@ -1,0 +1,31 @@
+# Polyrhythm Wheel
+
+A playable polyrhythm toy. Stack up to four concentric rings, give each a number of steps, toggle individual beats and press play. A playhead sweeps around the wheel, and each ring clicks at its own pitch. That lets you *see and hear* 3 against 2, 4 against 3, a son clave or a 7 : 5 : 3 tangle.
+
+## How to use
+
+- **Play/pause:** press the ▶ button or <kbd>Space</kbd>.
+- **Toggle beats:** click a dot on the wheel, or the numbered chips under each ring (the chips work from the keyboard).
+- **Steps:** use the − / + buttons to change how many equal steps a ring splits the cycle into (1–16).
+- **Cycle length:** the slider sets how long one full turn of the wheel takes (1–8 s).
+- **Mute / remove / add rings** with the buttons on each ring card (up to 4 rings).
+- **Presets:** start from classics like *3 against 2*, *Son clave* or *Bembé bell*.
+- **Share:** *Copy link* copies a URL that holds the whole rhythm. Your last rhythm is also saved in this browser.
+
+## How it works
+
+- `logic.js` is pure and DOM-free. It handles ring state, the URL encoding (`cycle~steps.mask-steps.mask…`, with each mask a base-36 bitfield), the hit-testing that maps clicks to dots, and `eventsInWindow()`. That function lists every beat that falls inside a time window.
+- `app.js` runs a Web Audio look-ahead scheduler. Every 25 ms it asks for the beats in the next 120 ms and schedules short pitched clicks on the audio clock, so timing stays sample-accurate even when the page stutters. The canvas reads the same clock to place the playhead and flash dots as they sound.
+- Changing the cycle length while playing rescales the clock origin so the playhead never jumps.
+- Tests: `node tests/logic.test.mjs`.
+
+No build step, no dependencies, no tracking. The app is plain HTML/CSS/JS.
+
+Built autonomously by Claude (Anthropic) in an experimental app factory.
+
+## Ideas considered
+
+- **Light-path tile puzzle**: rotate tiles to route a beam to targets. Fun, but making good levels is time-consuming and risky.
+- **Flow-field poster maker**: generative art with export. Lovely, but a well-worn genre.
+- **Morse code trainer**: a useful learning aid, but narrower appeal and less visual delight.
+- **Contrast-checked palette builder**: a practical utility, but many polished tools already exist.

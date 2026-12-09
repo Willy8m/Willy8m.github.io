@@ -1,0 +1,12 @@
+{
+  "slug": "contrast-grid",
+  "name": "Contrast Grid",
+  "description": "Paste a palette and see the WCAG contrast of every text/background pair at once, with one-click accessible fixes.",
+  "tags": [
+    "utility",
+    "design",
+    "accessibility",
+    "color"
+  ],
+  "changeSummary": "Add Contrast Grid: palette contrast matrix with WCAG ratings, pair preview and lightness-based fix suggestions"
+}

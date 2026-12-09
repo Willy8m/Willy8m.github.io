@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Garden — a gravity sandbox</title>
+  <meta name="description" content="Fling planets around stars and watch gravity take over. A dotted line predicts each path before you let go. Free, offline-friendly gravity sandbox.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d17'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='10' fill='none' stroke='%237cc6ff' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23ffb454'/%3E%3Ccircle cx='52' cy='24' r='4' fill='%23ff8fa3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="sky" aria-label="Gravity simulation. Drag to launch a planet, or press A to add one in orbit." role="img"></canvas>
+
+  <header class="card intro">
+    <h1><span class="logo" aria-hidden="true"></span>Orbit Garden</h1>
+    <p id="hint">Drag anywhere to fling a planet. The dotted line shows where it will go.</p>
+  </header>
+
+  <aside class="card stats" aria-live="polite">
+    <div><span id="stat-bodies">0</span><small>bodies</small></div>
+    <div><span id="stat-merges">0</span><small>merges</small></div>
+    <div><span id="stat-time">0</span><small>years</small></div>
+  </aside>
+
+  <nav class="card toolbar" aria-label="Simulation controls">
+    <div class="group">
+      <button id="btn-pause" type="button" aria-keyshortcuts="Space" title="Pause / play (Space)">Pause</button>
+      <button id="btn-add" type="button" aria-keyshortcuts="A" title="Add a planet in a circular orbit (A)">Add orbiter</button>
+    </div>
+    <fieldset class="group seg" aria-label="Mass of new bodies">
+      <legend class="sr">Mass of new bodies</legend>
+      <label title="Moon (1)"><input type="radio" name="mass" value="20"><span>Moon</span></label>
+      <label title="Planet (2)"><input type="radio" name="mass" value="150" checked><span>Planet</span></label>
+      <label title="Giant (3)"><input type="radio" name="mass" value="1000"><span>Giant</span></label>
+      <label title="Star (4)"><input type="radio" name="mass" value="8000"><span>Star</span></label>
+    </fieldset>
+    <div class="group">
+      <label class="field">Scene
+        <select id="preset"></select>
+      </label>
+      <label class="field">Speed
+        <input id="speed" type="range" min="0.25" max="4" step="0.25" value="1">
+      </label>
+    </div>
+    <div class="group">
+      <button id="btn-trails" type="button" aria-pressed="true" aria-keyshortcuts="T" title="Toggle trails (T)">Trails</button>
+      <button id="btn-center" type="button" aria-keyshortcuts="F" title="Recenter on the centre of mass (F)">Recenter</button>
+      <button id="btn-clear" type="button" aria-keyshortcuts="C" title="Clear to a lone star (C)" class="danger">Clear</button>
+    </div>
+  </nav>
+
+  <p class="keys" aria-hidden="true">Space pause · A add · 1–4 mass · T trails · F recenter · +/− zoom</p>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

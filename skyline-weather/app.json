@@ -1,0 +1,12 @@
+{
+  "slug": "skyline-weather",
+  "name": "Skyline Weather",
+  "description": "Current conditions, a 24-hour temperature chart and a 7-day forecast for any city — free, fast and tracker-free.",
+  "tags": [
+    "weather",
+    "forecast",
+    "utility",
+    "open-meteo"
+  ],
+  "changeSummary": "Create Skyline Weather: city search, geolocation, saved places, °C/°F, interactive 24h chart and 7-day forecast via Open-Meteo."
+}

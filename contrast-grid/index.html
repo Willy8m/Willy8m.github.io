@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contrast Grid — check every color pair in your palette</title>
+  <meta name="description" content="Paste a palette and instantly see the WCAG contrast ratio of every text/background pair, with one-click accessible fixes." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='16' fill='%23111827'/%3E%3Crect x='16' width='16' height='16' fill='%23f59e0b'/%3E%3Crect y='16' width='16' height='16' fill='%23f8fafc'/%3E%3Crect x='16' y='16' width='16' height='16' fill='%232563eb'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div>
+        <h1>Contrast Grid</h1>
+        <p class="hint">Add or paste your colors. Every text-on-background pair gets a WCAG score below. Click a cell to see it up close and get a fix.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel palette" aria-labelledby="pal-h">
+      <div class="panel-head">
+        <h2 id="pal-h">Palette <span id="count" class="muted"></span></h2>
+        <div class="actions">
+          <button type="button" id="add" class="btn">+ Add color</button>
+          <button type="button" id="share" class="btn ghost">Copy link</button>
+          <button type="button" id="reset" class="btn ghost">Sample palette</button>
+          <button type="button" id="clear" class="btn ghost">Clear</button>
+        </div>
+      </div>
+      <ul id="swatches" class="swatches"></ul>
+      <form id="paste-form" class="paste">
+        <label for="paste">Paste colors (hex, rgb(), hsl() — from CSS, JSON, anywhere)</label>
+        <div class="paste-row">
+          <textarea id="paste" rows="2" placeholder="--primary: #2563eb; --bg: #f8fafc; rgb(17 24 39)…"></textarea>
+          <button type="submit" class="btn">Import</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="grid-h">
+      <div class="panel-head">
+        <h2 id="grid-h">Pairs</h2>
+        <div class="filters" role="radiogroup" aria-label="Filter pairs">
+          <label><input type="radio" name="filter" value="all" checked /> All</label>
+          <label><input type="radio" name="filter" value="aa" /> AA+ only</label>
+          <label><input type="radio" name="filter" value="aaa" /> AAA only</label>
+        </div>
+      </div>
+      <p class="muted small">Rows are <strong>text</strong> colors, columns are <strong>backgrounds</strong>. AA needs 4.5:1 for body text (3:1 for large text); AAA needs 7:1.</p>
+      <div id="grid-wrap" class="grid-wrap"></div>
+      <div id="stats" class="stats" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" id="detail" aria-labelledby="detail-h" hidden>
+      <div class="panel-head">
+        <h2 id="detail-h">Pair detail</h2>
+        <button type="button" id="swap" class="btn ghost">Swap ⇄</button>
+      </div>
+      <div class="detail-body">
+        <div id="preview" class="preview">
+          <p class="p-large">Large heading text</p>
+          <p class="p-body">Body copy at normal size. The quick brown fox jumps over the lazy dog.</p>
+          <p class="p-small">Small print and captions — 12px.</p>
+          <span class="p-btn">Button</span>
+        </div>
+        <div class="detail-info">
+          <p class="big-ratio"><span id="d-ratio"></span><span class="muted">:1</span></p>
+          <ul class="checks" id="d-checks"></ul>
+          <div id="d-fixes" class="fixes"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Ratios use the WCAG 2.x relative-luminance formula. Your palette is saved in this browser only.</p>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

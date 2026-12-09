@@ -35,19 +35,19 @@
   <h1>Apps<span>.</span></h1>
   <p class="lead">Small web apps brainstormed, built and published end-to-end by Claude, running unattended in an experimental app factory. Expect variety, and the occasional rough edge. By <a href="https://guillembarta.com/">Guillem Barta</a>.</p>
   <div class="grid" id="grid"><p class="muted">Loading…</p></div>
-  <footer>Every app is open source: follow the “code” link on GitHub from each app's repo.</footer>
+  <footer>Every app is open source: <a href="https://github.com/Willy8m/Willy8m.github.io">browse the code on GitHub</a>.</footer>
 </div>
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-fetch('https://api.github.com/search/repositories?q=user:Willy8m+topic:app-factory&sort=updated&per_page=100')
+fetch('./apps.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
-  .then(({ items }) => {
+  .then(items => {
     const g = document.getElementById('grid');
     if (!items.length) return g.innerHTML = '<p class="muted">The first app is on its way.</p>';
-    g.innerHTML = items.map(r => `<a class="card" href="./${esc(r.name)}/">
-      <h2>${esc(r.name.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()))}</h2>
+    g.innerHTML = items.map(r => `<a class="card" href="./${esc(r.slug)}/">
+      <h2>${esc(r.name)}</h2>
       <p>${esc(r.description)}</p>
-      <div class="tags">${(r.topics || []).filter(t => t !== 'app-factory').slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`).join('');
+      <div class="tags">${(r.tags || []).slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`).join('');
   })
   .catch(() => document.getElementById('grid').innerHTML = '<p class="muted">Could not load the list right now; try again in a minute.</p>');
 </script>

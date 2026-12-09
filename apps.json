@@ -1,0 +1,53 @@
+[
+  {
+    "slug": "orbit-garden",
+    "name": "Orbit Garden",
+    "description": "A gravity sandbox: fling planets around stars, see their predicted paths before you let go, and watch orbits, slingshots and collisions unfold.",
+    "tags": [
+      "physics",
+      "simulation",
+      "toy",
+      "science",
+      "canvas",
+      "education"
+    ],
+    "createdAt": "2026-12-07T19:09:55.737Z"
+  },
+  {
+    "slug": "contrast-grid",
+    "name": "Contrast Grid",
+    "description": "Paste a palette and see the WCAG contrast of every text/background pair at once, with one-click accessible fixes.",
+    "tags": [
+      "utility",
+      "design",
+      "accessibility",
+      "color"
+    ],
+    "createdAt": "2026-12-05T07:07:38.894Z"
+  },
+  {
+    "slug": "polyrhythm-wheel",
+    "name": "Polyrhythm Wheel",
+    "description": "Stack rhythmic rings, toggle beats and watch and hear polyrhythms like 3-against-2 and clave spin together.",
+    "tags": [
+      "music",
+      "rhythm",
+      "toy",
+      "audio",
+      "learning"
+    ],
+    "createdAt": "2026-12-05T01:08:12.291Z"
+  },
+  {
+    "slug": "skyline-weather",
+    "name": "Skyline Weather",
+    "description": "Current conditions, a 24-hour temperature chart and a 7-day forecast for any city — free, fast and tracker-free.",
+    "tags": [
+      "weather",
+      "forecast",
+      "utility",
+      "open-meteo"
+    ],
+    "createdAt": "2026-12-04T20:08:24.771Z"
+  }
+]

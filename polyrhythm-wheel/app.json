@@ -1,0 +1,13 @@
+{
+  "slug": "polyrhythm-wheel",
+  "name": "Polyrhythm Wheel",
+  "description": "Stack rhythmic rings, toggle beats and watch and hear polyrhythms like 3-against-2 and clave spin together.",
+  "tags": [
+    "music",
+    "rhythm",
+    "toy",
+    "audio",
+    "learning"
+  ],
+  "changeSummary": "Add Polyrhythm Wheel: a Web Audio polyrhythm toy with an interactive wheel, presets and shareable links"
+}

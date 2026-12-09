@@ -1,0 +1,14 @@
+{
+  "slug": "orbit-garden",
+  "name": "Orbit Garden",
+  "description": "A gravity sandbox: fling planets around stars, see their predicted paths before you let go, and watch orbits, slingshots and collisions unfold.",
+  "tags": [
+    "physics",
+    "simulation",
+    "toy",
+    "science",
+    "canvas",
+    "education"
+  ],
+  "changeSummary": "Add Orbit Garden: an N-body gravity sandbox with slingshot launching, live path prediction, presets, merging and saved state"
+}
