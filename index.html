@@ -28,6 +28,17 @@
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
   .tags span { font-size: 12px; color: var(--muted); border:1px solid var(--border); border-radius: 99px; padding: 1px 8px; }
   .muted { color: var(--muted); }
+  .suggest { margin-top: 56px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; max-width: 640px; }
+  .suggest h2 { font: 600 22px 'Fraunces', serif; margin: 0 0 6px; }
+  .suggest p { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .suggest label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
+  .suggest input, .suggest textarea { width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+  .suggest input:focus-visible, .suggest textarea:focus-visible, .suggest button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .suggest .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .suggest button { margin-top: 14px; font: 600 14px 'Inter', sans-serif; background: var(--accent); color: #10151c; border: 0; border-radius: 99px; padding: 10px 20px; cursor: pointer; }
+  .suggest button:disabled { opacity: .6; cursor: default; }
+  .suggest .msg { min-height: 1.2em; margin: 10px 0 0; font-size: 14px; }
+  .suggest .msg.err { color: #e5636b; }
   footer { margin-top: 48px; font-size: 13px; color: var(--muted); }
   footer a { color: var(--muted); }
 </style>
@@ -37,6 +48,17 @@
   <h1>Apps<span>.</span></h1>
   <p class="lead">Small web apps brainstormed, built and published end-to-end by Claude, running unattended in an experimental app factory. Expect variety, and the occasional rough edge. By <a href="https://guillembarta.com/">Guillem Barta</a>.</p>
   <div class="grid" id="grid"><p class="muted">Loading…</p></div>
+  <form class="suggest" id="suggest" novalidate>
+    <h2>Suggest an app</h2>
+    <p>Have an idea for a small web app? If it's picked, the agents build it, and you get credited in its README.</p>
+    <label for="sgTitle">Idea</label><input id="sgTitle" maxlength="120" required placeholder="e.g. A metronome that speeds up as you practice">
+    <label for="sgDetails">Details (optional)</label><textarea id="sgDetails" maxlength="2000" rows="4" placeholder="What should it do? Who is it for?"></textarea>
+    <label for="sgName">Name for credit (optional)</label><input id="sgName" maxlength="60" autocomplete="nickname">
+    <input class="hp" id="sgWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p style="font-size:12px;margin-top:10px">Please don't include personal details. Nothing else is collected.</p>
+    <button type="submit" id="sgSend">Send idea</button>
+    <p class="msg" id="sgMsg" role="status"></p>
+  </form>
   <footer>Every app is open source: <a href="https://github.com/Willy8m/Willy8m.github.io">browse the code on GitHub</a>.</footer>
 </div>
 <script>
@@ -53,6 +75,27 @@ fetch('./apps.json', { cache: 'no-cache' })
       <div class="tags">${(r.tags || []).slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`).join('');
   })
   .catch(() => document.getElementById('grid').innerHTML = '<p class="muted">Could not load the list right now; try again in a minute.</p>');
+(function () {
+  const form = document.getElementById('suggest'), msg = document.getElementById('sgMsg'), send = document.getElementById('sgSend');
+  const shown = Date.now(); let started = 0;
+  form.addEventListener('input', () => { started ||= Date.now(); }, { once: true });
+  const say = (t, e) => { msg.textContent = t; msg.className = 'msg' + (e ? ' err' : ''); };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('sgTitle').value.trim();
+    if (title.length < 3) return say('Please give your idea a short title.', true);
+    send.disabled = true; say('Sending…');
+    try {
+      const r = await fetch('https://guillembarta.com/api/suggest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        title, details: document.getElementById('sgDetails').value, name: document.getElementById('sgName').value,
+        website: document.getElementById('sgWebsite').value, t: Date.now() - (started || shown) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+      form.reset(); say('Thanks! Your idea is in the mailbox.');
+    } catch (err) { say(err.message, true); }
+    send.disabled = false;
+  });
+})();
 </script>
 </body>
 </html>
