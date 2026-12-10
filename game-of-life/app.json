@@ -1,0 +1,14 @@
+{
+  "slug": "game-of-life",
+  "name": "Conway's Game of Life",
+  "description": "Draw cells, drop in gliders, guns and oscillators, tweak the rules and watch Conway's cellular automaton come alive.",
+  "tags": [
+    "simulation",
+    "cellular-automaton",
+    "math",
+    "toy",
+    "canvas",
+    "education"
+  ],
+  "changeSummary": "Add Conway's Game of Life: zoomable canvas, pattern library, custom rules, RLE import/export"
+}

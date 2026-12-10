@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conway's Game of Life</title>
+  <meta name="description" content="An interactive Game of Life: draw cells, drop classic patterns, tweak the rules and watch gliders, guns and oscillators evolve.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Crect width='3' height='3' rx='.4' fill='%23122019'/%3E%3Cg fill='%2357e39b'%3E%3Crect x='1.05' y='.1' width='.8' height='.8' rx='.15'/%3E%3Crect x='2.1' y='1.1' width='.8' height='.8' rx='.15'/%3E%3Crect x='.1' y='2.1' width='.8' height='.8' rx='.15'/%3E%3Crect x='1.1' y='2.1' width='.8' height='.8' rx='.15'/%3E%3Crect x='2.1' y='2.1' width='.8' height='.8' rx='.15'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 3 3" aria-hidden="true"><g><rect x="1.05" y=".1" width=".8" height=".8" rx=".15"/><rect x="2.1" y="1.1" width=".8" height=".8" rx=".15"/><rect x=".1" y="2.1" width=".8" height=".8" rx=".15"/><rect x="1.1" y="2.1" width=".8" height=".8" rx=".15"/><rect x="2.1" y="2.1" width=".8" height=".8" rx=".15"/></g></svg>
+      <h1>Game of Life</h1>
+    </div>
+    <dl class="stats" aria-live="off">
+      <div><dt>Generation</dt><dd id="gen">0</dd></div>
+      <div><dt>Population</dt><dd id="pop">0</dd></div>
+      <div class="status-wrap"><dt>Status</dt><dd id="status">Paused</dd></div>
+    </dl>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage" aria-label="Life grid">
+      <canvas id="canvas" tabindex="0" aria-label="Game of Life grid. Click or drag to draw cells. Use the toolbar or keyboard shortcuts to control the simulation."></canvas>
+      <p class="hint" id="hint">Click or drag to draw cells, then press <kbd>Space</kbd> to play. Or pick a pattern on the right.</p>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoomOut" title="Zoom out (−)" aria-label="Zoom out">−</button>
+        <button type="button" id="zoomFit" title="Fit to screen (F)" aria-label="Fit to screen">Fit</button>
+        <button type="button" id="zoomIn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="transport" role="group" aria-label="Simulation">
+        <button type="button" id="play" class="primary" title="Play / pause (Space)"><span id="playLabel">Play</span></button>
+        <button type="button" id="step" title="Step one generation (N)">Step</button>
+        <button type="button" id="random" title="Random soup (R)">Random</button>
+        <button type="button" id="clear" title="Clear (C)">Clear</button>
+      </div>
+
+      <label class="field">
+        <span>Speed <output id="speedOut">12</output> gen/s</span>
+        <input type="range" id="speed" min="1" max="60" value="12">
+      </label>
+
+      <fieldset class="tools">
+        <legend>Tool</legend>
+        <label><input type="radio" name="tool" value="draw" checked> Draw</label>
+        <label><input type="radio" name="tool" value="erase"> Erase</label>
+        <label><input type="radio" name="tool" value="pan"> Pan</label>
+        <label><input type="radio" name="tool" value="stamp" id="stampTool" disabled> Stamp</label>
+      </fieldset>
+
+      <section class="patterns" aria-labelledby="patTitle">
+        <h2 id="patTitle">Patterns</h2>
+        <p class="small">Pick one, then click the grid to place it. <kbd>Q</kbd> rotates.</p>
+        <div id="patternList" class="pattern-list"></div>
+      </section>
+
+      <details class="settings" open>
+        <summary>World &amp; rules</summary>
+        <label class="field">
+          <span>Rule</span>
+          <select id="ruleSelect">
+            <option value="B3/S23">Conway — B3/S23</option>
+            <option value="B36/S23">HighLife — B36/S23</option>
+            <option value="B2/S">Seeds — B2/S</option>
+            <option value="B3678/S34678">Day &amp; Night — B3678/S34678</option>
+            <option value="B3/S012345678">Life without Death — B3/S012345678</option>
+            <option value="B1357/S1357">Replicator — B1357/S1357</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <label class="field" id="customRuleWrap" hidden>
+          <span>Custom rule (B…/S…)</span>
+          <input type="text" id="customRule" value="B3/S23" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Grid size</span>
+          <select id="sizeSelect">
+            <option value="64x40">Small — 64 × 40</option>
+            <option value="120x80" selected>Medium — 120 × 80</option>
+            <option value="200x130">Large — 200 × 130</option>
+            <option value="320x200">Huge — 320 × 200</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="wrap" checked> Wrap edges (torus)</label>
+        <label class="check"><input type="checkbox" id="trails" checked> Fading trails</label>
+        <label class="check"><input type="checkbox" id="gridLines" checked> Grid lines</label>
+        <label class="field">
+          <span>Random density <output id="densityOut">30</output>%</span>
+          <input type="range" id="density" min="5" max="80" value="30">
+        </label>
+      </details>
+
+      <div class="io" role="group" aria-label="Import and export">
+        <button type="button" id="importBtn">Import RLE</button>
+        <button type="button" id="exportBtn">Export RLE</button>
+      </div>
+
+      <details class="keys">
+        <summary>Keyboard shortcuts</summary>
+        <ul>
+          <li><kbd>Space</kbd> play / pause</li>
+          <li><kbd>N</kbd> or <kbd>→</kbd> step</li>
+          <li><kbd>R</kbd> random · <kbd>C</kbd> clear</li>
+          <li><kbd>D</kbd> draw · <kbd>E</kbd> erase · <kbd>P</kbd> pan</li>
+          <li><kbd>Q</kbd> rotate stamp · <kbd>Esc</kbd> cancel stamp</li>
+          <li><kbd>+</kbd> / <kbd>−</kbd> zoom · <kbd>F</kbd> fit</li>
+          <li><kbd>[</kbd> / <kbd>]</kbd> slower / faster</li>
+          <li>Wheel zooms, right- or middle-drag pans</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+
+  <dialog id="ioDialog">
+    <form method="dialog" class="dialog">
+      <h2 id="ioTitle">Import pattern</h2>
+      <p class="small" id="ioHelp">Paste RLE or plaintext (<code>.O.</code>) pattern text. It will be centred on the grid.</p>
+      <textarea id="ioText" rows="10" spellcheck="false" aria-labelledby="ioTitle"></textarea>
+      <p class="error" id="ioError" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="ioCopy" hidden>Copy</button>
+        <button type="button" id="ioLoad" class="primary">Load</button>
+        <button value="cancel">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
