@@ -1,0 +1,46 @@
+name: Thumbnails
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/thumb.jpg', '.github/**']
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: 'Space-separated app slugs to re-shoot (empty = all missing)'
+        required: false
+permissions:
+  contents: write
+concurrency: thumbnails
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --ignore-scripts playwright@1 >/dev/null
+          npx --prefix /tmp/pw playwright install --with-deps chromium
+      - name: Find changed apps
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "slugs=${{ inputs.slugs }}" >> "$GITHUB_OUTPUT"; exit 0; fi
+          before="${{ github.event.before }}"
+          if git cat-file -e "$before" 2>/dev/null; then
+            dirs=$(git diff --name-only "$before" "${{ github.sha }}" | grep / | cut -d/ -f1 | sort -u | while read d; do [ -f "$d/app.json" ] && echo "$d"; done | tr '\n' ' ')
+          fi
+          echo "slugs=$dirs" >> "$GITHUB_OUTPUT"
+      - name: Screenshot
+        run: |
+          cp .github/scripts/thumbs.mjs /tmp/pw/thumbs.mjs
+          node /tmp/pw/thumbs.mjs "$GITHUB_WORKSPACE" ${{ steps.changed.outputs.slugs }}
+      - name: Commit
+        run: |
+          git config user.name "Guillem Barta"
+          git config user.email "97833203+Willy8m@users.noreply.github.com"
+          git add -A '*/thumb.jpg' apps.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update thumbnails"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1

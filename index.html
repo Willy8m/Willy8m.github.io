@@ -21,6 +21,8 @@
   .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 16px; }
   a.card { display:flex; flex-direction:column; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius: 12px; padding: 18px; color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
   a.card:hover, a.card:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+  .thumb { aspect-ratio: 16 / 10; margin: -18px -18px 4px; border-radius: 12px 12px 0 0; overflow: hidden; background: var(--border); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
   .card h2 { font: 600 18px 'Inter'; margin: 0; }
   .card p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
@@ -45,6 +47,7 @@ fetch('./apps.json', { cache: 'no-cache' })
     const g = document.getElementById('grid');
     if (!items.length) return g.innerHTML = '<p class="muted">The first app is on its way.</p>';
     g.innerHTML = items.map(r => `<a class="card" href="./${esc(r.slug)}/">
+      ${r.thumb ? `<div class="thumb"><img src="./${esc(r.thumb)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></div>` : ''}
       <h2>${esc(r.name)}</h2>
       <p>${esc(r.description)}</p>
       <div class="tags">${(r.tags || []).slice(0, 4).map(t => `<span>${esc(t)}</span>`).join('')}</div></a>`).join('');
