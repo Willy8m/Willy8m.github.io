@@ -181,3 +181,26 @@ export function placeLabel(r) {
 }
 
 export const placeKey = (p) => `${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
+
+/** All hourly slots of one local date ("YYYY-MM-DD"), shaped like nextHours(). */
+export function dayHours(hourly, date) {
+  const out = [];
+  hourly.time.forEach((t, i) => {
+    if (t.slice(0, 10) !== date) return;
+    out.push({
+      time: t,
+      temp: hourly.temperature_2m[i],
+      pop: hourly.precipitation_probability?.[i] ?? null,
+      code: hourly.weather_code[i],
+      isDay: hourly.is_day?.[i] ?? 1,
+    });
+  });
+  return out;
+}
+
+/** Full weekday name for a date string, e.g. "Saturday". */
+export function longDayName(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  return `${names[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
+}

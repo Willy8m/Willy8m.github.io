@@ -37,7 +37,7 @@
   </nav>
 
   <main id="main">
-    <p class="hint" id="hint">Search a city or tap the location button — star a place to keep it handy.</p>
+    <p class="hint" id="hint">Search a city or tap the location button — star a place to keep it handy, tap a day for its hourly forecast.</p>
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <section class="card hero" id="hero" hidden aria-labelledby="placeName">
@@ -63,15 +63,16 @@
 
     <section class="card" id="hourlyCard" hidden aria-labelledby="hourlyTitle">
       <h2 id="hourlyTitle">Next 24 hours <span class="muted small">temperature</span></h2>
-      <div class="chart-wrap" id="chartWrap">
-        <svg id="chart" role="img" aria-labelledby="chartDesc"><desc id="chartDesc">Temperature over the next 24 hours</desc></svg>
+      <div class="chart-wrap" id="chartWrap" tabindex="0" aria-describedby="chartHelp">
+        <span class="sr-only" id="chartHelp">Use the left and right arrow keys to read individual hours.</span>
+        <svg id="chart" role="img" aria-label="Hourly temperature"><desc id="chartDesc">Temperature over the next 24 hours</desc></svg>
         <div class="tip" id="tip" hidden></div>
       </div>
       <ol class="hours" id="hours" aria-label="Hourly forecast"></ol>
     </section>
 
     <section class="card" id="dailyCard" hidden aria-labelledby="dailyTitle">
-      <h2 id="dailyTitle">7-day forecast</h2>
+      <h2 id="dailyTitle">7-day forecast <span class="muted small">tap a day for its hours</span></h2>
       <ol class="days" id="days"></ol>
     </section>
   </main>

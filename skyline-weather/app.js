@@ -17,6 +17,8 @@ const state = {
   data: null,
   temps: {}, // placeKey -> current temp (C) for chips
   hours: [],
+  day: 0, // selected day in the 7-day list; 0 = "next 24 hours"
+  fetchedAt: 0,
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -44,6 +46,7 @@ function setStatus(msg, { error = false, retry = false } = {}) {
 /* ---------- loading weather ---------- */
 let forecastCtl;
 async function loadPlace(place) {
+  if (W.placeKey(place) !== W.placeKey(state.place) || !state.data) state.day = 0;
   state.place = place;
   save(LS.last, place);
   forecastCtl?.abort();
@@ -53,6 +56,8 @@ async function loadPlace(place) {
   try {
     const data = await getJSON(W.forecastUrl(place.lat, place.lon), forecastCtl.signal);
     state.data = data;
+    state.fetchedAt = Date.now();
+    if (state.day >= (data.daily?.time.length || 0)) state.day = 0;
     state.temps[W.placeKey(place)] = data.current.temperature_2m;
     setStatus('');
     render();
@@ -103,26 +108,58 @@ function render() {
   $('star').setAttribute('aria-label', isSaved ? 'Remove from saved places' : 'Save this place');
   $('star').title = isSaved ? 'Remove from saved places' : 'Save this place';
 
-  state.hours = W.nextHours(d.hourly, cur.time, 24);
-  $('hours').innerHTML = state.hours.map((h, i) => {
-    const hd = W.describeCode(h.code);
-    return `<li><div class="h">${i === 0 ? 'Now' : W.fmtHour(h.time)}</div>${iconSvg(hd.kind, h.isDay, 32)}
-      <div class="t">${W.fmtTemp(h.temp, u)}</div><div class="pop">${h.pop ? h.pop + '%' : ''}</div>
-      <span class="sr-only">${hd.label}${h.pop ? `, ${h.pop}% chance of precipitation` : ''}</span></li>`;
-  }).join('');
-  drawChart();
+  renderHours();
 
-  $('days').innerHTML = W.dailyRows(today).map((r) => {
+  $('days').innerHTML = W.dailyRows(today).map((r, i) => {
     const dd = W.describeCode(r.code);
-    return `<li><span class="d">${r.name}</span>${iconSvg(dd.kind, 1, 32)}
+    const label = i === 0 ? 'Today: show the next 24 hours' : `Show hourly forecast for ${W.longDayName(r.date)}`;
+    return `<li><button type="button" class="day" data-day="${i}" aria-pressed="${i === state.day}" title="${label}"><span class="d">${r.name}</span>${iconSvg(dd.kind, 1, 32)}
       <span class="lo"><span class="sr-only">Low </span>${W.fmtTemp(r.min, u)}</span>
       <span class="bar" aria-hidden="true"><span style="left:${(r.from * 100).toFixed(1)}%;right:${((1 - r.to) * 100).toFixed(1)}%"></span></span>
       <span class="hi"><span class="sr-only">High </span>${W.fmtTemp(r.max, u)}</span>
-      <span class="pop">${r.pop ? r.pop + '%' : ''}</span><span class="sr-only">${dd.label}</span></li>`;
+      <span class="pop">${r.pop ? r.pop + '%' : ''}</span><span class="sr-only">${dd.label}${r.pop ? `, ${r.pop}% chance of precipitation` : ''}</span></button></li>`;
   }).join('');
 
   renderPlaces();
 }
+
+/** Hourly strip + chart: next 24h (day 0) or the selected day's 00–23h. */
+const hourLabel = (h, i) => (state.day === 0 && i === 0 ? 'Now' : W.fmtHour(h.time));
+function renderHours() {
+  const d = state.data;
+  const u = state.unit;
+  const date = d.daily.time[state.day];
+  state.hours = state.day === 0 ? W.nextHours(d.hourly, d.current.time, 24) : W.dayHours(d.hourly, date);
+  $('hourlyTitle').innerHTML = state.day === 0
+    ? 'Next 24 hours <span class="muted small">temperature &amp; chance of rain</span>'
+    : `${esc(W.longDayName(date))} <span class="muted small">hour by hour</span> <button type="button" class="link" id="backNow">Back to next 24 h</button>`;
+  $('hours').innerHTML = state.hours.map((h, i) => {
+    const hd = W.describeCode(h.code);
+    return `<li><div class="h">${hourLabel(h, i)}</div>${iconSvg(hd.kind, h.isDay, 32)}
+      <div class="t">${W.fmtTemp(h.temp, u)}</div><div class="pop">${h.pop ? h.pop + '%' : ''}</div>
+      <span class="sr-only">${hd.label}${h.pop ? `, ${h.pop}% chance of precipitation` : ''}</span></li>`;
+  }).join('');
+  $('hours').classList.toggle('day-view', state.day !== 0);
+  $('hours').scrollLeft = 0;
+  drawChart();
+  hideHover();
+}
+
+function selectDay(i) {
+  state.day = i;
+  document.querySelectorAll('#days .day').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.day === i)));
+  renderHours();
+}
+$('days').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-day]');
+  if (!b) return;
+  const i = +b.dataset.day;
+  selectDay(i === state.day ? 0 : i);
+  if (window.matchMedia('(max-width: 620px)').matches) $('hourlyCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('hourlyCard').addEventListener('click', (e) => {
+  if (e.target.closest('#backNow')) { selectDay(0); $('days').querySelector('[data-day="0"]')?.focus(); }
+});
 
 /* ---------- 24h chart (single series: no legend, title names it) ---------- */
 function drawChart() {
@@ -142,15 +179,24 @@ function drawChart() {
   const iMax = vals.indexOf(g.max), iMin = vals.indexOf(g.min);
   const valLabel = (i, above) =>
     `<text class="val" x="${pts[i].x}" y="${pts[i].y + (above ? -8 : 16)}" text-anchor="${i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'}">${Math.round(vals[i])}°</text>`;
-  const ticks = hours.map((h, i) => (i % 6 === 0 ? `<text class="lbl" x="${pts[i].x}" y="${height - 3}" text-anchor="${i === 0 ? 'start' : 'middle'}">${i === 0 ? 'Now' : W.fmtHour(h.time)}</text>` : '')).join('');
+  const ticks = hours.map((h, i) => (i % 6 === 0 ? `<text class="lbl" x="${pts[i].x}" y="${height - 3}" text-anchor="${i === 0 ? 'start' : 'middle'}">${hourLabel(h, i)}</text>` : '')).join('');
+  // Chance of precipitation as faint bars along the baseline (max 40% of plot height).
+  const barW = Math.max(2, Math.min(10, (g.step || 10) * 0.6));
+  const bars = hours.map((h, i) => {
+    if (!h.pop) return '';
+    const bh = (h.pop / 100) * (base * 0.4);
+    return `<rect class="pop-bar" x="${(pts[i].x - barW / 2).toFixed(1)}" y="${(base - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="1.5"/>`;
+  }).join('');
   const line = W.pathFrom(pts);
-  svg.innerHTML = `<desc id="chartDesc">Temperature over the next 24 hours, from ${Math.round(g.min)}° to ${Math.round(g.max)}°</desc>
+  svg.innerHTML = `<desc id="chartDesc">Hourly temperature, from ${Math.round(g.min)}° to ${Math.round(g.max)}°</desc>
     <line class="grid" x1="0" x2="${width}" y1="${base}" y2="${base}"/>
+    ${bars}
     <path class="area" d="${line} L${pts.at(-1).x} ${base} L${pts[0].x} ${base} Z"/>
     <path class="line" d="${line}"/>
     ${valLabel(iMax, true)}${iMin !== iMax ? valLabel(iMin, false) : ''}
     ${ticks}
     <g id="hover" visibility="hidden"><line class="cross" y1="0" y2="${base}"/><circle class="dot" r="5"/></g>`;
+  svg.setAttribute('aria-label', `Temperature ${state.day === 0 ? 'over the next 24 hours' : 'on ' + W.longDayName(state.data.daily.time[state.day])}, from ${Math.round(g.min)}° to ${Math.round(g.max)}°`);
   svg._pts = pts;
   svg._vals = vals;
 }
@@ -165,10 +211,12 @@ function chartHover(clientX) {
   for (let k = 1; k < pts.length; k++) if (Math.abs(pts[k].x - x) < Math.abs(pts[i].x - x)) i = k;
   showHover(i);
 }
+let hoverIdx = -1;
 function showHover(i) {
   const svg = $('chart');
   const p = svg._pts[i];
   const h = state.hours[i];
+  hoverIdx = i;
   const hov = svg.querySelector('#hover');
   hov.setAttribute('visibility', 'visible');
   hov.querySelector('line').setAttribute('x1', p.x);
@@ -177,13 +225,14 @@ function showHover(i) {
   hov.querySelector('circle').setAttribute('cy', p.y);
   const tip = $('tip');
   tip.hidden = false;
-  tip.innerHTML = `${i === 0 ? 'Now' : W.fmtHour(h.time)} · <b>${W.fmtTemp(h.temp, state.unit)}</b> · ${W.describeCode(h.code).label}${h.pop ? ` · ${h.pop}%` : ''}`;
+  tip.innerHTML = `${hourLabel(h, i)} · <b>${W.fmtTemp(h.temp, state.unit)}</b> · ${W.describeCode(h.code).label}${h.pop ? ` · ${h.pop}%` : ''}`;
   const w = $('chartWrap').clientWidth;
   const half = tip.offsetWidth / 2;
   tip.style.left = `${Math.min(Math.max(p.x, half), w - half)}px`;
   tip.style.top = `${p.y < 50 ? p.y + 14 : p.y - 46}px`;
 }
 function hideHover() {
+  hoverIdx = -1;
   $('tip').hidden = true;
   $('chart').querySelector('#hover')?.setAttribute('visibility', 'hidden');
 }
@@ -221,7 +270,6 @@ $('places').addEventListener('click', (e) => {
     state.places.splice(+del.dataset.del, 1);
     save(LS.places, state.places);
     render();
-    renderPlaces();
   }
 });
 
@@ -240,7 +288,6 @@ function setUnit(u) {
   save(LS.unit, u);
   document.querySelectorAll('.units button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.unit === u)));
   render();
-  renderPlaces();
 }
 document.querySelectorAll('.units button').forEach((b) => b.addEventListener('click', () => setUnit(b.dataset.unit)));
 
@@ -250,6 +297,7 @@ const list = $('suggest');
 let results = [];
 let active = -1;
 let searchTimer, searchCtl;
+let searchedTerm = '';
 
 function openList(open) {
   list.hidden = !open;
@@ -273,22 +321,26 @@ function choose(i) {
   q.blur();
   loadPlace({ name: W.placeLabel(r), lat: r.latitude, lon: r.longitude });
 }
+async function runSearch(term) {
+  searchCtl?.abort();
+  searchCtl = new AbortController();
+  try {
+    const d = await getJSON(W.geocodeUrl(term), searchCtl.signal);
+    results = d.results || [];
+    searchedTerm = term;
+    active = results.length ? 0 : -1;
+    results.length ? renderSuggest() : renderSuggest(`No places found for “${term}”.`);
+    return true;
+  } catch (e) {
+    if (e.name !== 'AbortError') renderSuggest('Search is unavailable right now.');
+    return false;
+  }
+}
 q.addEventListener('input', () => {
   clearTimeout(searchTimer);
   const term = q.value.trim();
-  if (term.length < 2) { results = []; openList(false); return; }
-  searchTimer = setTimeout(async () => {
-    searchCtl?.abort();
-    searchCtl = new AbortController();
-    try {
-      const d = await getJSON(W.geocodeUrl(term), searchCtl.signal);
-      results = d.results || [];
-      active = results.length ? 0 : -1;
-      results.length ? renderSuggest() : renderSuggest(`No places found for “${term}”.`);
-    } catch (e) {
-      if (e.name !== 'AbortError') renderSuggest('Search is unavailable right now.');
-    }
-  }, 250);
+  if (term.length < 2) { results = []; searchedTerm = ''; openList(false); return; }
+  searchTimer = setTimeout(() => runSearch(term), 250);
 });
 q.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -302,6 +354,14 @@ q.addEventListener('keydown', (e) => {
 });
 $('searchForm').addEventListener('submit', (e) => {
   e.preventDefault();
+  const term = q.value.trim();
+  if (term.length < 2) return;
+  // Enter pressed before the debounced search finished: search now, then take the top match.
+  if (term !== searchedTerm) {
+    clearTimeout(searchTimer);
+    runSearch(term).then((ok) => { if (ok && results.length && q.value.trim() === term) choose(0); });
+    return;
+  }
   if (results.length) choose(Math.max(active, 0));
 });
 list.addEventListener('mousedown', (e) => {
@@ -336,6 +396,20 @@ const wrap = $('chartWrap');
 wrap.addEventListener('pointermove', (e) => chartHover(e.clientX));
 wrap.addEventListener('pointerdown', (e) => chartHover(e.clientX));
 wrap.addEventListener('pointerleave', hideHover);
+wrap.addEventListener('keydown', (e) => {
+  const n = state.hours.length;
+  if (!n) return;
+  let i = hoverIdx;
+  if (e.key === 'ArrowRight') i = i < 0 ? 0 : Math.min(n - 1, i + 1);
+  else if (e.key === 'ArrowLeft') i = i < 0 ? n - 1 : Math.max(0, i - 1);
+  else if (e.key === 'Home') i = 0;
+  else if (e.key === 'End') i = n - 1;
+  else if (e.key === 'Escape') { hideHover(); return; }
+  else return;
+  e.preventDefault();
+  showHover(i);
+});
+wrap.addEventListener('blur', hideHover);
 let resizeRaf;
 new ResizeObserver(() => { cancelAnimationFrame(resizeRaf); resizeRaf = requestAnimationFrame(() => { if (state.hours.length) { drawChart(); hideHover(); } }); }).observe(wrap);
 
@@ -344,5 +418,12 @@ document.querySelectorAll('.units button').forEach((b) => b.setAttribute('aria-p
 renderPlaces();
 loadPlace(state.place);
 refreshChipTemps();
-// Refresh every 15 minutes while the tab is open.
-setInterval(() => { if (!document.hidden) loadPlace(state.place); }, 15 * 60 * 1000);
+// Refresh every 15 minutes while the tab is visible, and on return to a tab left open for longer.
+const STALE_MS = 15 * 60 * 1000;
+function refreshIfStale() {
+  if (document.hidden || Date.now() - state.fetchedAt < STALE_MS) return;
+  state.temps = {};
+  loadPlace(state.place).then(refreshChipTemps);
+}
+setInterval(refreshIfStale, 60 * 1000);
+document.addEventListener('visibilitychange', refreshIfStale);

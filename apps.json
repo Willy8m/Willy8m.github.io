@@ -59,14 +59,13 @@
   {
     "slug": "skyline-weather",
     "name": "Skyline Weather",
-    "description": "Current conditions, a 24-hour temperature chart and a 7-day forecast for any city — free, fast and tracker-free.",
+    "description": "Current conditions, a 24-hour temperature chart and a 7-day forecast for any city — tap a day to see it hour by hour. Free, fast and tracker-free.",
     "tags": [
       "weather",
       "forecast",
       "utility",
       "open-meteo"
     ],
-    "createdAt": "2026-12-04T20:08:24.771Z",
-    "thumb": "skyline-weather/thumb.jpg?v=mxhwkaqh"
+    "createdAt": "2026-12-04T20:08:24.771Z"
   }
 ]
