@@ -11,7 +11,8 @@
       "canvas",
       "education"
     ],
-    "createdAt": "2026-12-10T18:23:13.693Z"
+    "createdAt": "2026-12-10T18:23:13.693Z",
+    "thumb": "game-of-life/thumb.jpg?v=mxhwkaqh"
   },
   {
     "slug": "orbit-garden",
@@ -25,7 +26,8 @@
       "canvas",
       "education"
     ],
-    "createdAt": "2026-12-07T19:09:55.737Z"
+    "createdAt": "2026-12-07T19:09:55.737Z",
+    "thumb": "orbit-garden/thumb.jpg?v=mxhwkaqh"
   },
   {
     "slug": "contrast-grid",
@@ -37,7 +39,8 @@
       "accessibility",
       "color"
     ],
-    "createdAt": "2026-12-05T07:07:38.894Z"
+    "createdAt": "2026-12-05T07:07:38.894Z",
+    "thumb": "contrast-grid/thumb.jpg?v=mxhwkaqh"
   },
   {
     "slug": "polyrhythm-wheel",
@@ -50,7 +53,8 @@
       "audio",
       "learning"
     ],
-    "createdAt": "2026-12-05T01:08:12.291Z"
+    "createdAt": "2026-12-05T01:08:12.291Z",
+    "thumb": "polyrhythm-wheel/thumb.jpg?v=mxhwkaqh"
   },
   {
     "slug": "skyline-weather",
@@ -62,6 +66,7 @@
       "utility",
       "open-meteo"
     ],
-    "createdAt": "2026-12-04T20:08:24.771Z"
+    "createdAt": "2026-12-04T20:08:24.771Z",
+    "thumb": "skyline-weather/thumb.jpg?v=mxhwkaqh"
   }
 ]
