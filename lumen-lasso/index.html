@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lumen Lasso</title>
+  <meta name="description" content="An original arcade game: steer a firefly and cross its glowing trail to lasso drifting motes of light before the night swallows you.">
+  <meta name="theme-color" content="#0d0b24">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0b24'/%3E%3Cpath d='M14 40c0-14 10-24 22-24s16 10 10 18-20 10-22 2 8-14 16-10' fill='none' stroke='%23ffd36e' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='26' r='5' fill='%237df9d0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Lumen Lasso game field" role="img"></canvas>
+
+  <div class="topbar">
+    <button id="btnPause" class="icon" aria-label="Pause (P)" title="Pause (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <button id="btnMute" class="icon" aria-label="Mute sound (M)" title="Sound (M)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <section id="title" class="overlay show" aria-labelledby="t-h">
+    <div class="card">
+      <h1 id="t-h">Lumen <span>Lasso</span></h1>
+      <p class="how">Steer the firefly and <strong>cross your own trail</strong> to lasso the motes inside. Avoid the thorns.</p>
+      <ul class="legend">
+        <li><i class="dot mote"></i> motes: light &amp; points, more per loop = bigger combo</li>
+        <li><i class="dot sun"></i> suns: a big burst of light</li>
+        <li><i class="dot thorn"></i> thorns: they cut your trail and sting. Lasso them for a bonus</li>
+      </ul>
+      <button id="btnPlay" class="primary">Play</button>
+      <p class="keys">Arrows / WASD or mouse · drag on touch · P pause · R restart · M mute</p>
+      <p class="best" id="titleBest"></p>
+    </div>
+  </section>
+
+  <section id="paused" class="overlay" aria-labelledby="p-h">
+    <div class="card">
+      <h2 id="p-h">Paused</h2>
+      <button id="btnResume" class="primary">Resume</button>
+      <button id="btnRestart1">Restart</button>
+      <button id="btnHome">Title screen</button>
+    </div>
+  </section>
+
+  <section id="over" class="overlay" aria-labelledby="o-h">
+    <div class="card">
+      <h2 id="o-h">The night falls</h2>
+      <p class="final"><span id="finalScore">0</span><small>points</small></p>
+      <p id="overInfo" class="info"></p>
+      <button id="btnAgain" class="primary">Play again</button>
+    </div>
+  </section>
+
+  <div id="live" class="sr-only" aria-live="polite"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

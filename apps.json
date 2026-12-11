@@ -1,5 +1,17 @@
 [
   {
+    "slug": "lumen-lasso",
+    "name": "Lumen Lasso",
+    "description": "Steer a firefly and cross its glowing trail to lasso drifting motes of light before your light runs out, while dodging the thorns.",
+    "tags": [
+      "game",
+      "arcade",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-11T13:18:28.431Z"
+  },
+  {
     "slug": "nutri-basket",
     "name": "Nutri Basket",
     "description": "A shopping list of Spanish groceries that shows, with colour bars, how many days of your personal macro and micronutrient needs each product and the whole basket cover.",
