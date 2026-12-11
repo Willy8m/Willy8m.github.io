@@ -1,5 +1,18 @@
 [
   {
+    "slug": "spark-tether",
+    "name": "Spark Tether",
+    "description": "A one-button arcade climb: let go of a whirling spark at just the right moment to fling it to the next anchor before its light burns out.",
+    "tags": [
+      "game",
+      "arcade",
+      "one-button",
+      "canvas",
+      "web-audio"
+    ],
+    "createdAt": "2026-12-11T02:16:58.638Z"
+  },
+  {
     "slug": "game-of-life",
     "name": "Conway's Game of Life",
     "description": "Draw cells, drop in gliders, guns and oscillators, tweak the rules and watch Conway's cellular automaton come alive.",

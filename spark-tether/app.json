@@ -1,0 +1,13 @@
+{
+  "slug": "spark-tether",
+  "name": "Spark Tether",
+  "description": "A one-button arcade climb: let go of a whirling spark at just the right moment to fling it to the next anchor before its light burns out.",
+  "tags": [
+    "game",
+    "arcade",
+    "one-button",
+    "canvas",
+    "web-audio"
+  ],
+  "changeSummary": "Add Spark Tether, a one-button orbit-and-fling arcade climber with procedural anchors, combos, juice and node tests"
+}

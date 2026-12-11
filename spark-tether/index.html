@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spark Tether</title>
+<meta name="description" content="A one-button arcade climb: a spark whirls around glowing anchors — let go at the right moment to fling it to the next one before its anchor burns out.">
+<meta name="theme-color" content="#0d0b1e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0b1e'/%3E%3Ccircle cx='26' cy='40' r='14' fill='none' stroke='%234ee0c8' stroke-width='4'/%3E%3Ccircle cx='26' cy='40' r='4' fill='%234ee0c8'/%3E%3Ccircle cx='44' cy='20' r='7' fill='%23ffcf5a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Spark Tether game area"></canvas>
+
+<div class="hud" aria-live="polite">
+  <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause (P)" title="Pause (P)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+  </button>
+  <div class="score-box">
+    <div id="score" class="score">0</div>
+    <div id="combo" class="combo"></div>
+  </div>
+  <button id="muteBtn" class="icon-btn" type="button" aria-label="Mute (M)" title="Mute (M)" aria-pressed="false">
+    <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="panel">
+    <h1 id="ovTitle">Spark Tether</h1>
+    <p id="ovText" class="lead">Tap, click or press <kbd>Space</kbd> to let go — fling the spark to the next anchor before its light burns out.</p>
+    <div id="ovStats" class="stats" hidden></div>
+    <button id="ovPrimary" class="primary" type="button">Play</button>
+    <button id="ovSecondary" class="secondary" type="button" hidden>Restart</button>
+    <p class="keys"><kbd>Space</kbd> release · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+    <p id="ovBest" class="best"></p>
+  </div>
+</div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
