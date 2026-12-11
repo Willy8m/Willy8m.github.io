@@ -1,5 +1,18 @@
 [
   {
+    "slug": "nutri-basket",
+    "name": "Nutri Basket",
+    "description": "A shopping list of Spanish groceries that shows, with colour bars, how many days of your personal macro and micronutrient needs each product and the whole basket cover.",
+    "tags": [
+      "nutrition",
+      "shopping",
+      "health",
+      "spain",
+      "dataviz"
+    ],
+    "createdAt": "2026-12-11T08:17:45.023Z"
+  },
+  {
     "slug": "spark-tether",
     "name": "Spark Tether",
     "description": "A one-button arcade climb: let go of a whirling spark at just the right moment to fling it to the next anchor before its light burns out.",

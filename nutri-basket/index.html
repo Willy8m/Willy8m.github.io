@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutri Basket — nutrition-aware shopping list</title>
+<meta name="description" content="A shopping list of Spanish supermarket products that shows, with colour bars, how much of each macro- and micronutrient your basket covers and for how many days.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23215a43'/%3E%3Crect x='12' y='34' width='8' height='18' rx='3' fill='%23f59e0b'/%3E%3Crect x='24' y='22' width='8' height='30' rx='3' fill='%23e5484d'/%3E%3Crect x='36' y='28' width='8' height='24' rx='3' fill='%2312a594'/%3E%3Crect x='48' y='14' width='8' height='38' rx='3' fill='%238e4ec6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--brand)"/><rect x="12" y="34" width="8" height="18" rx="3" fill="#f59e0b"/><rect x="24" y="22" width="8" height="30" rx="3" fill="#e5484d"/><rect x="36" y="28" width="8" height="24" rx="3" fill="#12a594"/><rect x="48" y="14" width="8" height="38" rx="3" fill="#8e4ec6"/></svg>
+    <div>
+      <h1>Nutri Basket</h1>
+      <p class="tag">Shop by nutrients, not just by habit</p>
+    </div>
+  </div>
+  <button class="btn primary" id="profileBtn" type="button" aria-haspopup="dialog">
+    <span aria-hidden="true">👤</span> <span id="profileSummary">My needs</span>
+  </button>
+</header>
+
+<p class="hint" id="hint">Add products from the catalogue — the bars show how many days of <b>your</b> daily needs each item and the whole basket cover. Set your profile with <b>My needs</b>.</p>
+
+<main class="layout">
+  <section class="col-list" aria-labelledby="listTitle">
+    <section class="panel catalog" aria-labelledby="catTitle">
+      <div class="panel-head">
+        <h2 id="catTitle">Catalogue <span class="muted">· productos de España</span></h2>
+      </div>
+      <label class="search">
+        <span class="sr-only">Search products</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="search" type="search" placeholder="Search: lentejas, salmon, cheese…" autocomplete="off">
+      </label>
+      <div class="chips" id="cats" role="group" aria-label="Filter by category"></div>
+      <div class="catgrid" id="catalog"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="listTitle">
+      <div class="panel-head">
+        <h2 id="listTitle">Shopping list <span class="count" id="listCount"></span></h2>
+        <div class="head-actions">
+          <button class="btn ghost small" id="sampleBtn" type="button">Sample week</button>
+          <button class="btn ghost small" id="clearBtn" type="button">Clear</button>
+        </div>
+      </div>
+      <ul class="items" id="items"></ul>
+      <div class="empty" id="empty">
+        <div class="empty-art" aria-hidden="true">🧺</div>
+        <p><b>Your basket is empty.</b><br>Tap a product above to add one pack, or start from a balanced sample week.</p>
+        <button class="btn primary" id="sampleBtn2" type="button">Load a sample week</button>
+      </div>
+    </section>
+  </section>
+
+  <aside class="col-totals panel" aria-labelledby="totTitle">
+    <div class="panel-head">
+      <h2 id="totTitle">Basket totals</h2>
+      <label class="plan">Plan for
+        <input id="planDays" type="number" min="1" max="60" step="1" inputmode="numeric">
+        days</label>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="lg-tick"></i>1 day of needs</span>
+      <span><i class="lg-target"></i>plan target</span>
+      <span><i class="lg-limit"></i>limit — keep under</span>
+    </div>
+    <div id="totals"></div>
+    <p class="fine">Approximate values per 100 g from public food tables (BEDCA, USDA). Needs are estimates from EFSA/WHO reference intakes — not medical advice.</p>
+  </aside>
+</main>
+
+<dialog id="profileDlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="profileForm">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">My daily needs</h2>
+      <button class="icon-btn" value="cancel" type="submit" aria-label="Close">✕</button>
+    </div>
+    <div class="dlg-body">
+      <fieldset class="profile">
+        <legend>Your parameters</legend>
+        <div class="seg" role="radiogroup" aria-label="Sex">
+          <label><input type="radio" name="sex" value="f"><span>Female</span></label>
+          <label><input type="radio" name="sex" value="m"><span>Male</span></label>
+        </div>
+        <label>Age <span class="in"><input name="age" type="number" min="14" max="100" required><em>years</em></span></label>
+        <label>Weight <span class="in"><input name="weight" type="number" min="30" max="250" step="0.5" required><em>kg</em></span></label>
+        <label>Height <span class="in"><input name="height" type="number" min="120" max="230" required><em>cm</em></span></label>
+        <label class="wide">Activity <select name="pal" id="palSel"></select></label>
+        <label class="wide">People sharing this basket <span class="in"><input name="people" type="number" min="1" max="12" required><em>× needs</em></span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Per-person daily needs <span class="muted">— leave blank to use the estimate</span></legend>
+        <div class="needs-table" id="needsTable"></div>
+      </fieldset>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn ghost" type="button" id="resetOverrides">Reset custom values</button>
+      <button class="btn primary" value="save" type="submit" id="saveProfile">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

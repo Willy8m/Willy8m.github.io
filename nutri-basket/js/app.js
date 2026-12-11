@@ -1,0 +1,281 @@
+import { NUTRIENTS, GROUPS, ACTIVITY, DEFAULT_PROFILE, sanitizeProfile, computeNeeds, effectiveNeeds } from './nutrients.js';
+import { FOODS, FOODS_BY_ID, CATEGORIES, SAMPLE_BASKET } from './foods.js';
+import { itemNutrients, basketTotals, daysCovered, assess, fmtAmount, fmtDays } from './basket.js';
+
+const KEY = 'nutri-basket:v1';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NBY = Object.fromEntries(NUTRIENTS.map(n => [n.key, n]));
+const SHORT = { kcal: 'kcal', protein: 'Prot', carbs: 'Carb', sugars: 'Sug', fat: 'Fat', satfat: 'Sat', fiber: 'Fib', sodium: 'Na', potassium: 'K', calcium: 'Ca', iron: 'Fe', magnesium: 'Mg', zinc: 'Zn', vitA: 'A', vitC: 'C', vitD: 'D', vitE: 'E', b12: 'B12', folate: 'B9' };
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && Array.isArray(s.list)) {
+      return {
+        profile: sanitizeProfile(s.profile), overrides: s.overrides || {},
+        planDays: clampPlan(s.planDays),
+        list: s.list.filter(i => FOODS_BY_ID[i.id]).map(i => ({ id: i.id, grams: Math.max(0, +i.grams || 0), done: !!i.done })),
+        cat: s.cat || 'all', fresh: false,
+      };
+    }
+  } catch { /* ignore */ }
+  return { profile: { ...DEFAULT_PROFILE }, overrides: {}, planDays: 7, list: [], cat: 'all', fresh: true };
+}
+function clampPlan(v) { const n = Math.round(+v); return n >= 1 && n <= 60 ? n : 7; }
+let state = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...state, fresh: undefined })); } catch { /* quota */ } };
+
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- catalogue ---------- */
+let query = '';
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function renderCats() {
+  const all = [{ key: 'all', label: 'Todo', en: 'All', emoji: '🛒' }, ...CATEGORIES];
+  $('#cats').innerHTML = all.map(c => `<button type="button" class="chip" data-cat="${c.key}" aria-pressed="${state.cat === c.key}" title="${esc(c.en)}">${c.emoji} ${esc(c.label)}</button>`).join('');
+}
+function renderCatalog() {
+  const q = norm(query.trim());
+  const inList = Object.fromEntries(state.list.map(i => [i.id, i]));
+  const foods = FOODS.filter(f => (q ? norm(f.name + ' ' + f.en + ' ' + f.id).includes(q) : state.cat === 'all' || f.cat === state.cat));
+  $('#catalog').innerHTML = foods.length ? foods.map(f => {
+    const it = inList[f.id];
+    const packs = it ? Math.round(it.grams / f.pack * 10) / 10 : 0;
+    return `<button type="button" class="prod" data-add="${f.id}" aria-label="Add ${esc(f.name)} (${esc(f.en)}), ${esc(f.packLabel)}${it ? `, ${packs} in list` : ''}">
+      <span class="em" aria-hidden="true">${f.emoji}</span><span class="nm">${esc(f.name)}</span><span class="sub">${esc(f.packLabel)}</span>
+      ${it ? `<span class="badge" aria-hidden="true">${packs}</span>` : ''}</button>`;
+  }).join('') : `<p class="noresults">No product matches “${esc(query)}”.</p>`;
+}
+
+/* ---------- list ---------- */
+function addFood(id, grams) {
+  const f = FOODS_BY_ID[id]; if (!f) return;
+  const it = state.list.find(i => i.id === id);
+  if (it) { it.grams += grams ?? f.pack; it.done = false; } else state.list.unshift({ id, grams: grams ?? f.pack, done: false });
+  save(); render();
+  toast(`${f.emoji} ${f.name} added`);
+}
+
+function minibars(nut, needsDay) {
+  const CAP = 3; // bar height scale: 3 days of needs
+  let bars = '', labels = '', prevGroup = null;
+  for (const n of NUTRIENTS) {
+    const days = needsDay[n.key] > 0 ? nut[n.key] / needsDay[n.key] : 0;
+    const h = Math.min(days, CAP) / CAP * 100;
+    const gap = prevGroup && prevGroup !== n.group ? ' gap' : '';
+    prevGroup = n.group;
+    const tip = `${n.label}: ${fmtAmount(nut[n.key], n.unit)} · ${fmtDays(days)} of ${n.kind === 'limit' ? 'daily limit' : 'daily need'}`;
+    bars += `<span class="mb${days > CAP ? ' cap' : ''}${n.kind === 'limit' ? ' lim' : ''}${gap}" style="--c:${n.color};--h:${h.toFixed(1)}" title="${esc(tip)}"><i></i></span>`;
+    labels += `<span class="${gap.trim()}" aria-hidden="true">${SHORT[n.key]}</span>`;
+  }
+  return `<div class="minibars" style="--one:${(100 / CAP).toFixed(2)}" role="img" aria-label="Nutrient bars, dashed line marks one day of needs">${bars}</div><div class="mblabels">${labels}</div>`;
+}
+
+function richIn(nut, needsDay) {
+  const ranked = NUTRIENTS.filter(n => n.kind === 'target' && n.key !== 'kcal')
+    .map(n => ({ n, d: needsDay[n.key] > 0 ? nut[n.key] / needsDay[n.key] : 0 }))
+    .sort((a, b) => b.d - a.d).slice(0, 3).filter(x => x.d >= 0.1);
+  const e = needsDay.kcal > 0 ? nut.kcal / needsDay.kcal : 0;
+  const lim = NUTRIENTS.filter(n => n.kind === 'limit').map(n => ({ n, d: nut[n.key] / needsDay[n.key] })).filter(x => x.d >= 1).sort((a, b) => b.d - a.d)[0];
+  let s = `<span><b>${fmtDays(e)}</b> energy</span>`;
+  if (ranked.length) s += `<span>· rich in ${ranked.map(x => `<span><i class="dot" style="background:${x.n.color}"></i><b>${x.n.label}</b> ${fmtDays(x.d)}</span>`).join(', ')}</span>`;
+  if (lim) s += `<span>· ⚠ ${lim.n.label} ${fmtDays(lim.d)} of limit</span>`;
+  return s;
+}
+
+function renderList(needsDay) {
+  const ul = $('#items');
+  $('#empty').hidden = state.list.length > 0;
+  $('#clearBtn').hidden = !state.list.length;
+  $('#listCount').textContent = state.list.length ? String(state.list.length) : '';
+  ul.innerHTML = state.list.map((it, idx) => {
+    const f = FOODS_BY_ID[it.id];
+    const nut = itemNutrients(f, it.grams);
+    const packs = Math.round(it.grams / f.pack * 100) / 100;
+    return `<li class="item${it.done ? ' done' : ''}" data-idx="${idx}">
+      <div class="irow">
+        <input type="checkbox" class="check" data-act="done" ${it.done ? 'checked' : ''} aria-label="Got ${esc(f.name)}">
+        <span class="iem" aria-hidden="true">${f.emoji}</span>
+        <div class="ititle"><div class="iname">${esc(f.name)}</div><div class="ien">${esc(f.en)} · ${esc(f.packLabel)}</div></div>
+        <div class="qty">
+          <button type="button" data-act="dec" aria-label="One pack less">−</button>
+          <input type="number" min="0" step="any" inputmode="decimal" value="${Math.round(it.grams)}" data-act="grams" aria-label="Grams of ${esc(f.name)}"><em>g</em>
+          <button type="button" data-act="inc" aria-label="One pack more">+</button>
+        </div>
+        <span class="packs">${packs} × pack</span>
+        <button type="button" class="icon-btn" data-act="del" aria-label="Remove ${esc(f.name)}">✕</button>
+      </div>
+      <div class="rich">${richIn(nut, needsDay)}</div>
+      ${minibars(nut, needsDay)}
+    </li>`;
+  }).join('');
+}
+
+/* ---------- totals ---------- */
+function renderTotals(needsDay) {
+  const { totals, grams } = basketTotals(state.list, FOODS_BY_ID);
+  const days = daysCovered(totals, needsDay);
+  const plan = state.planDays;
+  const { gaps, over } = assess(days, plan);
+  const empty = !state.list.length;
+  const pill = (k, extra = '') => `<span class="pill" style="--c:${NBY[k].color}">${NBY[k].label} ${extra}</span>`;
+  $('#summary').innerHTML = `
+    <div class="stat"><div class="k">Energy covers</div><div class="v">${fmtDays(days.kcal).replace(' d', '')} <small>days</small></div></div>
+    <div class="stat"><div class="k">Basket</div><div class="v">${(grams / 1000).toFixed(1)} <small>kg · ${state.list.length} items</small></div></div>
+    <div class="stat wide"><div class="k">Short of ${plan} day${plan > 1 ? 's' : ''}</div><div class="pills">${empty ? '<span class="muted">Add products to see gaps.</span>' : gaps.length ? gaps.map(k => pill(k, fmtDays(days[k]))).join('') : '<span class="pill none">Every target covered 🎉</span>'}</div></div>
+    ${over.length ? `<div class="stat wide"><div class="k">Over the ${plan}-day limit</div><div class="pills">${over.map(k => pill(k, fmtDays(days[k]))).join('')}</div></div>` : ''}`;
+
+  const axisMax = Math.max(Math.ceil(plan * 1.5), plan + 2);
+  const step = axisMax <= 16 ? 1 : axisMax <= 40 ? 5 : 10;
+  const labelEvery = axisMax <= 12 ? (axisMax <= 8 ? 1 : 2) : step * (axisMax / step > 8 ? 2 : 1);
+  let scale = '';
+  for (let d = 0; d <= axisMax; d += labelEvery) scale += `<span style="left:${d / axisMax * 100}%">${d}${d === 0 ? '' : 'd'}</span>`;
+  const axis = `<div class="axis" aria-hidden="true"><span></span><div class="scale">${scale}</div><span></span></div>`;
+
+  let html = '', group = null;
+  for (const n of NUTRIENTS) {
+    if (n.group !== group) { group = n.group; html += `<div class="group-title">${GROUPS[group]}</div>${axis}`; }
+    const d = days[n.key];
+    const w = Math.min(d / axisMax, 1) * 100;
+    const isOver = n.kind === 'limit' && d > plan;
+    const isShort = n.kind === 'target' && d < plan && !empty;
+    const label = `${n.label}: ${fmtAmount(totals[n.key], n.unit)}, ${fmtDays(d).replace(' d', ' days')} of ${n.kind === 'limit' ? 'daily limit' : 'daily need'} (${fmtAmount(needsDay[n.key], n.unit)} per day)`;
+    html += `<div class="trow" role="img" aria-label="${esc(label)}">
+      <div class="tlabel" title="${esc(n.label)}"><i style="--c:${n.color}"></i>${esc(n.label)}${n.kind === 'limit' ? '<small>limit</small>' : ''}</div>
+      <div class="track${n.kind === 'limit' ? ' lim' : ''}${isOver ? ' over' : ''}" style="--c:${n.color};--step:${(100 / axisMax * step).toFixed(4)}%">
+        <div class="fill" style="width:${w.toFixed(2)}%"></div>
+        <div class="ticks"></div>
+        <div class="target" style="left:${(plan / axisMax * 100).toFixed(2)}%"></div>
+        ${d > axisMax ? '<span class="more">▸</span>' : ''}
+      </div>
+      <div class="tval"><b class="${isOver ? 'over' : isShort ? 'short' : ''}">${fmtDays(d)}</b><small>${fmtAmount(totals[n.key], n.unit)}</small></div>
+    </div>`;
+  }
+  $('#totals').innerHTML = html;
+}
+
+function renderProfileSummary() {
+  const p = state.profile;
+  const kcal = effectiveNeeds(p, state.overrides).kcal;
+  $('#profileSummary').textContent = `${p.people > 1 ? p.people + ' people · ' : ''}${Math.round(kcal).toLocaleString('en')} kcal/day`;
+}
+
+function render() {
+  const needsDay = effectiveNeeds(state.profile, state.overrides);
+  renderProfileSummary();
+  renderCatalog();
+  renderList(needsDay);
+  renderTotals(needsDay);
+}
+
+/* ---------- profile dialog ---------- */
+const dlg = $('#profileDlg');
+const form = $('#profileForm');
+$('#palSel').innerHTML = ACTIVITY.map(a => `<option value="${a.pal}">${esc(a.label)}</option>`).join('');
+
+function draftProfile() {
+  const fd = new FormData(form);
+  return sanitizeProfile({ sex: fd.get('sex'), age: fd.get('age'), weight: fd.get('weight'), height: fd.get('height'), pal: fd.get('pal'), people: fd.get('people') });
+}
+function renderNeedsTable(keepValues) {
+  const base = computeNeeds(draftProfile());
+  const prev = keepValues ? Object.fromEntries([...form.querySelectorAll('[data-need]')].map(i => [i.dataset.need, i.value])) : state.overrides;
+  $('#needsTable').innerHTML = NUTRIENTS.map(n => {
+    const v = prev[n.key] ?? '';
+    return `<label class="nrow"><span class="nl"><i style="--c:${n.color}"></i>${esc(n.label)}<small>${n.kind === 'limit' ? 'max' : 'estimate'} ${fmtAmount(base[n.key], n.unit)}</small></span>
+      <span class="in${v !== '' ? ' custom' : ''}"><input type="number" min="0" step="any" inputmode="decimal" data-need="${n.key}" placeholder="${base[n.key]}" value="${esc(v)}" aria-label="${esc(n.label)} per day in ${n.unit}"><em>${n.unit}</em></span></label>`;
+  }).join('');
+}
+function openProfile() {
+  const p = state.profile;
+  form.sex.value = p.sex; form.age.value = p.age; form.weight.value = p.weight; form.height.value = p.height; form.people.value = p.people;
+  const pal = ACTIVITY.reduce((a, b) => Math.abs(b.pal - p.pal) < Math.abs(a.pal - p.pal) ? b : a);
+  form.pal.value = String(pal.pal);
+  renderNeedsTable(false);
+  dlg.showModal();
+}
+form.addEventListener('input', (e) => {
+  if (e.target.dataset.need) { e.target.parentElement.classList.toggle('custom', e.target.value !== ''); return; }
+  const focused = document.activeElement;
+  renderNeedsTable(true);
+  if (focused && focused.isConnected) focused.focus();
+});
+form.addEventListener('change', (e) => { if (e.target.name) renderNeedsTable(true); });
+$('#resetOverrides').addEventListener('click', () => { form.querySelectorAll('[data-need]').forEach(i => { i.value = ''; i.parentElement.classList.remove('custom'); }); });
+dlg.addEventListener('close', () => {
+  if (dlg.returnValue !== 'save') return;
+  state.profile = draftProfile();
+  const ov = {};
+  form.querySelectorAll('[data-need]').forEach(i => { const v = parseFloat(i.value); if (v > 0) ov[i.dataset.need] = v; });
+  state.overrides = ov;
+  save(); render(); toast('Needs updated');
+});
+$('#saveProfile').addEventListener('click', (e) => {
+  if (!form.reportValidity()) { e.preventDefault(); return; }
+});
+
+/* ---------- events ---------- */
+$('#profileBtn').addEventListener('click', openProfile);
+$('#search').addEventListener('input', (e) => { query = e.target.value; renderCatalog(); });
+$('#search').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const first = $('#catalog [data-add]'); if (first) { addFood(first.dataset.add); } }
+  if (e.key === 'Escape') { e.target.value = ''; query = ''; renderCatalog(); }
+});
+$('#cats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  state.cat = b.dataset.cat; query = ''; $('#search').value = ''; save(); renderCats(); renderCatalog();
+});
+$('#catalog').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-add]'); if (!b) return;
+  const id = b.dataset.add; addFood(id);
+  const again = $(`#catalog [data-add="${id}"]`); if (again) again.focus();
+});
+function loadSample() {
+  if (state.list.length && !confirm('Replace your current list with the sample week?')) return;
+  const people = state.profile.people;
+  state.list = SAMPLE_BASKET.map(([id, g]) => ({ id, grams: g * people, done: false }));
+  state.planDays = 7; $('#planDays').value = 7;
+  save(); render(); toast('Sample week loaded — tweak it to fill the gaps');
+}
+$('#sampleBtn').addEventListener('click', loadSample);
+$('#sampleBtn2').addEventListener('click', loadSample);
+$('#clearBtn').addEventListener('click', () => { if (confirm('Remove every item from the list?')) { state.list = []; save(); render(); } });
+$('#planDays').addEventListener('change', (e) => { state.planDays = clampPlan(e.target.value); e.target.value = state.planDays; save(); render(); });
+
+const itemsEl = $('#items');
+itemsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const li = btn.closest('.item'); const idx = +li.dataset.idx; const it = state.list[idx]; if (!it) return;
+  const f = FOODS_BY_ID[it.id];
+  const act = btn.dataset.act;
+  if (act === 'inc') it.grams += f.pack;
+  else if (act === 'dec') it.grams = Math.max(0, it.grams - f.pack);
+  else if (act === 'del') state.list.splice(idx, 1);
+  else return;
+  if (act === 'dec' && it.grams === 0) state.list.splice(idx, 1);
+  save(); render();
+  const again = itemsEl.querySelector(`.item[data-idx="${idx}"] [data-act="${act}"]`);
+  if (again) again.focus(); else if (act !== 'inc') $('#search').focus();
+});
+itemsEl.addEventListener('change', (e) => {
+  const el = e.target; const li = el.closest('.item'); if (!li) return;
+  const it = state.list[+li.dataset.idx]; if (!it) return;
+  if (el.dataset.act === 'done') { it.done = el.checked; li.classList.toggle('done', it.done); save(); return; }
+  if (el.dataset.act === 'grams') {
+    const g = Math.max(0, parseFloat(el.value) || 0);
+    it.grams = Math.min(g, 100000);
+    save(); render();
+    const again = itemsEl.querySelector(`.item[data-idx="${li.dataset.idx}"] [data-act="grams"]`); if (again) again.focus();
+  }
+});
+
+/* ---------- boot ---------- */
+$('#planDays').value = state.planDays;
+renderCats();
+render();
+if (state.fresh) { save(); setTimeout(openProfile, 400); }
