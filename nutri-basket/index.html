@@ -23,7 +23,7 @@
   </button>
 </header>
 
-<p class="hint" id="hint">Add products from the catalogue — the bars show how many days of <b>your</b> daily needs each item and the whole basket cover. Set your profile with <b>My needs</b>.</p>
+<p class="hint" id="hint">Add products from the catalogue — the bars show how many days of <b>your</b> daily needs each item and the whole basket cover. Set your profile with <b>My needs</b>; <b>Complete your basket</b> suggests what to add to balance each day and the whole week.</p>
 
 <main class="layout">
   <section class="col-list" aria-labelledby="listTitle">
@@ -65,6 +65,18 @@
         days</label>
     </div>
     <div class="summary" id="summary"></div>
+    <section class="suggest" aria-labelledby="sugTitle">
+      <div class="sug-head">
+        <h3 id="sugTitle" tabindex="-1"><span aria-hidden="true">✨</span> Complete your basket</h3>
+        <div class="seg small" role="radiogroup" aria-label="Balance suggestions for">
+          <label><input type="radio" name="sugMode" value="day"><span>Each day</span></label>
+          <label><input type="radio" name="sugMode" value="plan"><span id="sugPlanLabel">Whole plan</span></label>
+        </div>
+      </div>
+      <p class="sug-note" id="sugNote"></p>
+      <ul class="sug-list" id="sugList"></ul>
+      <div class="sug-foot" id="sugFoot"></div>
+    </section>
     <div class="legend" aria-hidden="true">
       <span><i class="lg-tick"></i>1 day of needs</span>
       <span><i class="lg-target"></i>plan target</span>

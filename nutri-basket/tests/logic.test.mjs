@@ -1,8 +1,8 @@
 // Run: node tests/logic.test.mjs
 import assert from 'node:assert/strict';
 import { NUTRIENTS, computeNeeds, effectiveNeeds, sanitizeProfile } from '../js/nutrients.js';
-import { FOODS, FOODS_BY_ID, SAMPLE_BASKET } from '../js/foods.js';
-import { basketTotals, daysCovered, assess, itemNutrients, fmtAmount } from '../js/basket.js';
+import { FOODS, FOODS_BY_ID, SAMPLE_BASKET, portionOf } from '../js/foods.js';
+import { basketTotals, daysCovered, assess, itemNutrients, fmtAmount, suggestComplements, scaleTotals } from '../js/basket.js';
 
 for (const f of FOODS) {
   assert.equal(f.n.length, NUTRIENTS.length, f.id);
@@ -35,4 +35,23 @@ const a = assess(days, 7);
 assert.ok(a.gaps.includes('vitD') && !a.over.length);
 assert.equal(fmtAmount(1500, 'mg'), '1.5 g');
 assert.equal(fmtAmount(0, 'g'), '0 g');
-console.log('all logic tests passed');
+
+// complementary suggestions
+FOODS.forEach(f => assert.ok(portionOf(f) > 0 && portionOf(f) <= 300, f.id + " portion"));
+const needsF = computeNeeds(f);
+const poor = basketTotals([{ id: "pollo", grams: 500 }, { id: "arroz", grams: 1000 }, { id: "barra", grams: 750 }], FOODS_BY_ID).totals;
+const wk = suggestComplements({ totals: poor, needs: needsF, horizon: 7, foods: FOODS, amountOf: fd => [1, 2, 3, 4].map(k => k * portionOf(fd)), max: 5 });
+assert.ok(wk.picks.length >= 3, "weekly picks");
+assert.ok(wk.after.length > wk.before.length, "suggestions improve coverage");
+assert.equal(new Set(wk.picks.map(p => p.id)).size, wk.picks.length, "no duplicates");
+assert.ok(wk.picks.every(p => p.fills.length && FOODS_BY_ID[p.id]));
+assert.ok(!wk.picks.some(p => ["chorizo", "galletas", "chocolate"].includes(p.id)), "no limit-heavy picks");
+const dy = suggestComplements({ totals: scaleTotals(poor, 1 / 7), needs: needsF, horizon: 1, foods: FOODS, amountOf: portionOf, max: 4, exclude: ["espinacas"] });
+assert.ok(dy.picks.length && !dy.picks.some(p => p.id === "espinacas"), "exclude respected");
+assert.ok(dy.picks.every(p => p.grams === portionOf(FOODS_BY_ID[p.id])));
+// a basket that covers everything yields nothing to add
+const rich = scaleTotals(Object.fromEntries(Object.entries(needsF)), 10);
+const none = suggestComplements({ totals: rich, needs: needsF, horizon: 7, foods: FOODS, amountOf: portionOf });
+assert.equal(none.picks.length, 0); assert.equal(none.before.length, none.of);
+assert.equal(scaleTotals({ a: 2 }, 0.5).a, 1);
+console.log("all logic tests passed");

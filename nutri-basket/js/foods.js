@@ -79,3 +79,14 @@ export const SAMPLE_BASKET = [
   ['lentejas', 250], ['garbanzos', 400], ['semi', 2000], ['yogur', 500], ['huevos', 720], ['manchego', 250],
   ['pollo', 500], ['merluza', 500], ['sardinas', 120], ['aceite', 250], ['almendras', 200],
 ];
+
+// Typical single-serving size in grams, used for "per day" suggestions.
+const PORTION_BY_CAT = { veg: 200, fruit: 150, grain: 80, legume: 70, dairy: 200, meat: 125, fish: 125, pantry: 25 };
+const PORTION_BY_ID = {
+  ajo: 10, garbanzos: 150, manchego: 40, burgos: 60, huevos: 120, yogur: 125, jamon: 40, chorizo: 30,
+  sardinas: 120, atun: 80, mejillones: 150, aceite: 20, aceitunas: 30, almendras: 30, nueces: 30,
+  gazpacho: 250, chocolate: 20, zumo: 200, galletas: 30, barra: 80, integral: 80, avena: 50, aguacate: 100,
+};
+export function portionOf(food) {
+  return PORTION_BY_ID[food.id] ?? PORTION_BY_CAT[food.cat] ?? 100;
+}

@@ -15,7 +15,7 @@
   {
     "slug": "nutri-basket",
     "name": "Nutri Basket",
-    "description": "A shopping list of Spanish groceries that shows, with colour bars, how many days of your personal macro and micronutrient needs each product and the whole basket cover.",
+    "description": "A shopping list of Spanish groceries that shows, with colour bars, how many days of your personal macro and micronutrient needs each product and the whole basket cover, and suggests complementary products to balance each day and the week.",
     "tags": [
       "nutrition",
       "shopping",
@@ -23,8 +23,7 @@
       "spain",
       "dataviz"
     ],
-    "createdAt": "2026-12-11T08:17:45.023Z",
-    "thumb": "nutri-basket/thumb.jpg?v=mxiprqwp"
+    "createdAt": "2026-12-11T08:17:45.023Z"
   },
   {
     "slug": "spark-tether",

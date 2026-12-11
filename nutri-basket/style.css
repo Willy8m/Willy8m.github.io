@@ -157,6 +157,28 @@ h2 { font-size: 1.05rem; }
 .tval small { display: block; font-size: .68rem; color: var(--ink2); white-space: nowrap; }
 .fine { font-size: .72rem; color: var(--ink2); margin: 14px 0 0; }
 
+/* complementary suggestions */
+.suggest { border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); background: color-mix(in srgb, var(--brand) 6%, var(--card)); border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+.sug-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sug-head h3 { margin: 0; font-size: .98rem; }
+.seg.small span { padding: 4px 12px; font-size: .8rem; }
+.sug-note { font-size: .8rem; color: var(--ink2); margin: 8px 0; }
+.sug-note b { color: var(--ink); }
+.sug-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sug { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px 8px 10px; animation: pop .22s ease-out; }
+.sug .em { font-size: 1.4rem; }
+.sug .nm { font-weight: 650; font-size: .9rem; line-height: 1.2; }
+.sug .en { font-weight: 400; font-size: .78rem; color: var(--ink2); }
+.sug-act { display: flex; align-items: center; gap: 2px; }
+.sug .amt { font-size: .76rem; color: var(--ink2); }
+.sug .pills { margin-top: 3px; }
+.sug .pill { font-size: .7rem; padding: 1px 7px; }
+.sug .add { padding: 6px 12px; font-size: .82rem; }
+.sug-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: .78rem; color: var(--ink2); }
+.sug-foot:empty { display: none; }
+.linkish { font: inherit; border: 0; background: none; color: var(--brand); text-decoration: underline; cursor: pointer; padding: 0; }
+.sug-empty { font-size: .84rem; color: var(--ink2); padding: 4px 0; }
+
 /* dialog */
 dialog { border: 1px solid var(--line); border-radius: 20px; padding: 0; background: var(--card); color: var(--ink); width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 24px); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
 dialog::backdrop { background: rgba(10, 20, 14, .45); backdrop-filter: blur(2px); }
@@ -193,6 +215,8 @@ legend { font-weight: 700; font-size: .9rem; margin-bottom: 8px; padding: 0; }
   .axis, .trow { grid-template-columns: 84px 1fr 76px; gap: 6px; }
   .tlabel small { display: none; }
   .packs { display: none; }
+  .sug .en { display: none; }
+  .sug-act { flex-direction: column; }
   .brand h1 { font-size: 1.15rem; }
   .tag { display: none; }
 }

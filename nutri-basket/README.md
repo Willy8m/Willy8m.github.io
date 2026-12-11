@@ -6,12 +6,13 @@ A shopping list for products from Spanish supermarkets. It shows, with colour ba
 1. Open **My needs** and enter sex, age, weight, height, activity level and how many people share the basket. You get estimated daily needs. You can type your own value for any of the 19 nutrients.
 2. Tap products in the catalogue to add one pack each, or load the **Sample week**. You can search in Spanish or English, change grams with − / +, and tick items off as you shop.
 3. Each item shows 19 mini bars (macros · minerals · vitamins). The dashed line marks one day of needs.
-4. **Basket totals** shows one bar per nutrient, with a tick for every day of needs and a black mark at your plan target (7 days by default). It lists shortfalls, plus "limit" nutrients (sugars, saturated fat, sodium) that go over budget.
+4. **Complete your basket** (in the totals panel) suggests products that complement your list. Pick **Each day** to balance an average day (your basket ÷ plan days, one portion a day of each suggestion) or **Whole week / plan** to balance the full plan with a few portions a week. Each suggestion shows the amount and the nutrients it fills. Tap **+ Add**, **Add all**, or ✕ to see an alternative.
+5. **Basket totals** shows one bar per nutrient, with a tick for every day of needs and a black mark at your plan target (7 days by default). It lists shortfalls, plus "limit" nutrients (sugars, saturated fat, sodium) that go over budget.
 
 ## How it works
 - `js/foods.js`: 50 common Spanish products with approximate per-100 g values (from BEDCA and USDA tables) and typical pack sizes.
 - `js/nutrients.js`: nutrient definitions. Needs are estimated with Mifflin–St Jeor energy × activity factor and EFSA/WHO adult reference intakes, then multiplied by the number of people. Custom values replace the estimates.
-- `js/basket.js`: pure functions for totals, days covered and gap/limit checks. Tests: `node tests/logic.test.mjs`.
+- `js/basket.js`: pure functions for totals, days covered and gap/limit checks, plus `suggestComplements`, a greedy suggester. At each step it picks the product (and amount, from one portion upwards) that closes the most nutrient gaps, each capped at the horizon, minus penalties for pushing sugars, saturated fat, sodium or energy over budget. Typical portion sizes live in `js/foods.js`. Tests: `node tests/logic.test.mjs`.
 - Everything is saved in `localStorage`. There are no accounts and no network calls.
 
 Values are estimates, not medical advice.

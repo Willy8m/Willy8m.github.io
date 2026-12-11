@@ -1,6 +1,6 @@
 import { NUTRIENTS, GROUPS, ACTIVITY, DEFAULT_PROFILE, sanitizeProfile, computeNeeds, effectiveNeeds } from './nutrients.js';
-import { FOODS, FOODS_BY_ID, CATEGORIES, SAMPLE_BASKET } from './foods.js';
-import { itemNutrients, basketTotals, daysCovered, assess, fmtAmount, fmtDays } from './basket.js';
+import { FOODS, FOODS_BY_ID, CATEGORIES, SAMPLE_BASKET, portionOf } from './foods.js';
+import { itemNutrients, basketTotals, daysCovered, assess, fmtAmount, fmtDays, suggestComplements, scaleTotals } from './basket.js';
 
 const KEY = 'nutri-basket:v1';
 const $ = (s) => document.querySelector(s);
@@ -16,11 +16,11 @@ function load() {
         profile: sanitizeProfile(s.profile), overrides: s.overrides || {},
         planDays: clampPlan(s.planDays),
         list: s.list.filter(i => FOODS_BY_ID[i.id]).map(i => ({ id: i.id, grams: Math.max(0, +i.grams || 0), done: !!i.done })),
-        cat: s.cat || 'all', fresh: false,
+        cat: s.cat || 'all', sugMode: s.sugMode === 'plan' ? 'plan' : 'day', fresh: false,
       };
     }
   } catch { /* ignore */ }
-  return { profile: { ...DEFAULT_PROFILE }, overrides: {}, planDays: 7, list: [], cat: 'all', fresh: true };
+  return { profile: { ...DEFAULT_PROFILE }, overrides: {}, planDays: 7, list: [], cat: 'all', sugMode: 'day', fresh: true };
 }
 function clampPlan(v) { const n = Math.round(+v); return n >= 1 && n <= 60 ? n : 7; }
 let state = load();
@@ -159,6 +159,99 @@ function renderTotals(needsDay) {
   $('#totals').innerHTML = html;
 }
 
+/* ---------- complementary suggestions ---------- */
+const skipped = new Set(); // dismissed for this session only
+let lastSug = [];
+const roundG = (g) => (g >= 200 ? Math.round(g / 10) * 10 : Math.round(g));
+
+// Build suggestions for the current mode.
+//  day : balance an average day (basket ÷ plan days) with one portion a day.
+//  plan: balance the whole plan with 1…~4 portions a week per product.
+function buildSuggestions(needsDay) {
+  const plan = state.planDays;
+  const people = state.profile.people;
+  const { totals } = basketTotals(state.list, FOODS_BY_ID);
+  if (state.sugMode === 'day') {
+    const res = suggestComplements({
+      totals: scaleTotals(totals, 1 / plan), needs: needsDay, horizon: 1, foods: FOODS,
+      amountOf: (f) => portionOf(f) * people, max: 4, exclude: [...skipped],
+    });
+    res.picks = res.picks.map(p => ({ ...p, perDay: p.grams, grams: roundG(p.grams * plan) }));
+    return res;
+  }
+  const maxPortions = Math.max(1, Math.ceil(plan * 4 / 7));
+  const res = suggestComplements({
+    totals, needs: needsDay, horizon: plan, foods: FOODS, max: 5, exclude: [...skipped],
+    amountOf: (f) => Array.from({ length: maxPortions }, (_, i) => (i + 1) * portionOf(f) * people),
+  });
+  res.picks = res.picks.map(p => ({ ...p, grams: roundG(p.grams) }));
+  return res;
+}
+
+function renderSuggestions(needsDay) {
+  const plan = state.planDays;
+  document.querySelectorAll('[name="sugMode"]').forEach(r => { r.checked = r.value === state.sugMode; });
+  $('#sugPlanLabel').textContent = plan === 7 ? 'Whole week' : `Whole ${plan} day${plan > 1 ? 's' : ''}`;
+  const list = $('#sugList'), note = $('#sugNote'), foot = $('#sugFoot');
+  lastSug = [];
+  if (!state.list.length) {
+    note.innerHTML = 'Add a few products and you will get suggestions that fill the gaps of your basket — for a balanced day and a balanced week.';
+    list.innerHTML = ''; foot.innerHTML = ''; return;
+  }
+  const res = buildSuggestions(needsDay);
+  lastSug = res.picks;
+  const day = state.sugMode === 'day';
+  const scope = day ? 'an average day' : `the whole ${plan}-day plan`;
+  const missing = res.of - res.before.length;
+  if (!missing) note.innerHTML = `Your basket already covers every target for <b>${scope}</b>. 🎉`;
+  else if (!res.picks.length) note.innerHTML = `<b>${res.before.length}/${res.of}</b> targets covered for ${scope}. Nothing in the catalogue fills the rest without pushing sugar, salt or saturated fat over budget${skipped.size ? ' (some suggestions are hidden)' : ''}.`;
+  else note.innerHTML = `For ${scope} your basket covers <b>${res.before.length}/${res.of}</b> nutrient targets. Adding these brings it to <b>${res.after.length}/${res.of}</b>${day ? ' — one portion a day each' : ''}:`;
+  list.innerHTML = res.picks.map((p, i) => {
+    const f = FOODS_BY_ID[p.id];
+    const packs = Math.round(p.grams / f.pack * 10) / 10;
+    const amt = day
+      ? `${fmtAmount(p.perDay, 'g')} a day · ${fmtAmount(p.grams, 'g')} for ${plan} day${plan > 1 ? 's' : ''}`
+      : `${fmtAmount(p.grams, 'g')} · ≈ ${packs} × ${f.packLabel}`;
+    const fills = p.fills.map(k => `<span class="pill" style="--c:${NBY[k].color}">${NBY[k].label}</span>`).join('');
+    return `<li class="sug">
+      <span class="em" aria-hidden="true">${f.emoji}</span>
+      <div><div class="nm">${esc(f.name)} <span class="en">${esc(f.en)}</span></div>
+        <div class="amt">${amt}</div><div class="pills" aria-label="Fills">${fills}</div></div>
+      <div class="sug-act"><button type="button" class="btn primary small add" data-sug="${i}" aria-label="Add ${fmtAmount(p.grams, 'g')} of ${esc(f.name)} to the list">+ Add</button>
+      <button type="button" class="icon-btn" data-skip="${p.id}" aria-label="Not ${esc(f.name)}, suggest something else" title="Suggest something else">✕</button></div>
+    </li>`;
+  }).join('');
+  foot.innerHTML = (res.picks.length > 1 ? `<button type="button" class="btn ghost small" id="sugAll">Add all ${res.picks.length}</button>` : '<span></span>')
+    + (skipped.size ? `<button type="button" class="linkish" id="sugReset">Show ${skipped.size} hidden</button>` : '');
+}
+
+$('.suggest').addEventListener('change', (e) => {
+  if (e.target.name !== 'sugMode') return;
+  state.sugMode = e.target.value === 'plan' ? 'plan' : 'day'; save();
+  renderSuggestions(effectiveNeeds(state.profile, state.overrides));
+});
+$('.suggest').addEventListener('click', (e) => {
+  const add = e.target.closest('[data-sug]'), skip = e.target.closest('[data-skip]');
+  if (add) {
+    const p = lastSug[+add.dataset.sug]; if (!p) return;
+    addFood(p.id, p.grams);
+    const next = $('#sugList [data-sug]'); (next || $('#sugTitle')).focus?.();
+  } else if (skip) {
+    skipped.add(skip.dataset.skip);
+    renderSuggestions(effectiveNeeds(state.profile, state.overrides));
+    const next = $('#sugList [data-skip]'); if (next) next.focus();
+  } else if (e.target.id === 'sugAll') {
+    const n = lastSug.length;
+    for (const p of lastSug) {
+      const it = state.list.find(i => i.id === p.id);
+      if (it) { it.grams += p.grams; it.done = false; } else state.list.unshift({ id: p.id, grams: p.grams, done: false });
+    }
+    save(); render(); toast(`${n} complementary products added`);
+  } else if (e.target.id === 'sugReset') {
+    skipped.clear(); renderSuggestions(effectiveNeeds(state.profile, state.overrides));
+  }
+});
+
 function renderProfileSummary() {
   const p = state.profile;
   const kcal = effectiveNeeds(p, state.overrides).kcal;
@@ -171,6 +264,7 @@ function render() {
   renderCatalog();
   renderList(needsDay);
   renderTotals(needsDay);
+  renderSuggestions(needsDay);
 }
 
 /* ---------- profile dialog ---------- */
