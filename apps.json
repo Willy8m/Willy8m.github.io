@@ -1,5 +1,18 @@
 [
   {
+    "slug": "prism-warden",
+    "name": "Prism Warden",
+    "description": "Spin a four-colour prism ring so every incoming pulse meets its matching colour, with combos, healing sparks and steadily faster levels.",
+    "tags": [
+      "game",
+      "arcade",
+      "reflex",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-12T08:16:49.189Z"
+  },
+  {
     "slug": "lumen-lasso",
     "name": "Lumen Lasso",
     "description": "Steer a firefly and cross its glowing trail to lasso drifting motes of light, then spend your points on permanent upgrades between runs.",
