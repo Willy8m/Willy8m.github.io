@@ -10,6 +10,7 @@
   --c2: #c98410;
   --c3: #6a4ee8;
   --radius: 14px;
+  --chip-ink: #fff;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
 }
@@ -25,6 +26,7 @@
     --c1: #20c4b0;
     --c2: #f5b041;
     --c3: #9d88ff;
+    --chip-ink: #12131c;
   }
 }
 * { box-sizing: border-box; }
@@ -113,7 +115,12 @@ select {
   width: 26px; height: 26px; padding: 0; border-radius: 50%;
   border: 2px solid var(--rc); background: transparent; font-size: 0.7rem; color: var(--muted);
 }
-.chip[aria-pressed=true] { background: var(--rc); color: #fff; }
+.chip[aria-pressed=true] { background: var(--rc); color: var(--chip-ink); }
+.chip:hover { border-color: var(--rc); filter: brightness(1.08); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }
+.tools .stepper button { padding: 3px 9px; }
+.tools .hits { padding: 0 4px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stepper button[disabled] { opacity: .35; cursor: not-allowed; }
 .add { border-style: dashed; align-self: flex-start; }
 .add[disabled] { opacity: .45; cursor: not-allowed; }
 

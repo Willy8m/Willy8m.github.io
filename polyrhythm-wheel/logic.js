@@ -132,3 +132,20 @@ export const PRESETS = [
   preset('7 : 5 : 3', 4, 7, 5, 3),
   preset('Four-way', 4, 2, 3, 5, 7),
 ];
+
+/** Euclidean rhythm: spread `hits` onsets as evenly as possible over `steps`, first hit on step 0. */
+export function euclid(hits, steps) {
+  const n = clamp(Math.round(steps) || 1, MIN_STEPS, MAX_STEPS);
+  const k = clamp(Math.round(hits) || 0, 0, n);
+  return Array.from({ length: n }, (_, i) => (i * k) % n < k);
+}
+
+/** Rotate a pattern by `by` steps (positive = later in the cycle / clockwise). */
+export function rotatePattern(pattern, by) {
+  const n = pattern.length;
+  if (!n) return [];
+  const s = ((Math.round(by) % n) + n) % n;
+  return pattern.map((_, i) => pattern[(i - s + n) % n]);
+}
+
+export const hitCount = (ring) => ring.pattern.filter(Boolean).length;

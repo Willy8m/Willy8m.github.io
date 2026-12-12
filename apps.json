@@ -101,7 +101,7 @@
   {
     "slug": "polyrhythm-wheel",
     "name": "Polyrhythm Wheel",
-    "description": "Stack rhythmic rings, toggle beats and watch and hear polyrhythms like 3-against-2 and clave spin together.",
+    "description": "Stack rhythmic rings, spread hits Euclidean-style, rotate patterns and watch and hear polyrhythms like 3-against-2 and clave spin together.",
     "tags": [
       "music",
       "rhythm",
@@ -109,8 +109,7 @@
       "audio",
       "learning"
     ],
-    "createdAt": "2026-12-05T01:08:12.291Z",
-    "thumb": "polyrhythm-wheel/thumb.jpg?v=mxhwkaqh"
+    "createdAt": "2026-12-05T01:08:12.291Z"
   },
   {
     "slug": "skyline-weather",

@@ -54,3 +54,16 @@ assert.deepEqual(hit, { ring: 0, step: 0 });
 assert.equal(L.hitTest([L.makeRing(4)], 0, 0), null);
 
 console.log('all logic tests passed');
+
+// euclid + rotate
+const idx = (p) => p.map((on, i) => (on ? i : -1)).filter((i) => i >= 0);
+assert.deepEqual(idx(L.euclid(3, 8)), [0, 3, 6]);
+assert.deepEqual(idx(L.euclid(4, 16)), [0, 4, 8, 12]);
+assert.equal(L.euclid(5, 16).filter(Boolean).length, 5);
+assert.equal(L.euclid(0, 5).filter(Boolean).length, 0);
+assert.equal(L.euclid(9, 5).filter(Boolean).length, 5);
+assert.deepEqual(L.rotatePattern([true, false, false, false], 1), [false, true, false, false]);
+assert.deepEqual(L.rotatePattern([true, false, false, false], -1), [false, false, false, true]);
+assert.deepEqual(L.rotatePattern([true, true, false], 3), [true, true, false]);
+assert.equal(L.hitCount(L.makeRing(4, [1, 0, 1, 1])), 3);
+console.log('euclid/rotate tests passed');

@@ -7,6 +7,8 @@ A playable polyrhythm toy. Stack up to four concentric rings, give each a number
 - **Play/pause:** press the ▶ button or <kbd>Space</kbd>.
 - **Toggle beats:** click a dot on the wheel, or the numbered chips under each ring (the chips work from the keyboard).
 - **Steps:** use the − / + buttons to change how many equal steps a ring splits the cycle into (1–16).
+- **Hits (Euclidean spread):** the − / + "hits" control under each ring sets how many beats it plays and spreads them as evenly as possible. For example, 3 hits in 8 steps gives the tresillo and 5 in 16 a bossa-like bell.
+- **Rotate / Invert:** ↶ / ↷ shift a ring's pattern one step earlier or later. *Invert* swaps hits and rests.
 - **Cycle length:** the slider sets how long one full turn of the wheel takes (1–8 s).
 - **Mute / remove / add rings** with the buttons on each ring card (up to 4 rings).
 - **Presets:** start from classics like *3 against 2*, *Son clave* or *Bembé bell*.
@@ -16,6 +18,8 @@ A playable polyrhythm toy. Stack up to four concentric rings, give each a number
 
 - `logic.js` is pure and DOM-free. It handles ring state, the URL encoding (`cycle~steps.mask-steps.mask…`, with each mask a base-36 bitfield), the hit-testing that maps clicks to dots, and `eventsInWindow()`. That function lists every beat that falls inside a time window.
 - `app.js` runs a Web Audio look-ahead scheduler. Every 25 ms it asks for the beats in the next 120 ms and schedules short pitched clicks on the audio clock, so timing stays sample-accurate even when the page stutters. The canvas reads the same clock to place the playhead and flash dots as they sound.
+- `euclid(k, n)` places hit *i* wherever `(i·k) mod n < k`, a Bresenham-style even spread that always starts on the downbeat. `rotatePattern()` shifts it around the ring.
+- The scheduler never schedules beats in the past after a stall, so there are no click bursts. While the tab is hidden it looks further ahead (1.6 s), so throttled background timers don't cause audio gaps.
 - Changing the cycle length while playing rescales the clock origin so the playhead never jumps.
 - Tests: `node tests/logic.test.mjs`.
 

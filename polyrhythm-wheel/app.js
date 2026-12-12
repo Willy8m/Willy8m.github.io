@@ -2,12 +2,14 @@ import {
   MAX_RINGS, MIN_STEPS, MAX_STEPS, MIN_CYCLE, MAX_CYCLE, clamp,
   makeRing, resizeRing, eventsInWindow, combinedGrid, ratioLabel,
   encode, decode, ringRadius, stepAngle, hitTest, PRESETS,
+  euclid, rotatePattern, hitCount,
 } from './logic.js';
 
 const STORE_KEY = 'polyrhythm-wheel:v1';
 const PITCHES = [1046.5, 784, 587.3, 392]; // C6, G5, D5, G4
 const RING_NAMES = ['Ring 1 · high', 'Ring 2', 'Ring 3', 'Ring 4 · low'];
 const LOOKAHEAD = 0.12; // seconds of audio scheduled ahead
+const LOOKAHEAD_HIDDEN = 1.6; // background tabs throttle timers to ~1 s
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#wheel');
@@ -64,7 +66,11 @@ function click(t, ringIdx, accent) {
 
 function tick() {
   if (!playing) return;
-  const until = actx.currentTime + LOOKAHEAD;
+  const t = actx.currentTime;
+  // After a stall never schedule beats in the past (they would fire as a burst).
+  if (scheduledUntil < t) scheduledUntil = t;
+  const until = t + (document.hidden ? LOOKAHEAD_HIDDEN : LOOKAHEAD);
+  if (until <= scheduledUntil) return;
   for (const e of eventsInWindow(state.rings, cycleStart, state.cycle, scheduledUntil, until)) {
     click(e.t, e.ring, e.step === 0);
   }
@@ -74,9 +80,14 @@ function tick() {
 // Fallback clock when Web Audio is unavailable: visuals still run.
 const now = () => (actx ? actx.currentTime : performance.now() / 1000);
 
+let starting = false;
 async function play() {
-  ensureAudio();
-  if (actx && actx.state === 'suspended') await actx.resume();
+  if (playing || starting) return;
+  starting = true;
+  if (!ensureAudio() && !audioWarned) { audioWarned = true; toast('No Web Audio here — visuals only'); }
+  try { if (actx && actx.state === 'suspended') await actx.resume(); } catch { /* still animate */ }
+  starting = false;
+  clearInterval(timer);
   const t = now() + 0.05;
   cycleStart = t - pausedPhase * state.cycle;
   scheduledUntil = t;
@@ -84,13 +95,16 @@ async function play() {
   if (actx) timer = setInterval(tick, 25);
   updatePlayButton();
 }
+let audioWarned = false;
 function pause() {
+  if (!playing) return;
   pausedPhase = currentPhase();
   playing = false;
   clearInterval(timer);
   updatePlayButton();
 }
 const toggle = () => (playing ? pause() : play());
+document.addEventListener('visibilitychange', () => { if (playing && actx) tick(); });
 
 function currentPhase() {
   if (!playing) return pausedPhase;
@@ -253,6 +267,7 @@ function renderRings(focusId) {
     const li = document.createElement('li');
     li.className = 'ring' + (ring.muted ? ' muted-ring' : '');
     li.style.setProperty('--rc', `var(--c${r})`);
+    const hits = hitCount(ring);
     const chips = ring.pattern
       .map((on, i) => `<button class="chip" id="chip-${r}-${i}" data-act="step" data-i="${i}" aria-pressed="${on}" aria-label="${RING_NAMES[r]}, step ${i + 1}">${i + 1}</button>`)
       .join('');
@@ -267,7 +282,19 @@ function renderRings(focusId) {
         <button class="icon-btn" data-act="mute" id="mute-${r}" aria-pressed="${ring.muted}">${ring.muted ? 'Muted' : 'Mute'}</button>
         <button class="icon-btn" data-act="remove" aria-label="Remove ${RING_NAMES[r]}" title="Remove ring" ${state.rings.length <= 1 ? 'disabled' : ''}>✕</button>
       </div>
-      <div class="chips">${chips}</div>`;
+      <div class="chips">${chips}</div>
+      <div class="tools">
+        <span class="stepper" role="group" aria-label="Evenly spread hits for ${RING_NAMES[r]}" title="Spread this many hits evenly (Euclidean rhythm)">
+          <button data-act="hdec" id="hdec-${r}" aria-label="Fewer hits, spread evenly" ${hits <= 0 ? 'disabled' : ''}>−</button>
+          <span class="hits"><span aria-live="polite">${hits}</span> hits</span>
+          <button data-act="hinc" id="hinc-${r}" aria-label="More hits, spread evenly" ${hits >= ring.steps ? 'disabled' : ''}>+</button>
+        </span>
+        <span class="stepper" role="group" aria-label="Rotate ${RING_NAMES[r]}">
+          <button data-act="rotl" id="rotl-${r}" aria-label="Rotate pattern earlier" title="Rotate earlier">↶</button>
+          <button data-act="rotr" id="rotr-${r}" aria-label="Rotate pattern later" title="Rotate later">↷</button>
+        </span>
+        <button class="icon-btn" data-act="invert" id="invert-${r}" title="Swap hits and rests">Invert</button>
+      </div>`;
     li.addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-act]');
       if (!b || b.disabled) return;
@@ -279,6 +306,15 @@ function renderRings(focusId) {
         renderRings(b.id);
         return;
       }
+      if (act === 'hinc' || act === 'hdec') {
+        ring.pattern = euclid(hits + (act === 'hinc' ? 1 : -1), ring.steps);
+        persist(); renderRings(b.id); return;
+      }
+      if (act === 'rotl' || act === 'rotr') {
+        ring.pattern = rotatePattern(ring.pattern, act === 'rotr' ? 1 : -1);
+        persist(); renderRings(b.id); return;
+      }
+      if (act === 'invert') { ring.pattern = ring.pattern.map((on) => !on); persist(); renderRings(b.id); return; }
       if (act === 'mute') { ring.muted = !ring.muted; persist(); renderRings(b.id); return; }
       if (act === 'remove') { state.rings.splice(r, 1); persist(); renderRings('addRing'); }
     });
