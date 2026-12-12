@@ -1,4 +1,4 @@
-import { CFG, MOTE, THORN, SUN, EV, createGame, step, resize, worldSize } from './logic.js';
+import { CFG, MOTE, THORN, SUN, EV, createGame, step, resize, worldSize, UPGRADES, upgradeCost, normalizeSave, buyUpgrade, modsFromLevels } from './logic.js';
 import { sfx, unlock, isMuted, setMuted } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7,8 +7,12 @@ const ctx = canvas.getContext('2d');
 const BEST_KEY = 'lumen-lasso:best';
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const SAVE_KEY = 'lumen-lasso:upgrades';
 let best = 0;
 try { best = +localStorage.getItem(BEST_KEY) || 0; } catch { /* ignore */ }
+let save = normalizeSave(null);
+try { save = normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch { /* ignore */ }
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* ignore */ } }
 
 // ---------- view / sizing ----------
 let cssW = 0, cssH = 0, dpr = 1, scale = 1, bgLayer = null;
@@ -139,12 +143,54 @@ function show(name) {
   const btn = name && overlays[name].querySelector('button.primary');
   if (btn) btn.focus({ preventScroll: true });
 }
-function updateBestLabel() { $('titleBest').textContent = best > 0 ? `Best: ${best}` : ''; }
+function updateBestLabel() {
+  $('titleBest').textContent = best > 0 ? `Best: ${best}` : '';
+  const owned = UPGRADES.reduce((a, u) => a + (save.levels[u.id] || 0), 0);
+  $('titleBank').textContent = save.bank > 0 || owned > 0 ? `Bank ${save.bank} pts · ${owned} upgrade level${owned === 1 ? '' : 's'} owned · shop opens after each run` : '';
+}
+
+// ---------- upgrade shop (game-over screen) ----------
+function renderShop(flashId) {
+  $('bank').textContent = save.bank;
+  const list = $('shopList');
+  const focusedId = document.activeElement?.dataset?.up;
+  list.textContent = '';
+  for (const u of UPGRADES) {
+    const lv = save.levels[u.id] || 0, cost = upgradeCost(u, lv), maxed = lv >= u.max;
+    const li = document.createElement('li');
+    if (u.id === flashId) li.className = 'bought';
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = u.name;
+    const pips = document.createElement('span'); pips.className = 'pips'; pips.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < u.max; i++) { const p = document.createElement('i'); if (i < lv) p.className = 'on'; pips.append(p); }
+    nm.append(pips);
+    const ds = document.createElement('span'); ds.className = 'ds'; ds.textContent = `${u.desc} · level ${lv}/${u.max}`;
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.up = u.id;
+    const afford = !maxed && cost <= save.bank;
+    b.textContent = maxed ? 'Max' : `${cost} pts`;
+    b.disabled = !afford;
+    if (afford) b.classList.add('afford');
+    b.setAttribute('aria-label', maxed ? `${u.name}: maxed out` : `Buy ${u.name} level ${lv + 1} for ${cost} points${afford ? '' : ' (not enough points)'}`);
+    b.onclick = () => buy(u.id);
+    li.append(nm, b, ds);
+    list.append(li);
+  }
+  if (focusedId) {
+    const again = list.querySelector(`button[data-up="${focusedId}"]`);
+    (again && !again.disabled ? again : $('btnAgain')).focus({ preventScroll: true });
+  }
+}
+function buy(id) {
+  if (!buyUpgrade(save, id)) return;
+  persist(); sfx.sun();
+  const u = UPGRADES.find((x) => x.id === id);
+  $('live').textContent = `Bought ${u.name} level ${save.levels[id]}. ${save.bank} points left.`;
+  renderShop(id); updateBestLabel();
+}
 
 function start() {
   unlock(); sfx.start();
   const ws = worldSize(cssW, cssH);
-  game = createGame(ws.w, ws.h, seed++);
+  game = createGame(ws.w, ws.h, seed++, modsFromLevels(save.levels));
   for (const t of texts) t.life = 0;
   for (const f of flashes) f.life = 0;
   plife.fill(0);
@@ -160,6 +206,9 @@ function gameOver() {
   const isBest = game.score > best;
   if (isBest) { best = game.score; try { localStorage.setItem(BEST_KEY, String(best)); } catch { /* ignore */ } }
   $('finalScore').textContent = game.score;
+  save.bank += game.score; persist();
+  $('bankEarned').textContent = game.score > 0 ? `+${game.score} banked ·` : '';
+  renderShop();
   $('o-h').textContent = isBest && best > 0 ? 'New best!' : 'The night falls';
   const secs = Math.round(game.t);
   $('overInfo').textContent = `${game.loops} loops · biggest lasso ${game.bestLoop} · ${secs}s survived · best ${best}`;
@@ -258,7 +307,7 @@ function draw(dt, now) {
   ctx.globalCompositeOperation = 'lighter';
   ctx.lineCap = 'round';
   for (let i = 1; i < tr.n; i++) {
-    const age = (g.t - tr.ts[i]) / CFG.trailLife;
+    const age = (g.t - tr.ts[i]) / g.mods.trailLife;
     const a = 1 - age;
     if (a <= 0) continue;
     ctx.globalAlpha = a * 0.9;
@@ -369,7 +418,7 @@ function drawHud(g, now) {
   ctx.fillStyle = '#a9a3cf';
   ctx.fillText(`BEST ${Math.max(best, g.score)}`, pad, pad + (narrow ? 28 : 34));
   // hearts
-  for (let i = 0; i < CFG.hearts; i++) {
+  for (let i = 0; i < g.maxHearts; i++) {
     const x = pad + 8 + i * 22, y = pad + (narrow ? 56 : 64);
     ctx.fillStyle = i < g.hearts ? '#ff5c93' : 'rgba(255,255,255,0.15)';
     ctx.beginPath();

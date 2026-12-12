@@ -159,6 +159,62 @@ export class Trail {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Upgrades bought with banked points between runs
+
+export const UPGRADES = [
+  { id: 'trail', name: 'Long Glow', desc: 'Trail lasts +0.4 s', base: 250, grow: 1.7, max: 4 },
+  { id: 'drain', name: 'Slow Burn', desc: 'Light drains 8% slower', base: 300, grow: 1.75, max: 4 },
+  { id: 'mote', name: 'Rich Motes', desc: 'Motes give +2 light', base: 200, grow: 1.6, max: 4 },
+  { id: 'score', name: 'Golden Loops', desc: '+10% points per loop', base: 400, grow: 1.8, max: 5 },
+  { id: 'shield', name: 'Hardened Shell', desc: 'Invulnerable +0.4 s after a sting', base: 220, grow: 1.6, max: 3 },
+  { id: 'heart', name: 'Spare Heart', desc: 'Start with +1 heart', base: 900, grow: 2.2, max: 2 },
+];
+
+/** Cost of buying the next level of upgrade u when it currently has `level` levels (Infinity at max). */
+export function upgradeCost(u, level) {
+  if (level >= u.max) return Infinity;
+  return Math.round((u.base * Math.pow(u.grow, level)) / 10) * 10;
+}
+
+/** A fresh, or sanitised, persistent save: banked points and upgrade levels. */
+export function normalizeSave(raw) {
+  const s = { bank: 0, levels: {} };
+  if (raw && typeof raw === 'object') {
+    s.bank = Math.max(0, Math.floor(+raw.bank || 0));
+    for (const u of UPGRADES) {
+      const lv = Math.floor(+(raw.levels && raw.levels[u.id]) || 0);
+      s.levels[u.id] = Math.min(u.max, Math.max(0, lv));
+    }
+  } else for (const u of UPGRADES) s.levels[u.id] = 0;
+  return s;
+}
+
+/** Try to buy one level of upgrade `id`. Mutates save; returns true on success. */
+export function buyUpgrade(save, id) {
+  const u = UPGRADES.find((x) => x.id === id);
+  if (!u) return false;
+  const lv = save.levels[u.id] || 0;
+  const cost = upgradeCost(u, lv);
+  if (!(cost <= save.bank)) return false;
+  save.bank -= cost;
+  save.levels[u.id] = lv + 1;
+  return true;
+}
+
+/** Turn upgrade levels into per-run game modifiers. */
+export function modsFromLevels(levels = {}) {
+  const l = (id) => levels[id] || 0;
+  return {
+    trailLife: CFG.trailLife + 0.4 * l('trail'),
+    drainMul: Math.pow(0.92, l('drain')),
+    moteLight: CFG.moteLight + 2 * l('mote'),
+    scoreMul: 1 + 0.1 * l('score'),
+    invuln: CFG.invuln + 0.4 * l('shield'),
+    hearts: CFG.hearts + l('heart'),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
 // Game state
 
 export const EV = { CAPTURE: 1, CUT: 2, HURT: 3, OVER: 4, SPAWN_THORN: 5, MOTE: 6, THORN_POP: 7, SUN: 8 };
@@ -169,13 +225,13 @@ export function worldSize(viewW, viewH) {
   return { w: (viewW / s) * CFG.short, h: (viewH / s) * CFG.short };
 }
 
-export function createGame(w, h, seed = 1) {
+export function createGame(w, h, seed = 1, mods = modsFromLevels()) {
   const ents = [];
   for (let i = 0; i < CFG.maxEntities; i++) ents.push({ on: false, kind: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, age: 0, phase: 0 });
   const events = [];
   for (let i = 0; i < MAX_EVENTS; i++) events.push({ type: 0, x: 0, y: 0, a: 0, b: 0 });
   const g = {
-    w, h, rand: rng(seed), t: 0, score: 0, hearts: CFG.hearts, light: CFG.lightMax,
+    w, h, rand: rng(seed), t: 0, score: 0, hearts: mods.hearts, maxHearts: mods.hearts, light: CFG.lightMax, mods,
     x: w / 2, y: h / 2, hx: 1, hy: 0, invuln: 0, over: false, loops: 0, bestLoop: 0,
     trail: new Trail(), ents, events, evN: 0, spawnT: 0, thornT: 4,
   };
@@ -257,7 +313,7 @@ export function step(g, dt, input) {
 
   // trail
   const tr = g.trail;
-  tr.expire(g.t, CFG.trailLife);
+  tr.expire(g.t, g.mods.trailLife);
   let added = tr.n === 0;
   if (!added) {
     const lx = tr.xs[tr.n - 1] - g.x, ly = tr.ys[tr.n - 1] - g.y;
@@ -285,7 +341,7 @@ export function step(g, dt, input) {
     if (e.kind === THORN && e.age > 0.8) {
       const dx = e.x - g.x, dy = e.y - g.y, rr = e.r + pr - 3;
       if (g.invuln <= 0 && dx * dx + dy * dy < rr * rr) {
-        g.hearts--; g.invuln = CFG.invuln; tr.clear();
+        g.hearts--; g.invuln = g.mods.invuln; tr.clear();
         emit(g, EV.HURT, g.x, g.y, g.hearts);
         e.vx = -e.vx; e.vy = -e.vy;
         if (g.hearts <= 0) break;
@@ -297,7 +353,7 @@ export function step(g, dt, input) {
   }
 
   // light
-  g.light -= CFG.lightDrain * (0.85 + d * 0.15) * dt;
+  g.light -= CFG.lightDrain * g.mods.drainMul * (0.85 + d * 0.15) * dt;
   if (g.light <= 0 || g.hearts <= 0) {
     g.light = Math.max(0, g.light);
     g.over = true;
@@ -327,11 +383,11 @@ function capture(g) {
   }
   const n = m + th + su;
   if (n === 0) { emit(g, EV.CAPTURE, g.x, g.y, 0, 0); return; }
-  const pts = loopScore(m, th, su);
+  const pts = Math.round(loopScore(m, th, su) * g.mods.scoreMul);
   g.score += pts;
   g.loops++;
   if (n > g.bestLoop) g.bestLoop = n;
-  g.light = Math.min(CFG.lightMax, g.light + m * CFG.moteLight + su * CFG.sunLight + th * 4);
+  g.light = Math.min(CFG.lightMax, g.light + m * g.mods.moteLight + su * CFG.sunLight + th * 4);
   let cx = 0, cy = 0;
   for (let i = 0; i < tr.pn; i++) { cx += tr.px[i]; cy += tr.py[i]; }
   emit(g, EV.CAPTURE, cx / tr.pn, cy / tr.pn, n, pts);

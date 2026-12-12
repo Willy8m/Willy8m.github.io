@@ -33,6 +33,7 @@
       <button id="btnPlay" class="primary">Play</button>
       <p class="keys">Arrows / WASD or mouse · drag on touch · P pause · R restart · M mute</p>
       <p class="best" id="titleBest"></p>
+      <p class="keys" id="titleBank"></p>
     </div>
   </section>
 
@@ -50,6 +51,14 @@
       <h2 id="o-h">The night falls</h2>
       <p class="final"><span id="finalScore">0</span><small>points</small></p>
       <p id="overInfo" class="info"></p>
+      <div class="shop" aria-labelledby="s-h">
+        <div class="shop-head">
+          <h3 id="s-h">Upgrades</h3>
+          <p class="bank"><span id="bankEarned"></span> Bank: <strong id="bank">0</strong> pts</p>
+        </div>
+        <ul id="shopList" class="shop-list"></ul>
+        <p class="shop-hint">Every point you score is banked. Spend it here; upgrades last for all future runs.</p>
+      </div>
       <button id="btnAgain" class="primary">Play again</button>
     </div>
   </section>

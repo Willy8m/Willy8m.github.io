@@ -40,6 +40,7 @@ button.primary { background: var(--accent); color: #1d1840; border-color: transp
 button.primary:hover { filter: brightness(1.08); background: var(--accent); }
 
 .overlay { position: fixed; inset: 0; display: none; place-items: center; padding: 16px; z-index: 2; background: rgba(8, 6, 26, 0.35); }
+.card { max-height: calc(100dvh - 32px); overflow-y: auto; }
 .overlay.show { display: grid; animation: fade .25s ease-out; }
 @keyframes fade { from { opacity: 0; } }
 .card { width: min(440px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 24px; text-align: center;
@@ -58,5 +59,25 @@ h2 { margin: 0; font-size: 1.7rem; }
 .final { margin: 0; font-size: 3.4rem; font-weight: 800; line-height: 1; display: flex; flex-direction: column; color: var(--accent); }
 .final small { font-size: .9rem; font-weight: 500; color: var(--muted); }
 .info { margin: 0; color: var(--muted); }
+h3 { margin: 0; font-size: 1.05rem; }
+.shop { width: 100%; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 8px; text-align: left; }
+.shop-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.bank { margin: 0; font-size: .9rem; color: var(--muted); }
+.bank strong { color: var(--accent); font-size: 1.05rem; }
+.bank span { color: var(--mote); font-weight: 700; }
+@media (prefers-color-scheme: light) { .bank span { color: #0f8a68; } }
+.shop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.shop-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.shop-list .nm { font-weight: 700; font-size: .95rem; }
+.shop-list .ds { grid-column: 1; font-size: .8rem; color: var(--muted); }
+.pips { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: 1px; }
+.pips i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--accent); }
+.pips i.on { background: var(--accent); }
+.shop-list button { grid-row: 1 / span 2; grid-column: 2; padding: 6px 12px; font-size: .85rem; font-weight: 700; white-space: nowrap; min-height: 36px; }
+.shop-list button.afford { background: var(--accent); color: #1d1840; border-color: transparent; }
+.shop-list button:disabled { opacity: .5; cursor: default; transform: none; }
+.shop-list li.bought { animation: bought .5s ease-out; }
+@keyframes bought { from { background: rgba(125, 249, 208, .35); } }
+.shop-hint { margin: 0; font-size: .78rem; color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .overlay.show { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .overlay.show, .shop-list li.bought { animation: none; } }

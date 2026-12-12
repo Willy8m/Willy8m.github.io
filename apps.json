@@ -2,15 +2,15 @@
   {
     "slug": "lumen-lasso",
     "name": "Lumen Lasso",
-    "description": "Steer a firefly and cross its glowing trail to lasso drifting motes of light before your light runs out, while dodging the thorns.",
+    "description": "Steer a firefly and cross its glowing trail to lasso drifting motes of light, then spend your points on permanent upgrades between runs.",
     "tags": [
       "game",
       "arcade",
       "canvas",
-      "touch"
+      "touch",
+      "upgrades"
     ],
-    "createdAt": "2026-12-11T13:18:28.431Z",
-    "thumb": "lumen-lasso/thumb.jpg?v=mxj0ii5d"
+    "createdAt": "2026-12-11T13:18:28.431Z"
   },
   {
     "slug": "nutri-basket",
