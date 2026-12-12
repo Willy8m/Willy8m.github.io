@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuse Lattice</title>
+<meta name="description" content="A chain-reaction puzzle: charge fuse nodes until they burst and fire sparks that set off their neighbours. Clear the lattice with as few taps as you can.">
+<meta name="theme-color" content="#12101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312101f'/%3E%3Cpath d='M32 8v48M8 32h48' stroke='%23ffd166' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23ff4d6d'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23fff3d6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud" aria-label="Game status">
+    <div class="stat"><span class="label">Level</span><span id="level" class="value">1</span></div>
+    <div class="stat taps"><span class="label">Taps</span><span id="taps" class="value">7</span></div>
+    <div class="stat"><span class="label">Score</span><span id="score" class="value">0</span></div>
+    <div class="stat best"><span class="label">Best</span><span id="best" class="value">0</span></div>
+    <div class="buttons">
+      <button id="btn-mute" class="icon" type="button" aria-label="Mute sound" title="Sound (M)">🔊</button>
+      <button id="btn-restart" class="icon" type="button" aria-label="Restart run" title="Restart (R)">↻</button>
+      <button id="btn-pause" class="icon" type="button" aria-label="Pause" title="Pause (P)">❚❚</button>
+    </div>
+  </header>
+
+  <div id="stage" class="stage">
+    <canvas id="board" aria-label="Game board. Use arrow keys to move the cursor and Space to charge a node."></canvas>
+    <p id="hint" class="hint">Tap a node to charge it · at 4 it bursts and its sparks charge the next nodes</p>
+
+    <section id="screen-title" class="overlay" aria-labelledby="t-title">
+      <div class="card">
+        <h1 id="t-title">Fuse <span>Lattice</span></h1>
+        <p class="lead">Tap a node to add charge. At four it bursts and fires sparks in four directions, charging whatever they hit. Clear the board before your taps run out.</p>
+        <ul class="rules">
+          <li><b>Long chains</b> score more and refund taps (10+ bursts = +1).</li>
+          <li><b>Clearing</b> a lattice earns bonus taps for the next one.</li>
+        </ul>
+        <button id="btn-start" class="primary" type="button">Play</button>
+        <p class="keys">Keys: arrows + Space · P pause · R restart · M mute</p>
+        <p id="title-best" class="small"></p>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="overlay hidden" aria-labelledby="p-title">
+      <div class="card">
+        <h2 id="p-title">Paused</h2>
+        <button id="btn-resume" class="primary" type="button">Resume</button>
+        <button id="btn-restart2" class="secondary" type="button">Restart run</button>
+      </div>
+    </section>
+
+    <section id="screen-over" class="overlay hidden" aria-labelledby="o-title">
+      <div class="card">
+        <h2 id="o-title">Out of taps</h2>
+        <p id="over-stats" class="lead"></p>
+        <p id="over-best" class="small"></p>
+        <button id="btn-again" class="primary" type="button">Play again</button>
+      </div>
+    </section>
+
+    <div id="banner" class="banner" aria-live="polite"></div>
+  </div>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
