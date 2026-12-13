@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tally Tide — a number-path game against the rising sea</title>
+<meta name="description" content="Trace paths of pebbles that add up to the target number before the tide rises over the board. Longer paths push the sea back further.">
+<meta name="theme-color" content="#0d2a33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d2a33'/%3E%3Cpath d='M0 44q8-6 16 0t16 0 16 0 16 0v20H0z' fill='%2337b3b0'/%3E%3Ccircle cx='32' cy='26' r='14' fill='%23f4b860'/%3E%3Ctext x='32' y='32' font-family='sans-serif' font-weight='700' font-size='17' text-anchor='middle' fill='%230d2a33'%3E10%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud" aria-live="polite">
+    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="target"><span class="lbl">Make</span><span id="target" class="val big">10</span><span id="sum" class="sum">&nbsp;</span></div>
+    <div class="stat right"><span class="lbl">Level <b id="level">1</b></span><span class="best">Best <b id="best">0</b></span></div>
+  </header>
+  <div class="progress" aria-hidden="true"><div id="prog"></div></div>
+  <div class="stage" id="stage">
+    <canvas id="game" aria-label="Game board: a grid of numbered pebbles" role="img"></canvas>
+
+    <section class="overlay" id="title-screen">
+      <h1>Tally <span>Tide</span></h1>
+      <p class="how">Drag through touching pebbles that <b>add up to the target</b>. Longer chains push the tide back — don't let it cover the board.</p>
+      <button class="btn primary" id="play-btn">Play</button>
+      <p class="keys">Keys: arrows move · <kbd>Space</kbd> start/finish a chain · <kbd>Q E Z C</kbd> diagonals · <kbd>⌫</kbd> undo · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+      <p class="small" id="title-best"></p>
+    </section>
+
+    <section class="overlay hidden" id="pause-screen">
+      <h2>Paused</h2>
+      <button class="btn primary" id="resume-btn">Resume</button>
+      <button class="btn" id="restart-btn">Restart</button>
+    </section>
+
+    <section class="overlay hidden" id="over-screen">
+      <h2>The tide came in</h2>
+      <p class="final">Score <b id="final-score">0</b></p>
+      <p class="small" id="final-note"></p>
+      <button class="btn primary" id="again-btn">Play again</button>
+    </section>
+  </div>
+  <footer class="bar">
+    <button class="icon" id="pause-btn" aria-label="Pause (P)" title="Pause (P)">❚❚</button>
+    <p class="hint" id="hint">Chain pebbles that add up to the target.</p>
+    <button class="icon" id="mute-btn" aria-label="Mute sound (M)" title="Mute (M)">🔊</button>
+  </footer>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

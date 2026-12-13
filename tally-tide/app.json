@@ -1,0 +1,14 @@
+{
+  "slug": "tally-tide",
+  "name": "Tally Tide",
+  "description": "A number-path puzzle against the rising sea: drag through touching pebbles that add up to the target, and use long chains to push the tide back before it covers the board.",
+  "tags": [
+    "game",
+    "puzzle",
+    "numbers",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Tally Tide, a number-chain puzzle where exact-sum paths push back a rising tide"
+}

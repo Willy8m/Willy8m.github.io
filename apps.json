@@ -1,5 +1,19 @@
 [
   {
+    "slug": "tally-tide",
+    "name": "Tally Tide",
+    "description": "A number-path puzzle against the rising sea: drag through touching pebbles that add up to the target, and use long chains to push the tide back before it covers the board.",
+    "tags": [
+      "game",
+      "puzzle",
+      "numbers",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-13T21:17:25.794Z"
+  },
+  {
     "slug": "spin-sumo",
     "name": "Spin Sumo",
     "description": "A one-button sumo duel: your wrestler spins on the spot, hold to charge the way you face and shove your rival off a shrinking ring — solo ladder or two players on one keyboard.",
