@@ -1,6 +1,6 @@
 // Run with: node tests/color.test.mjs
 import assert from 'node:assert/strict';
-import { parseColor, normalizeHex, contrast, rating, formatRatio, extractColors, suggestFix, hslToRgb, rgbToHsl, toHex } from '../color.js';
+import { apca, apcaUse, buildReport, parseColor, normalizeHex, contrast, rating, formatRatio, extractColors, suggestFix, hslToRgb, rgbToHsl, toHex } from '../color.js';
 
 assert.deepEqual(parseColor('#fff'), { r: 255, g: 255, b: 255 });
 assert.deepEqual(parseColor('2563EB'), { r: 37, g: 99, b: 235 });
@@ -30,4 +30,26 @@ for (const [fg, bg] of [['#f59e0b', '#f8fafc'], ['#64748b', '#111827'], ['#2563e
   }
 }
 assert.ok(suggestFix('#f59e0b', '#f8fafc', 4.5));
+// 4-digit hex and percentage / decimal rgb()
+assert.equal(normalizeHex('#f00a'), '#ff0000');
+assert.equal(normalizeHex('rgb(100% 0% 50%)'), '#ff0080');
+assert.equal(normalizeHex('rgb(37.4, 99, 235)'), '#2563eb');
+assert.deepEqual(extractColors('x: #0f08; y: #abc'), ['#00ff00', '#aabbcc']);
+assert.equal(rating(3.2).short, 'Large');
+
+// APCA 0.0.98G-4g reference values
+assert.equal(apca('#000', '#fff').toFixed(1), '106.0');
+assert.equal(apca('#fff', '#000').toFixed(1), '-107.9');
+assert.equal(apca('#888', '#fff').toFixed(1), '63.1');
+assert.equal(apca('#fff', '#888').toFixed(1), '-68.5');
+assert.equal(apca('#777', '#777'), 0);
+assert.match(apcaUse(-95), /Preferred/);
+
+// report
+const rep = buildReport(['#000000', '#ffffff', '#777777'], 'aa');
+assert.ok(rep.includes('Pairs passing AA (4)'));
+assert.ok(!rep.includes('4.47'));
+assert.ok(buildReport(['#000000', '#ffffff'], 'all').includes('21.00:1'));
+assert.ok(buildReport(['#777777', '#888888'], 'aaa').includes('No pairs match'));
+
 console.log('all color tests passed');

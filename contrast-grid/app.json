@@ -2,11 +2,6 @@
   "slug": "contrast-grid",
   "name": "Contrast Grid",
   "description": "Paste a palette and see the WCAG contrast of every text/background pair at once, with one-click accessible fixes.",
-  "tags": [
-    "utility",
-    "design",
-    "accessibility",
-    "color"
-  ],
-  "changeSummary": "Add Contrast Grid: palette contrast matrix with WCAG ratings, pair preview and lightness-based fix suggestions"
+  "tags": ["utility", "design", "accessibility", "color"],
+  "changeSummary": "Contrast Grid: fix wrapping cell badges and fix-row layout, parse 4-digit hex and percent rgb(), add APCA Lc to pair detail and a Copy report Markdown export"
 }

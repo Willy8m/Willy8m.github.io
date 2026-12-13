@@ -1,4 +1,4 @@
-import { contrast, rating, formatRatio, normalizeHex, extractColors, suggestFix } from './color.js';
+import { contrast, rating, formatRatio, normalizeHex, extractColors, suggestFix, apca, apcaUse, buildReport } from './color.js';
 
 const STORE = 'contrast-grid:v1';
 const SAMPLE = ['#111827', '#f8fafc', '#2563eb', '#f59e0b', '#64748b', '#e11d48'];
@@ -176,7 +176,8 @@ function renderGrid() {
       if (state.sel && state.sel.fg === r && state.sel.bg === c) btn.classList.add('selected');
       btn.dataset.fg = r; btn.dataset.bg = c;
       btn.setAttribute('aria-label', `${fg} text on ${bg}: ${formatRatio(ratio)} to 1, ${rt.label}`);
-      btn.innerHTML = `<span class="aa">Aa</span><span class="meta"><span>${formatRatio(ratio)}</span><span class="tag ${rt.level}">${rt.label}</span></span>`;
+      btn.title = `${fg} on ${bg} · ${formatRatio(ratio)}:1 · ${rt.label}`;
+      btn.innerHTML = `<span class="aa">Aa</span><span class="meta"><span>${formatRatio(ratio)}</span><span class="tag ${rt.level}">${rt.short}</span></span>`;
       btn.addEventListener('click', () => select(r, c));
       td.append(btn);
     });
@@ -215,12 +216,15 @@ function renderDetail() {
   pv.style.background = bg;
   pv.style.color = fg;
   $('d-ratio').textContent = formatRatio(ratio);
+  $('d-pair').innerHTML = `<code>${fg}</code> text on <code>${bg}</code>`;
+  const lc = apca(fg, bg);
+  $('d-apca').innerHTML = `<span><abbr title="Accessible Perceptual Contrast Algorithm, proposed for WCAG 3">APCA</abbr> Lc <b>${lc.toFixed(1)}</b></span><span class="muted">${apcaUse(lc)}</span>`;
   const checks = [
     ['Body text AA', 4.5], ['Body text AAA', 7], ['Large text AA (≥24px / 18.66px bold)', 3],
     ['Large text AAA', 4.5], ['UI components & icons', 3],
   ];
   $('d-checks').innerHTML = checks.map(([label, t]) =>
-    `<li><span>${label} <span class="muted">${t}:1</span></span><span class="${ratio >= t ? 'ok' : 'no'}">${ratio >= t ? '✓ Pass' : '✗ Fail'}</span></li>`).join('');
+    `<li><span>${label} <span class="muted">${t}:1</span></span><span class="res ${ratio >= t ? 'ok' : 'no'}">${ratio >= t ? '✓ Pass' : '✗ Fail'}</span></li>`).join('');
 
   const fixes = $('d-fixes');
   fixes.textContent = '';
@@ -241,7 +245,7 @@ function renderDetail() {
       const row = document.createElement('div');
       row.className = 'fix';
       row.innerHTML = `<span class="dot" style="background:${s.hex}"></span>
-        <span>${which === 'fg' ? 'Text' : 'Background'} → <code>${s.hex}</code> <span class="muted">(${formatRatio(s.ratio)}:1, ${t === 7 ? 'AAA' : 'AA'})</span></span>`;
+        <span class="fix-text">${which === 'fg' ? 'Text' : 'Background'} → <code>${s.hex}</code> <span class="muted">(${formatRatio(s.ratio)}:1, ${t === 7 ? 'AAA' : 'AA'})</span></span>`;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn ghost';
@@ -261,15 +265,18 @@ function renderDetail() {
       copy.textContent = 'Copy';
       copy.setAttribute('aria-label', `Copy ${s.hex}`);
       copy.addEventListener('click', () => copyText(s.hex));
-      row.append(b, copy);
+      const btns = document.createElement('span');
+      btns.className = 'fix-btns';
+      btns.append(b, copy);
+      row.append(btns);
       fixes.append(row);
     }
   }
   if (!any) fixes.append(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'No same-hue fix reaches the target — try a very dark or very light partner.' }));
 }
 
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); toast(`Copied ${text.length > 40 ? 'link' : text}`); }
+async function copyText(text, done) {
+  try { await navigator.clipboard.writeText(text); toast(done || `Copied ${text.length > 40 ? 'link' : text}`); }
   catch { toast('Copy failed — select and copy manually'); }
 }
 
@@ -287,7 +294,11 @@ $('clear').addEventListener('click', () => {
   if (state.colors.length && !confirm('Remove all colors from the palette?')) return;
   state.colors = []; state.sel = null; commit();
 });
-$('share').addEventListener('click', () => { save(); copyText(location.href); });
+$('report').addEventListener('click', () => {
+  if (state.colors.length < 2) { toast('Add at least two colors first'); return; }
+  copyText(buildReport(state.colors, state.filter), 'Copied Markdown report');
+});
+$('share').addEventListener('click', () => { save(); copyText(location.href, 'Copied link'); });
 $('swap').addEventListener('click', () => {
   if (!state.sel) return;
   select(state.sel.bg, state.sel.fg);

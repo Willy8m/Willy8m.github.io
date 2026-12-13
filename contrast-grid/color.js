@@ -6,17 +6,18 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export function parseColor(input) {
   if (typeof input !== 'string') return null;
   const s = input.trim().toLowerCase();
-  let m = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/);
+  let m = s.match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/);
   if (m) {
     let h = m[1];
-    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    if (h.length <= 4) h = h.split('').map((c) => c + c).join('');
     return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
   }
-  m = s.match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/);
+  m = s.match(/^rgba?\(\s*([\d.]+)(%?)[\s,]+([\d.]+)(%?)[\s,]+([\d.]+)(%?)/);
   if (m) {
-    const [r, g, b] = m.slice(1, 4).map(Number);
-    if ([r, g, b].some((v) => v > 255)) return null;
-    return { r, g, b };
+    const ch = (v, pct) => (pct ? (Number(v) / 100) * 255 : Number(v));
+    const [r, g, b] = [ch(m[1], m[2]), ch(m[3], m[4]), ch(m[5], m[6])];
+    if ([r, g, b].some((v) => !Number.isFinite(v) || v > 255)) return null;
+    return { r: Math.round(r), g: Math.round(g), b: Math.round(b) };
   }
   m = s.match(/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/);
   if (m) return hslToRgb({ h: Number(m[1]), s: Number(m[2]), l: Number(m[3]) });
@@ -34,7 +35,7 @@ export function normalizeHex(input) {
 
 /** Extract every color-looking token from free text (hex, rgb(), hsl()). */
 export function extractColors(text) {
-  const re = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi;
+  const re = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi;
   const out = [];
   for (const tok of String(text).match(re) || []) {
     const hex = normalizeHex(tok);
@@ -62,10 +63,10 @@ export function contrast(a, b) {
 
 /** WCAG 2.x rating for text. */
 export function rating(ratio) {
-  if (ratio >= 7) return { level: 'AAA', label: 'AAA', pass: true };
-  if (ratio >= 4.5) return { level: 'AA', label: 'AA', pass: true };
-  if (ratio >= 3) return { level: 'AA18', label: 'AA Large', pass: false };
-  return { level: 'FAIL', label: 'Fail', pass: false };
+  if (ratio >= 7) return { level: 'AAA', label: 'AAA', short: 'AAA', pass: true };
+  if (ratio >= 4.5) return { level: 'AA', label: 'AA', short: 'AA', pass: true };
+  if (ratio >= 3) return { level: 'AA18', label: 'AA Large', short: 'Large', pass: false };
+  return { level: 'FAIL', label: 'Fail', short: 'Fail', pass: false };
 }
 
 /** Truncate (not round) to 2 decimals so 4.499 never displays as 4.50. */
@@ -135,4 +136,58 @@ export function suggestFix(fg, bg, target) {
 export function inkFor(bg) {
   const c = parseColor(bg);
   return contrast(c, { r: 0, g: 0, b: 0 }) >= contrast(c, { r: 255, g: 255, b: 255 }) ? '#000000' : '#ffffff';
+}
+
+
+/**
+ * APCA lightness contrast (Lc), version 0.0.98G-4g, as proposed for WCAG 3.
+ * Positive = dark text on light background, negative = light text on dark.
+ */
+export function apca(text, bg) {
+  const t = typeof text === 'string' ? parseColor(text) : text;
+  const b = typeof bg === 'string' ? parseColor(bg) : bg;
+  const y = ({ r, g, b: bl }) => 0.2126729 * (r / 255) ** 2.4 + 0.7151522 * (g / 255) ** 2.4 + 0.072175 * (bl / 255) ** 2.4;
+  const clampBlack = (v) => (v > 0.022 ? v : v + (0.022 - v) ** 1.414);
+  const ty = clampBlack(y(t)), by = clampBlack(y(b));
+  if (Math.abs(by - ty) < 0.0005) return 0;
+  if (by > ty) {
+    const s = (by ** 0.56 - ty ** 0.57) * 1.14;
+    return s < 0.1 ? 0 : (s - 0.027) * 100;
+  }
+  const s = (by ** 0.65 - ty ** 0.62) * 1.14;
+  return s > -0.1 ? 0 : (s + 0.027) * 100;
+}
+
+/** Rough APCA use-case guidance for an |Lc| value. */
+export function apcaUse(lc) {
+  const a = Math.abs(lc);
+  if (a >= 90) return 'Preferred for body text';
+  if (a >= 75) return 'Fine for body text';
+  if (a >= 60) return 'Content text, not long body copy';
+  if (a >= 45) return 'Large/bold headings only';
+  if (a >= 30) return 'Non-text UI & placeholders only';
+  if (a >= 15) return 'Dividers & decoration only';
+  return 'Invisible to many readers';
+}
+
+/**
+ * Markdown report of every text/background pair, best first.
+ * filter: 'all' | 'aa' (AA and AAA) | 'aaa'.
+ */
+export function buildReport(colors, filter = 'all') {
+  const rows = [];
+  colors.forEach((fg, i) => colors.forEach((bg, j) => {
+    if (i === j || fg === bg) return;
+    const ratio = contrast(fg, bg);
+    const rt = rating(ratio);
+    if (filter === 'aa' && !rt.pass) return;
+    if (filter === 'aaa' && rt.level !== 'AAA') return;
+    rows.push({ fg, bg, ratio, rt, lc: apca(fg, bg) });
+  }));
+  rows.sort((a, b) => b.ratio - a.ratio);
+  const title = filter === 'aaa' ? 'AAA pairs' : filter === 'aa' ? 'Pairs passing AA' : 'All pairs';
+  const lines = [`## Contrast report: ${title} (${rows.length})`, '', '| Text | Background | Ratio | WCAG 2 | APCA Lc |', '| --- | --- | --- | --- | --- |'];
+  for (const r of rows) lines.push(`| \`${r.fg}\` | \`${r.bg}\` | ${formatRatio(r.ratio)}:1 | ${r.rt.label} | ${r.lc.toFixed(1)} |`);
+  if (!rows.length) lines.push('| — | — | — | No pairs match | — |');
+  return lines.join('\n') + '\n';
 }

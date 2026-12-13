@@ -52,7 +52,10 @@
       </div>
       <p class="muted small">Rows are <strong>text</strong> colors, columns are <strong>backgrounds</strong>. AA needs 4.5:1 for body text (3:1 for large text); AAA needs 7:1.</p>
       <div id="grid-wrap" class="grid-wrap"></div>
-      <div id="stats" class="stats" aria-live="polite"></div>
+      <div class="stats-row">
+        <div id="stats" class="stats" aria-live="polite"></div>
+        <button type="button" id="report" class="btn ghost" title="Copy the pairs matching the current filter as a Markdown table">Copy report</button>
+      </div>
     </section>
 
     <section class="panel" id="detail" aria-labelledby="detail-h" hidden>
@@ -68,7 +71,9 @@
           <span class="p-btn">Button</span>
         </div>
         <div class="detail-info">
+          <p class="d-pair muted" id="d-pair"></p>
           <p class="big-ratio"><span id="d-ratio"></span><span class="muted">:1</span></p>
+          <p class="apca" id="d-apca"></p>
           <ul class="checks" id="d-checks"></ul>
           <div id="d-fixes" class="fixes"></div>
         </div>
