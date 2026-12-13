@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moss Links — procedural mini golf</title>
+<meta name="description" content="A juicy little mini-golf game: drag back and release to putt through nine freshly grown garden holes with sand, ponds, bumpers and sliding stones.">
+<meta name="theme-color" content="#12261f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f8a4b'/%3E%3Ccircle cx='32' cy='44' r='8' fill='%23163027'/%3E%3Cpath d='M33 44V12' stroke='%23f4ecd8' stroke-width='3'/%3E%3Cpath d='M34 12l16 6-16 6z' fill='%23ff7a59'/%3E%3Ccircle cx='20' cy='48' r='5' fill='%23fffaf0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header class="hud" aria-label="Scoreboard">
+    <div class="hud-stats">
+      <div class="stat"><span class="label">Hole</span><span id="hud-hole" class="value">1/9</span></div>
+      <div class="stat"><span class="label">Par</span><span id="hud-par" class="value">3</span></div>
+      <div class="stat"><span class="label">Strokes</span><span id="hud-strokes" class="value">0</span></div>
+      <div class="stat"><span class="label">Total</span><span id="hud-total" class="value">E</span></div>
+    </div>
+    <div class="hud-buttons">
+      <button id="btn-mute" class="icon-btn" type="button" aria-label="Mute sound" title="Sound (M)">🔊</button>
+      <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause" title="Pause (P)">❚❚</button>
+    </div>
+  </header>
+  <main class="stage">
+    <canvas id="game" aria-label="Mini golf course. Drag back and release to putt, or use arrow keys and space." tabindex="0"></canvas>
+
+    <section id="screen-title" class="overlay" aria-labelledby="title-h">
+      <div class="card">
+        <div class="logo" aria-hidden="true">⛳</div>
+        <h1 id="title-h">Moss Links</h1>
+        <p class="tagline">Drag back from anywhere and let go to putt. Sink nine freshly grown garden holes in as few strokes as you can.</p>
+        <button id="btn-play" class="primary" type="button">Tee off</button>
+        <p class="best">Best round: <strong id="title-best">—</strong></p>
+        <p class="keys">Keys: <kbd>←</kbd><kbd>→</kbd> aim · <kbd>↑</kbd><kbd>↓</kbd> power · <kbd>Space</kbd> putt · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="overlay hidden" aria-labelledby="pause-h">
+      <div class="card">
+        <h2 id="pause-h">Paused</h2>
+        <button id="btn-resume" class="primary" type="button">Resume</button>
+        <button id="btn-restart" class="secondary" type="button">Restart round</button>
+        <button id="btn-menu" class="ghost" type="button">Title screen</button>
+      </div>
+    </section>
+
+    <section id="screen-final" class="overlay hidden" aria-labelledby="final-h">
+      <div class="card wide">
+        <h2 id="final-h">Round complete</h2>
+        <p class="big-score"><span id="final-total">E</span><span id="final-badge" class="badge hidden">New best!</span></p>
+        <p id="final-strokes" class="sub"></p>
+        <div class="scorecard-wrap"><table class="scorecard" id="final-card"></table></div>
+        <button id="btn-again" class="primary" type="button">New course</button>
+        <button id="btn-final-menu" class="ghost" type="button">Title screen</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

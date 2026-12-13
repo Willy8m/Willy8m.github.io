@@ -1,0 +1,14 @@
+{
+  "slug": "moss-links",
+  "name": "Moss Links",
+  "description": "Procedural mini golf: drag back and putt through nine freshly grown garden holes of sand traps, ponds, bumpers and sliding stones.",
+  "tags": [
+    "game",
+    "mini-golf",
+    "physics",
+    "procedural",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Moss Links, a procedural mini-golf game with nine generated holes, juicy physics, synth sounds and node tests."
+}
