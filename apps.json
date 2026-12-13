@@ -1,5 +1,19 @@
 [
   {
+    "slug": "spin-sumo",
+    "name": "Spin Sumo",
+    "description": "A one-button sumo duel: your wrestler spins on the spot, hold to charge the way you face and shove your rival off a shrinking ring — solo ladder or two players on one keyboard.",
+    "tags": [
+      "game",
+      "arcade",
+      "one-button",
+      "2-player",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-13T08:18:08.982Z"
+  },
+  {
     "slug": "moss-links",
     "name": "Moss Links",
     "description": "Procedural mini golf: drag back and putt through nine freshly grown garden holes of sand traps, ponds, bumpers and sliding stones.",

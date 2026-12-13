@@ -1,0 +1,14 @@
+{
+  "slug": "spin-sumo",
+  "name": "Spin Sumo",
+  "description": "A one-button sumo duel: your wrestler spins on the spot, hold to charge the way you face and shove your rival off a shrinking ring — solo ladder or two players on one keyboard.",
+  "tags": [
+    "game",
+    "arcade",
+    "one-button",
+    "2-player",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Spin Sumo, a one-button sumo duel with a CPU ladder and local 2-player mode"
+}

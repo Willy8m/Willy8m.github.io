@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spin Sumo</title>
+<meta name="description" content="A one-button sumo duel: your wrestler spins on the spot, hold to charge the way you face and knock your rival off a shrinking ring. Solo ladder or two players on one keyboard.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23f2b134'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%23221f2e'/%3E%3Ccircle cx='22' cy='32' r='8' fill='%23ff7a59'/%3E%3Ccircle cx='42' cy='32' r='8' fill='%233ad1bd'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Spin Sumo arena"></canvas>
+
+<header class="hud" id="hud" hidden>
+  <div class="side p0"><span class="name" id="n0">You</span><span class="pips" id="s0"></span></div>
+  <div class="mid" id="lvl"></div>
+  <div class="side p1"><span class="pips" id="s1"></span><span class="name" id="n1">CPU</span></div>
+</header>
+<div class="corner">
+  <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+  </button>
+  <button class="icon" id="muteBtn" aria-label="Mute sound" title="Sound (M)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</div>
+<div class="touchhint" id="touchhint" hidden><span id="th0">Hold left</span><span id="th1">Hold right</span></div>
+
+<section class="overlay" id="title">
+  <div class="card">
+    <h1>Spin<span>Sumo</span></h1>
+    <p class="how">Your wrestler spins on the spot. <b>Hold</b> to charge the way you face, <b>release</b> to spin back the other way. Shove your rival off the shrinking ring — first to 3 wins.</p>
+    <div class="btns">
+      <button class="big" id="soloBtn">Solo ladder</button>
+      <button class="big alt" id="duoBtn">2 players</button>
+    </div>
+    <p class="keys">Solo: <kbd>Space</kbd> or tap &amp; hold. Two players: <kbd>A</kbd> vs <kbd>L</kbd>, or each hold one half of the screen.</p>
+    <p class="best" id="best"></p>
+  </div>
+</section>
+
+<section class="overlay" id="pause" hidden>
+  <div class="card small">
+    <h2>Paused</h2>
+    <div class="btns">
+      <button class="big" id="resumeBtn">Resume</button>
+      <button class="big alt" id="restartBtn">Restart</button>
+      <button class="ghost" id="menuBtn">Main menu</button>
+    </div>
+    <p class="keys"><kbd>P</kbd> resume · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+  </div>
+</section>
+
+<section class="overlay" id="result" hidden>
+  <div class="card small">
+    <h2 id="resTitle"></h2>
+    <p class="how" id="resText"></p>
+    <div class="btns">
+      <button class="big" id="nextBtn"></button>
+      <button class="ghost" id="menuBtn2">Main menu</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
