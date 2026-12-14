@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <canvas id="sky" aria-label="Gravity simulation. Drag to launch a planet, or press A to add one in orbit." role="img"></canvas>
+  <canvas id="sky" aria-label="Gravity simulation. Drag to launch a planet, or press A to add one in orbit. Arrow keys pan, plus and minus zoom." role="img"></canvas>
 
   <header class="card intro">
     <h1><span class="logo" aria-hidden="true"></span>Orbit Garden</h1>
@@ -27,6 +27,7 @@
     <div class="group">
       <button id="btn-pause" type="button" aria-keyshortcuts="Space" title="Pause / play (Space)">Pause</button>
       <button id="btn-add" type="button" aria-keyshortcuts="A" title="Add a planet in a circular orbit (A)">Add orbiter</button>
+      <button id="btn-undo" type="button" aria-keyshortcuts="Z" title="Remove the last body you added (Z)">Undo</button>
     </div>
     <fieldset class="group seg" aria-label="Mass of new bodies">
       <legend class="sr">Mass of new bodies</legend>
@@ -45,12 +46,12 @@
     </div>
     <div class="group">
       <button id="btn-trails" type="button" aria-pressed="true" aria-keyshortcuts="T" title="Toggle trails (T)">Trails</button>
-      <button id="btn-center" type="button" aria-keyshortcuts="F" title="Recenter on the centre of mass (F)">Recenter</button>
+      <button id="btn-center" type="button" aria-keyshortcuts="F" title="Recenter the system and reset the view (F)">Recenter</button>
       <button id="btn-clear" type="button" aria-keyshortcuts="C" title="Clear to a lone star (C)" class="danger">Clear</button>
     </div>
   </nav>
 
-  <p class="keys" aria-hidden="true">Space pause · A add · 1–4 mass · T trails · F recenter · +/− zoom</p>
+  <p class="keys" aria-hidden="true">Space pause · A add · Z undo · 1–4 mass · T trails · F recenter · wheel/+/− zoom · right-drag/arrows pan</p>
 
   <script type="module" src="./app.js"></script>
 </body>

@@ -41,6 +41,7 @@ canvas {
   touch-action: none; cursor: crosshair; display: block;
 }
 canvas:focus-visible { outline: none; }
+canvas.panning { cursor: grabbing; }
 
 .card {
   position: fixed;

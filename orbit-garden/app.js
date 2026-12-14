@@ -23,8 +23,12 @@ const speedEl = $('#speed'), presetEl = $('#preset');
 const state = {
   bodies: [], time: 0, merges: 0,
   paused: false, trails: true, speed: 1, mass: 150, preset: 'solar',
-  zoom: 1, colorCursor: 0, launched: 0,
+  zoom: 1, camX: 0, camY: 0, colorCursor: 0, launched: 0,
 };
+const history = [];   // ids of bodies the user added, newest last (for undo)
+const pointers = new Map(); // active pointers: id -> { x, y }
+let pinch = null;     // { mx, my, d } while two fingers are down
+let pan = null;       // { id, x, y } while panning with mouse
 let drag = null;      // { sx, sy, x, y, cx, cy, id }
 let theme = {};
 let W = 0, H = 0, DPR = 1;
@@ -63,8 +67,8 @@ function resize() {
   stars = Array.from({ length: n }, () => [rnd() * W, rnd() * H, rnd() * 1.2 + 0.2, rnd()]);
 }
 const scale = () => state.zoom * Math.min(W, H) / 820;
-const toScreen = (x, y) => [W / 2 + x * scale(), H / 2 + y * scale()];
-const toWorld = (sx, sy) => [(sx - W / 2) / scale(), (sy - H / 2) / scale()];
+const toScreen = (x, y) => [W / 2 + (x - state.camX) * scale(), H / 2 + (y - state.camY) * scale()];
+const toWorld = (sx, sy) => [(sx - W / 2) / scale() + state.camX, (sy - H / 2) / scale() + state.camY];
 
 // ---------- persistence ----------
 function save() {
@@ -72,7 +76,7 @@ function save() {
     localStorage.setItem(STORE_KEY, JSON.stringify({
       bodies: state.bodies.map(b => [b.x, b.y, b.vx, b.vy, b.m, b.color]),
       time: state.time, merges: state.merges, trails: state.trails, speed: state.speed,
-      mass: state.mass, preset: state.preset, zoom: state.zoom, colorCursor: state.colorCursor,
+      mass: state.mass, preset: state.preset, zoom: state.zoom, camX: state.camX, camY: state.camY, colorCursor: state.colorCursor,
       launched: state.launched,
     }));
   } catch { /* storage unavailable: fine */ }
@@ -84,7 +88,7 @@ function load() {
     Object.assign(state, {
       time: +d.time || 0, merges: +d.merges || 0, trails: d.trails !== false,
       speed: +d.speed || 1, mass: +d.mass || 150, preset: PRESETS[d.preset] ? d.preset : 'solar',
-      zoom: Math.min(4, Math.max(0.25, +d.zoom || 1)), colorCursor: +d.colorCursor || 0,
+      zoom: Math.min(4, Math.max(0.25, +d.zoom || 1)), camX: +d.camX || 0, camY: +d.camY || 0, colorCursor: +d.colorCursor || 0,
       launched: +d.launched || 0,
     });
     if (Array.isArray(d.bodies) && d.bodies.length) {
@@ -100,7 +104,7 @@ function load() {
 function loadPreset(name) {
   state.preset = name;
   state.bodies = makePreset(name, PALETTE_IDX);
-  state.time = 0; state.merges = 0;
+  state.time = 0; state.merges = 0; history.length = 0;
   computeAccelerations(state.bodies, DEFAULT_SOFTENING);
   presetEl.value = name;
   save();
@@ -111,10 +115,13 @@ function addBody(b) {
     return;
   }
   state.bodies.push(b);
+  history.push(b.id);
+  if (history.length > 200) history.shift();
   computeAccelerations(state.bodies, DEFAULT_SOFTENING);
   state.launched++;
   if (state.launched === 1) setHint('Nice! Tip: tap without dragging to drop a planet on a perfect circular orbit.');
-  else if (state.launched === 4) setHint('Try the Star mass, or the Figure-eight scene. Press F if things drift away.');
+  else if (state.launched === 3) setHint('Made a mess? Undo (Z) removes your last body. Pinch or scroll to zoom; right-drag or two fingers to pan.');
+  else if (state.launched === 5) setHint('Try the Star mass, or the Figure-eight scene. Press F if things drift away.');
 }
 function addOrbiter() {
   const parent = heaviest(state.bodies);
@@ -137,6 +144,21 @@ function circularAt(x, y, m, color = null) {
   return orbiter(best, r, ang, m, color);
 }
 function setHint(t) { hintEl.textContent = t; }
+function undo() {
+  // Remove the most recent body you added that still exists (merged-away bodies are skipped).
+  while (history.length) {
+    const id = history.pop();
+    const i = state.bodies.findIndex(b => b.id === id);
+    if (i >= 0) {
+      state.bodies.splice(i, 1);
+      computeAccelerations(state.bodies, DEFAULT_SOFTENING);
+      setHint('Removed your last body. Press Z again to keep undoing.');
+      save();
+      return;
+    }
+  }
+  setHint('Nothing to undo: bodies you add show up here until they merge.');
+}
 
 // ---------- simulation ----------
 function update() {
@@ -170,7 +192,7 @@ function drawStars() {
 function drawTrail(b, col) {
   const t = b.trail;
   if (t.length < 2) return;
-  const s = scale();
+  const s = scale(), ox = W / 2 - state.camX * s, oy = H / 2 - state.camY * s;
   const chunks = 7;
   const per = Math.ceil(t.length / chunks);
   ctx.strokeStyle = col;
@@ -182,7 +204,7 @@ function drawTrail(b, col) {
     ctx.globalAlpha = ((c + 1) / chunks) * (theme.dark ? 0.55 : 0.45);
     ctx.beginPath();
     for (let i = a; i <= e; i++) {
-      const sx = W / 2 + t[i][0] * s, sy = H / 2 + t[i][1] * s;
+      const sx = ox + t[i][0] * s, sy = oy + t[i][1] * s;
       i === a ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
     }
     ctx.stroke();
@@ -279,17 +301,56 @@ function frame() {
 }
 
 // ---------- input ----------
+// One finger / left mouse: launch. Two fingers: pinch to zoom and pan.
+// Right or middle mouse, or Shift + drag: pan.
 canvas.addEventListener('pointerdown', e => {
-  if (e.button !== 0 && e.pointerType === 'mouse') return;
   canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    drag = null; pan = null;          // a second finger turns a launch into a pinch
+    pinch = pinchInfo();
+    return;
+  }
+  if (pointers.size > 2 || pinch) return;
+  if (e.pointerType === 'mouse' && (e.button === 1 || e.button === 2 || e.shiftKey)) {
+    e.preventDefault();
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    canvas.classList.add('panning');
+    return;
+  }
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
   const [x, y] = toWorld(e.clientX, e.clientY);
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, csx: e.clientX, csy: e.clientY, x, y };
 });
+function pinchInfo() {
+  const [a, b] = [...pointers.values()];
+  return { mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+}
 canvas.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId);
+  if (p) { p.x = e.clientX; p.y = e.clientY; }
+  if (pinch && pointers.size === 2) {
+    const n = pinchInfo();
+    const [wx, wy] = toWorld(pinch.mx, pinch.my);   // world point that was under the fingers
+    setZoom(state.zoom * n.d / pinch.d);
+    state.camX = wx - (n.mx - W / 2) / scale();
+    state.camY = wy - (n.my - H / 2) / scale();
+    pinch = n;
+    return;
+  }
+  if (pan && e.pointerId === pan.id) {
+    state.camX -= (e.clientX - pan.x) / scale();
+    state.camY -= (e.clientY - pan.y) / scale();
+    pan.x = e.clientX; pan.y = e.clientY;
+    return;
+  }
   if (!drag || e.pointerId !== drag.id) return;
   drag.csx = e.clientX; drag.csy = e.clientY;
 });
 function endDrag(e, cancel) {
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) pinch = null; return; }
+  if (pan && e.pointerId === pan.id) { pan = null; canvas.classList.remove('panning'); save(); return; }
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null;
   if (cancel) return;
@@ -304,11 +365,19 @@ function endDrag(e, cancel) {
 }
 canvas.addEventListener('pointerup', e => endDrag(e, false));
 canvas.addEventListener('pointercancel', e => endDrag(e, true));
+canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  setZoom(state.zoom * Math.exp(-e.deltaY * 0.0015));
+  zoomAt(state.zoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
 }, { passive: false });
 
+/** Zoom so the world point under screen point (sx, sy) stays put. */
+function zoomAt(z, sx = W / 2, sy = H / 2) {
+  const [wx, wy] = toWorld(sx, sy);
+  setZoom(z);
+  state.camX = wx - (sx - W / 2) / scale();
+  state.camY = wy - (sy - H / 2) / scale();
+}
 function setZoom(z) { state.zoom = Math.min(4, Math.max(0.25, z)); }
 function setPaused(p) {
   state.paused = p;
@@ -327,11 +396,13 @@ function setMass(m) {
 }
 function doRecenter() {
   recenter(state.bodies);
-  state.zoom = 1;
+  state.zoom = 1; state.camX = 0; state.camY = 0;
+  save();
 }
 
 btnPause.addEventListener('click', () => setPaused(!state.paused));
 $('#btn-add').addEventListener('click', addOrbiter);
+$('#btn-undo').addEventListener('click', undo);
 btnTrails.addEventListener('click', () => { setTrails(!state.trails); save(); });
 $('#btn-center').addEventListener('click', doRecenter);
 $('#btn-clear').addEventListener('click', () => loadPreset('empty'));
@@ -347,7 +418,7 @@ presetEl.addEventListener('change', () => loadPreset(presetEl.value));
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = e.target.tagName;
-  if (tag === 'SELECT' || (tag === 'INPUT' && e.target.type === 'range' && e.key.startsWith('Arrow'))) return;
+  if (tag === 'SELECT' || (tag === 'INPUT' && e.key.startsWith('Arrow'))) return;
   const k = e.key.toLowerCase();
   if (k === ' ') {
     if (tag === 'BUTTON' || tag === 'INPUT') return;
@@ -357,10 +428,19 @@ window.addEventListener('keydown', e => {
   else if (k === 't') { setTrails(!state.trails); save(); }
   else if (k === 'f') doRecenter();
   else if (k === 'c') loadPreset('empty');
-  else if (k === '+' || k === '=') setZoom(state.zoom * 1.2);
-  else if (k === '-' || k === '_') setZoom(state.zoom / 1.2);
+  else if (k === 'z' || k === 'backspace') { e.preventDefault(); undo(); }
+  else if (k === '+' || k === '=') zoomAt(state.zoom * 1.2);
+  else if (k === '-' || k === '_') zoomAt(state.zoom / 1.2);
+  else if (k.startsWith('arrow')) {
+    e.preventDefault();
+    const step = 60 / scale();
+    if (k === 'arrowleft') state.camX -= step;
+    else if (k === 'arrowright') state.camX += step;
+    else if (k === 'arrowup') state.camY -= step;
+    else state.camY += step;
+  }
   else if (k >= '1' && k <= '4') { setMass([20, 150, 1000, 8000][+k - 1]); save(); }
-  else if (k === 'escape') drag = null;
+  else if (k === 'escape') { drag = null; pan = null; }
 });
 
 window.addEventListener('resize', resize);

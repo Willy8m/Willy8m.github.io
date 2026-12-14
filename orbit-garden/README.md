@@ -9,13 +9,16 @@ A small gravity sandbox. You fling planets around stars and gravity decides what
 - Choose the **mass** of new bodies: Moon, Planet, Giant or Star (keys `1`–`4`).
 - **Scenes:** Solar system, Binary stars, Figure-eight (the three-body choreography), Dust disk and Lone star.
 - **Add orbiter** (`A`) adds a planet on a circular orbit, so you can play without a mouse.
-- **Trails** (`T`), **Recenter** (`F`, brings drifting systems back to the middle), **Clear** (`C`), **Pause** (`Space`), zoom with the mouse wheel or `+` / `−`.
+- **Undo** (`Z` or `Backspace`) removes the last body you added. Press it again to keep going back. Bodies that have since merged into something bigger are skipped.
+- **Zoom and pan:** use the mouse wheel to zoom toward the cursor, or `+` / `−`. Pan by right-dragging, middle-dragging or Shift-dragging, or with the arrow keys. On a phone, pinch with two fingers to zoom and drag with two fingers to pan.
+- **Trails** (`T`), **Recenter** (`F`, brings drifting systems back to the middle and resets the view), **Clear** (`C`), **Pause** (`Space`).
 - Your garden is saved in `localStorage` and is still there when you come back.
 
 ## How it works
 
 - `physics.js` is a small N-body simulator with no DOM code. It uses velocity-Verlet integration (time step 0.1), G = 1 and a little gravitational softening to keep close passes stable.
 - When two bodies overlap they merge. Mass and momentum are both conserved, and the heavier body keeps its colour and trail.
+- The view is a simple camera: a world-space centre plus a zoom level, both saved with your garden. Zooming keeps the world point under the cursor (or under your fingers) fixed.
 - The path preview copies the current system, adds the body you're about to launch, and runs a few hundred steps ahead every frame.
 - The presets are placed in circular orbits, with the softening taken into account. They are then shifted so their centre of mass sits still at the origin. The figure-eight uses the known Chenciner–Montgomery initial conditions, scaled to screen size.
 - Run `node tests/physics.test.mjs` to check stable circular orbits, energy and momentum conservation in every preset, merge physics and the path predictor.
