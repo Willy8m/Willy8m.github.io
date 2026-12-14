@@ -1,0 +1,63 @@
+:root {
+  --bg: #0f0c22; --bg2: #1a1538; --ink: #f4eedc; --muted: #a59fc6;
+  --gold: #ffc65c; --teal: #48d6c4; --coral: #ff7a8a; --violet: #a68bff;
+  --card: rgba(22, 18, 48, 0.88); --line: rgba(255, 255, 255, 0.12);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3ecdc; --bg2: #e6dcc6; --ink: #241c3d; --muted: #6a6188;
+    --gold: #d9891c; --teal: #13998a; --coral: #e04d64; --violet: #6c4fe0;
+    --card: rgba(255, 250, 238, 0.92); --line: rgba(36, 28, 61, 0.14);
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg));
+  color: var(--ink);
+  font: 15px/1.4 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+#app { display: flex; flex-direction: column; height: 100dvh; max-width: 620px; margin: 0 auto; padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom); }
+.hud { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
+.stat { display: flex; flex-direction: column; min-width: 0; }
+.lbl { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.val { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+#lives { color: var(--coral); letter-spacing: 2px; }
+.btns { margin-left: auto; display: flex; gap: 6px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.icon { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 17px; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+canvas { display: block; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.35), inset 0 0 0 1px var(--line); }
+.pulse {
+  position: absolute; right: 14px; bottom: 14px; width: 84px; height: 84px; border-radius: 50%;
+  border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent);
+  color: var(--gold); font-weight: 900; letter-spacing: .08em; font-size: 13px; display: none;
+  touch-action: none;
+}
+.pulse.on { background: color-mix(in srgb, var(--gold) 45%, transparent); transform: scale(.94); }
+@media (pointer: coarse) { .pulse { display: block; } }
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.overlay[hidden] { display: none; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 22px; max-width: 360px;
+  text-align: center; backdrop-filter: blur(8px); box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  animation: pop .35s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+h1 { margin: 0 0 8px; font-size: 34px; letter-spacing: -.01em; background: linear-gradient(90deg, var(--gold), var(--coral), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { margin: 0 0 12px; color: var(--ink); }
+.stats { margin: 0 0 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats:empty { display: none; }
+.primary { padding: 12px 34px; border-radius: 999px; border: 0; font-weight: 800; font-size: 17px; background: var(--gold); color: #1d1530; box-shadow: 0 6px 18px color-mix(in srgb, var(--gold) 45%, transparent); }
+.primary:active { transform: scale(.96); }
+.keys { margin: 16px 0 0; font-size: 12px; color: var(--muted); line-height: 2; }
+kbd { display: inline-block; padding: 0 6px; margin: 0 1px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; font: 11px/1.6 ui-monospace, monospace; color: var(--ink); }
+.touch { display: none; }
+@media (pointer: coarse) { .touch { display: inline; } }
+@media (max-width: 380px) { .hud { gap: 7px; } .val { font-size: 16px; } .icon { width: 36px; height: 36px; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+canvas:focus { outline: none; }

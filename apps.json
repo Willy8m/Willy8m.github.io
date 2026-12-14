@@ -1,5 +1,19 @@
 [
   {
+    "slug": "halo-breaker",
+    "name": "Halo Breaker",
+    "description": "A paddle-less brick breaker: steer a repulsor halo whose force field bends the orb, pulse to push harder, and shatter the creeping wall before it reaches you.",
+    "tags": [
+      "game",
+      "arcade",
+      "physics",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-14T08:16:50.365Z"
+  },
+  {
     "slug": "afterimage-arena",
     "name": "Afterimage Arena",
     "description": "An arcade dodger where every path you take comes back to haunt you: grab each gem, then survive the glowing echoes of your own past moves.",

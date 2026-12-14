@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halo Breaker</title>
+<meta name="description" content="A paddle-less brick breaker: steer a glowing repulsor halo whose force field bends the orb, pulse to push harder, and shatter the wall before it creeps down to you.">
+<meta name="theme-color" content="#0f0c22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0c22'/%3E%3Crect x='10' y='12' width='18' height='8' rx='2' fill='%2348d6c4'/%3E%3Crect x='36' y='12' width='18' height='8' rx='2' fill='%23ff7a8a'/%3E%3Ccircle cx='32' cy='34' r='5' fill='%23fff3d1'/%3E%3Cpath d='M14 54a18 18 0 0 1 36 0' fill='none' stroke='%23ffc65c' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header class="hud" aria-label="Game status">
+    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Level</span><span id="level" class="val">1</span></div>
+    <div class="stat"><span class="lbl">Lives</span><span id="lives" class="val" aria-label="3 lives">●●●</span></div>
+    <div class="stat"><span class="lbl">Best</span><span id="best" class="val">0</span></div>
+    <div class="btns">
+      <button id="muteBtn" class="icon" aria-label="Mute sound" title="Mute (M)">🔊</button>
+      <button id="pauseBtn" class="icon" aria-label="Pause" title="Pause (P)">❚❚</button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="cv" aria-label="Halo Breaker play field" role="img"></canvas>
+    <button id="pulseBtn" class="pulse" aria-label="Pulse (hold)">PULSE</button>
+    <section id="overlay" class="overlay" aria-live="polite">
+      <div class="card">
+        <h1 id="ovTitle">Halo Breaker</h1>
+        <p id="ovText" class="lead">Steer the halo under the orb. Its force field bends the orb's path, so hold <b>Pulse</b> to push harder. Clear the wall before it reaches you.</p>
+        <p id="ovStats" class="stats"></p>
+        <button id="ovBtn" class="primary">Play</button>
+        <p class="keys"><kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd> launch / hold to pulse · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute<br><span class="touch">Touch: drag to steer, tap to launch, hold PULSE</span></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
