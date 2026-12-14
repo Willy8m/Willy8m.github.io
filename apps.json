@@ -1,5 +1,19 @@
 [
   {
+    "slug": "afterimage-arena",
+    "name": "Afterimage Arena",
+    "description": "An arcade dodger where every path you take comes back to haunt you: grab each gem, then survive the glowing echoes of your own past moves.",
+    "tags": [
+      "game",
+      "arcade",
+      "action",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-14T02:17:27.779Z"
+  },
+  {
     "slug": "tally-tide",
     "name": "Tally Tide",
     "description": "A number-path puzzle against the rising sea: drag through touching pebbles that add up to the target, and use long chains to push the tide back before it covers the board.",

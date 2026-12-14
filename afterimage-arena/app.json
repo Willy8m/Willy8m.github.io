@@ -1,0 +1,14 @@
+{
+  "slug": "afterimage-arena",
+  "name": "Afterimage Arena",
+  "description": "An arcade dodger where every path you take comes back to haunt you: grab each gem, then survive the glowing echoes of your own past moves.",
+  "tags": [
+    "game",
+    "arcade",
+    "action",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Afterimage Arena, an arcade dodger where your past routes replay as echo hazards"
+}

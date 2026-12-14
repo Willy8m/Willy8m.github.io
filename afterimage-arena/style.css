@@ -1,0 +1,133 @@
+:root {
+  --bg: #0d0b1e;
+  --bg2: #16123a;
+  --arena: #120f2c;
+  --grid: rgba(150, 140, 255, 0.07);
+  --ink: #ece9ff;
+  --muted: #a49fcb;
+  --player: #ffb347;
+  --echo: #7de3ff;
+  --gem: #ff5fa2;
+  --accent: #ffb347;
+  --card: rgba(22, 18, 52, 0.88);
+  --line: rgba(160, 150, 255, 0.22);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3efe6;
+    --bg2: #e7e0d2;
+    --arena: #fbf8f1;
+    --grid: rgba(60, 50, 120, 0.07);
+    --ink: #221d3d;
+    --muted: #6b6489;
+    --player: #e07a00;
+    --echo: #3c5bd6;
+    --gem: #d3246f;
+    --accent: #c25e00;
+    --card: rgba(251, 248, 241, 0.92);
+    --line: rgba(60, 50, 120, 0.2);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(circle at 50% 30%, var(--bg2), var(--bg) 70%) fixed;
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  gap: 8px;
+}
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+.stat { display: flex; flex-direction: column; min-width: 54px; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.value { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#score { color: var(--accent); }
+.buttons { margin-left: auto; display: flex; gap: 8px; }
+.icon-btn {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: grid; place-items: center;
+  cursor: pointer;
+}
+.icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.icon-btn .off { display: none; }
+.icon-btn[aria-pressed="true"] .on { display: none; }
+.icon-btn[aria-pressed="true"] .off { display: block; }
+button:focus-visible { outline: 3px solid var(--echo); outline-offset: 2px; }
+.stage { position: relative; flex: 1; min-height: 0; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.overlay {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 16px;
+}
+.overlay[hidden] { display: none; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px 24px 20px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  animation: pop 0.28s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes pop { from { transform: scale(0.92); opacity: 0; } }
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 7vw, 38px);
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--player), var(--gem) 55%, var(--echo));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.lead { margin: 0 0 16px; color: var(--ink); line-height: 1.45; }
+.ov-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 16px; }
+.ov-stats div { background: var(--grid); border-radius: 12px; padding: 8px 4px; }
+.ov-stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.ov-stats span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  min-width: 120px; min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit; font-weight: 700; font-size: 17px;
+  cursor: pointer;
+}
+.btn.primary { background: var(--accent); color: #1a1030; border-color: transparent; }
+.btn:active { transform: scale(0.97); }
+.keys { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+@media (max-width: 420px) {
+  .hud { gap: 10px; }
+  .value { font-size: 19px; }
+  .card { padding: 22px 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
