@@ -1,0 +1,14 @@
+{
+  "slug": "tilt-bloom",
+  "name": "Tilt Bloom",
+  "description": "A tilting match puzzle: slide every seed in the tray at once, touch three of a colour to make them bloom, chain cascades and keep the tray from filling up.",
+  "tags": [
+    "game",
+    "puzzle",
+    "match-3",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Tilt Bloom, a tilt-the-tray match puzzle with cascades, stones and a rising drop rate"
+}

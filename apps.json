@@ -1,5 +1,19 @@
 [
   {
+    "slug": "tilt-bloom",
+    "name": "Tilt Bloom",
+    "description": "A tilting match puzzle: slide every seed in the tray at once, touch three of a colour to make them bloom, chain cascades and keep the tray from filling up.",
+    "tags": [
+      "game",
+      "puzzle",
+      "match-3",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-14T21:18:24.370Z"
+  },
+  {
     "slug": "halo-breaker",
     "name": "Halo Breaker",
     "description": "A paddle-less brick breaker: steer a repulsor halo whose force field bends the orb, pulse to push harder, and shatter the creeping wall before it reaches you.",
