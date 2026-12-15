@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Echo Totem</title>
+<meta name="description" content="A call-and-response rhythm game: the totem drums a pattern, you drum it back in time. Faster tempos, two drums and fading hints push your memory and timing.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1a1230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1230'/%3E%3Cellipse cx='22' cy='40' rx='14' ry='12' fill='%23ff8a3d'/%3E%3Cellipse cx='44' cy='26' rx='12' ry='10' fill='%2335d6c4'/%3E%3Ccircle cx='22' cy='40' r='4' fill='%231a1230'/%3E%3Ccircle cx='44' cy='26' r='3.5' fill='%231a1230'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Round</span><b id="hRound">1</b></div>
+    <div class="stat"><span class="lbl">Life</span><b id="hLives" class="hearts" aria-label="3 lives">♥♥♥</b></div>
+    <div class="stat"><span class="lbl">Score</span><b id="hScore">0</b></div>
+    <div class="stat hide-sm"><span class="lbl">Best</span><b id="hBest">0</b></div>
+    <div class="btns">
+      <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button class="icon" id="muteBtn" aria-label="Mute sound" aria-pressed="false" title="Sound (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" class="fill"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7 M18.5 6a8.5 8.5 0 0 1 0 12" class="stroke"/><path id="cross" d="M16 9l6 6 M22 9l-6 6" class="stroke" hidden/></svg></button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="c" role="img" aria-label="Rhythm lanes and totem drums"></canvas>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <section class="overlay" id="title">
+      <div class="card">
+        <h1>Echo <span>Totem</span></h1>
+        <p class="how">The totem drums a rhythm — <b>listen</b>, then <b>drum it back</b> in time on the next bar.</p>
+        <ul class="legend">
+          <li><i class="dot low"></i><span><b>Low drum</b> · F, D, ← or tap left</span></li>
+          <li><i class="dot high"></i><span><b>High drum</b> · J, K, → or tap right <em>(from round 4)</em></span></li>
+          <li><i class="dot heart"></i><span>A slip costs a heart · 5 clean rounds heal one</span></li>
+        </ul>
+        <button class="primary" id="playBtn">Wake the totem</button>
+        <p class="best" id="bestLine"></p>
+        <p class="tiny">Sound on recommended · P pause · R restart · N mute</p>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="card">
+        <h2>Paused</h2>
+        <p class="how">The round restarts with a fresh count-in.</p>
+        <button class="primary" id="resumeBtn">Resume</button>
+        <button class="ghost" id="restartBtn">Restart</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" hidden>
+      <div class="card">
+        <h2 id="overTitle">The totem sleeps</h2>
+        <dl class="results">
+          <div><dt>Score</dt><dd id="rScore">0</dd></div>
+          <div><dt>Rounds</dt><dd id="rRounds">0</dd></div>
+          <div><dt>Accuracy</dt><dd id="rAcc">0%</dd></div>
+          <div><dt>Best streak</dt><dd id="rStreak">0</dd></div>
+        </dl>
+        <p class="best" id="rBest"></p>
+        <button class="primary" id="againBtn">Drum again</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

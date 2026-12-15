@@ -1,5 +1,20 @@
 [
   {
+    "slug": "echo-totem",
+    "name": "Echo Totem",
+    "description": "A call-and-response rhythm game: the totem drums a pattern, you drum it back in time as the tempo climbs, a second drum joins and the hints fade.",
+    "tags": [
+      "game",
+      "rhythm",
+      "music",
+      "memory",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-15T08:18:06.625Z"
+  },
+  {
     "slug": "lantern-crawl",
     "name": "Lantern Crawl",
     "description": "A bite-sized turn-based dungeon crawl: bump monsters to fight, dodge the red threat tiles, burn a flare in a pinch and see how many floors deep your lantern can go.",

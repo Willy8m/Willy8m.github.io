@@ -1,0 +1,15 @@
+{
+  "slug": "echo-totem",
+  "name": "Echo Totem",
+  "description": "A call-and-response rhythm game: the totem drums a pattern, you drum it back in time as the tempo climbs, a second drum joins and the hints fade.",
+  "tags": [
+    "game",
+    "rhythm",
+    "music",
+    "memory",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Echo Totem, a call-and-response rhythm game with audio-clock judging, two synthesized drums, rising tempo and node-tested logic"
+}
