@@ -1,5 +1,20 @@
 [
   {
+    "slug": "lantern-crawl",
+    "name": "Lantern Crawl",
+    "description": "A bite-sized turn-based dungeon crawl: bump monsters to fight, dodge the red threat tiles, burn a flare in a pinch and see how many floors deep your lantern can go.",
+    "tags": [
+      "game",
+      "roguelite",
+      "turn-based",
+      "puzzle",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-15T02:17:12.944Z"
+  },
+  {
     "slug": "tilt-bloom",
     "name": "Tilt Bloom",
     "description": "A tilting match puzzle: slide every seed in the tray at once, touch three of a colour to make them bloom, chain cascades and keep the tray from filling up.",

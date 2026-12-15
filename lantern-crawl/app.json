@@ -1,0 +1,15 @@
+{
+  "slug": "lantern-crawl",
+  "name": "Lantern Crawl",
+  "description": "A bite-sized turn-based dungeon crawl: bump monsters to fight, dodge the red threat tiles, burn a flare in a pinch and see how many floors deep your lantern can go.",
+  "tags": [
+    "game",
+    "roguelite",
+    "turn-based",
+    "puzzle",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Lantern Crawl, a turn-based roguelite-lite with seeded floors, telegraphed enemy threats, flares and Web Audio sfx"
+}

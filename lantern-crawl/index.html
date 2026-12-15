@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantern Crawl</title>
+<meta name="description" content="A bite-sized turn-based dungeon crawl: carry your lantern down ever deeper floors, bump crawlers to fight, dodge the red threat zones and reach the stairs.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191424'/%3E%3Ccircle cx='32' cy='34' r='22' fill='%23ffb547' opacity='.25'/%3E%3Crect x='24' y='22' width='16' height='22' rx='5' fill='%23ffcf70'/%3E%3Crect x='27' y='15' width='10' height='6' rx='2' fill='%23e08a3c'/%3E%3Ccircle cx='32' cy='33' r='4' fill='%23fff3d1'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud" aria-live="polite">
+    <div class="stat"><span class="lbl">Floor</span><b id="hFloor">1</b></div>
+    <div class="stat"><span class="lbl">Life</span><b id="hHp" class="hearts"></b></div>
+    <div class="stat"><span class="lbl">Flares</span><b id="hFlare"></b></div>
+    <div class="stat"><span class="lbl">Score</span><b id="hScore">0</b></div>
+    <div class="btns">
+      <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button class="icon" id="muteBtn" aria-label="Mute sound" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="muteIcon" d="M4 9h4l5-4v14l-5-4H4z M16 8a5 5 0 0 1 0 8 M18.5 5.5a8.5 8.5 0 0 1 0 13"/></svg></button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="Dungeon floor" role="img" tabindex="0"></canvas>
+
+    <section class="overlay" id="title">
+      <div class="card">
+        <h1>Lantern <span>Crawl</span></h1>
+        <p class="how">Move with arrows / WASD or swipe. Bump monsters to fight, avoid <em>red</em> tiles, take the stairs down.</p>
+        <ul class="legend">
+          <li><i class="dot crawler"></i>Crawler · 1 hit</li>
+          <li><i class="dot brute"></i>Brute · 2 hits, acts every other turn</li>
+          <li><i class="dot wisp"></i>Wisp · moves &amp; strikes diagonally</li>
+          <li><i class="dot flare"></i>Flare (Space) · burns everything around you</li>
+        </ul>
+        <button class="primary" id="playBtn">Light the lantern</button>
+        <p class="best" id="bestLine"></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="pause" hidden>
+      <div class="card">
+        <h2>Paused</h2>
+        <button class="primary" id="resumeBtn">Resume</button>
+        <button class="ghost" id="restartBtn">Restart run</button>
+        <p class="keys">Arrows/WASD move · Space flare · . wait · P pause · R restart · M mute</p>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" hidden>
+      <div class="card">
+        <h2>The lantern goes out</h2>
+        <p class="final" id="finalLine"></p>
+        <p class="best" id="overBest"></p>
+        <button class="primary" id="againBtn">Crawl again</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="pad" aria-label="Touch controls">
+    <button class="pb up" data-act="up" aria-label="Move up">▲</button>
+    <button class="pb left" data-act="left" aria-label="Move left">◀</button>
+    <button class="pb wait" data-act="wait" aria-label="Wait a turn">wait</button>
+    <button class="pb right" data-act="right" aria-label="Move right">▶</button>
+    <button class="pb down" data-act="down" aria-label="Move down">▼</button>
+    <button class="pb flareb" data-act="flare" aria-label="Use flare">flare</button>
+  </nav>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
