@@ -1,5 +1,19 @@
 [
   {
+    "slug": "flock-fold",
+    "name": "Flock & Fold",
+    "description": "A colour-sorting herding game: steer a sheepdog, bark to scatter, and drive each coloured flock into its matching pen before sundown while a wolf prowls the meadow.",
+    "tags": [
+      "game",
+      "arcade",
+      "herding",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-15T21:18:34.194Z"
+  },
+  {
     "slug": "echo-totem",
     "name": "Echo Totem",
     "description": "A call-and-response rhythm game: the totem drums a pattern, you drum it back in time as the tempo climbs, a second drum joins and the hints fade.",

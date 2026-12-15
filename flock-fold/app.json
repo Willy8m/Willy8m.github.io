@@ -1,0 +1,14 @@
+{
+  "slug": "flock-fold",
+  "name": "Flock & Fold",
+  "description": "A colour-sorting herding game: steer a sheepdog, bark to scatter, and drive each coloured flock into its matching pen before sundown while a wolf prowls the meadow.",
+  "tags": [
+    "game",
+    "arcade",
+    "herding",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Flock & Fold, a colour-sorting sheepdog herding game with boids flocking, a wolf, combos, synthesized sound and node-tested logic"
+}

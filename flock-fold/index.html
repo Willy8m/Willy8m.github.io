@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flock &amp; Fold</title>
+<meta name="description" content="A colour-sorting herding game: steer a sheepdog, bark to scatter, and drive each coloured flock into its matching pen before sundown — while a wolf prowls the meadow.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#84c062">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2384c062'/%3E%3Cellipse cx='42' cy='30' rx='7' ry='6' fill='%232b2430'/%3E%3Cg fill='%23f4b942'%3E%3Ccircle cx='30' cy='32' r='14'/%3E%3Ccircle cx='22' cy='24' r='8'/%3E%3Ccircle cx='36' cy='22' r='8'/%3E%3Ccircle cx='20' cy='38' r='7'/%3E%3C/g%3E%3Crect x='6' y='50' width='52' height='4' rx='2' fill='%237a5332'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Day</span><b id="hLevel">1</b></div>
+    <div class="stat"><span class="lbl">Score</span><b id="hScore">0</b><i id="hCombo" class="combo"></i></div>
+    <div class="stat"><span class="lbl">Sundown</span><b id="hTime">0s</b></div>
+    <div class="stat hide-sm"><span class="lbl">Best</span><b id="hBest">0</b></div>
+    <div class="btns">
+      <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" class="fill"/><rect x="14" y="5" width="4" height="14" rx="1" class="fill"/></svg></button>
+      <button class="icon" id="restartBtn" aria-label="Restart" title="Restart (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5" class="stroke"/><path d="M5 4v4h4" class="stroke"/></svg></button>
+      <button class="icon" id="muteBtn" aria-label="Mute sound" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" class="fill"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7 M18.5 6a8.5 8.5 0 0 1 0 12" class="stroke"/><path id="cross" d="M16 9l6 6 M22 9l-6 6" class="stroke" style="display:none"/></svg></button>
+    </div>
+    <div class="timebar" aria-hidden="true"><span id="timeBar"></span></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="c" tabindex="-1" role="img" aria-label="Meadow with a sheepdog, coloured sheep and their pens"></canvas>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <button class="bark" id="barkBtn" aria-label="Bark">Woof!</button>
+
+    <section class="overlay" id="title">
+      <div class="card">
+        <h1>Flock <span>&amp;</span> Fold</h1>
+        <p class="how">Steer your sheepdog to <b>drive each coloured sheep into its matching pen</b> before sundown.</p>
+        <ul class="legend">
+          <li><i class="k">Move</i><span>WASD / arrows, follow the mouse, or drag a finger</span></li>
+          <li><i class="k">Bark</i><span>Space, click, double-tap or the Woof button — scatters sheep and scares wolves</span></li>
+          <li><i class="k">Tip</i><span>Fold sheep in quick succession for combo points; wrong pens bounce them back</span></li>
+        </ul>
+        <button class="primary" id="playBtn">Open the gate</button>
+        <p class="best" id="bestLine"></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="pause" hidden>
+      <div class="card small">
+        <h2>Paused</h2>
+        <p class="how">The flock will wait.</p>
+        <div class="row">
+          <button class="primary" id="resumeBtn">Resume</button>
+          <button class="ghost" id="pauseRestartBtn">Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="cleared" hidden>
+      <div class="card small">
+        <h2 id="clearedTitle">Folded!</h2>
+        <p class="how" id="clearedBonus"></p>
+        <p class="big" id="clearedScore">0</p>
+        <button class="primary" id="nextBtn">Next day</button>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" hidden>
+      <div class="card small">
+        <h2>Sundown</h2>
+        <p class="big" id="overScore">0</p>
+        <p class="how" id="overDetail"></p>
+        <p class="best" id="overBest"></p>
+        <button class="primary" id="againBtn">Herd again</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
