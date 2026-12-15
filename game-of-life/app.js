@@ -25,6 +25,8 @@ const state = {
   stamp: null, // parsed pattern currently being placed
   stampId: null,
   history: [], // recent hashes for cycle detection
+  start: null, // snapshot { cells, gen } taken just before the first generation after an edit
+  startPending: true,
   status: 'Paused',
 };
 const view = { scale: 8, ox: 0, oy: 0, dpr: 1, cw: 0, ch: 0 };
@@ -112,6 +114,8 @@ function resetHistory() {
 
 function markEdited() {
   resetHistory();
+  state.startPending = true;
+  updateResetBtn();
   dirty = true;
   updateStats();
   scheduleSave();
@@ -123,6 +127,11 @@ function tick() {
     state.spare = L.createWorld(state.world.w, state.world.h);
   }
   const prev = state.world;
+  if (state.startPending) {
+    state.start = { cells: prev.cells.slice(), gen: state.gen };
+    state.startPending = false;
+    updateResetBtn();
+  }
   const { world } = L.step(prev, state.rule, state.wrap, state.spare);
   state.spare = prev;
   state.world = world;
@@ -247,6 +256,8 @@ function updateStats() {
   $('gen').textContent = fmt.format(state.gen);
   $('pop').textContent = fmt.format(L.population(state.world));
   $('status').textContent = state.status;
+  $('status').dataset.state = state.status.split(' ')[0].toLowerCase();
+  updateResetBtn();
 }
 
 let hintHidden = false;
@@ -295,6 +306,9 @@ function buildPatternList() {
 
 function setWorld(world, { keepHeat = false } = {}) {
   state.world = world;
+  state.start = null;
+  state.startPending = true;
+  updateResetBtn();
   state.spare = null;
   if (!keepHeat || state.heat.length !== world.cells.length) state.heat = new Float32Array(world.cells.length);
   setupOffscreen();
@@ -332,12 +346,40 @@ function setSize(w, h) {
 
 // ---------- pointer input ----------
 let drag = null;
+const touches = new Map(); // pointerId -> [sx, sy] for active touch pointers
+let pinch = null;
+function pinchInfo() {
+  const [a, b] = [...touches.values()];
+  return { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, dist: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])) };
+}
+function startPinch() {
+  // A second finger landed: undo whatever the first finger just painted and switch to pinch-zoom/pan.
+  if (drag && drag.type === 'paint' && drag.changed) {
+    for (let i = drag.changed.length - 1; i >= 0; i--) { const [x, y, v] = drag.changed[i]; L.set(state.world, x, y, v); }
+    markEdited();
+  }
+  drag = null;
+  canvas.classList.remove('panning');
+  const p = pinchInfo();
+  pinch = { ...p, scale: view.scale, wx: (p.cx - view.ox) / view.scale, wy: (p.cy - view.oy) / view.scale };
+}
+function paintCell(x, y) {
+  if (drag.changed && drag.changed.length < 256) {
+    const prev = L.get(state.world, x, y);
+    if (prev !== drag.value) drag.changed.push([x, y, prev]);
+  }
+  L.set(state.world, x, y, drag.value);
+}
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
   canvas.focus({ preventScroll: true });
   const r = canvas.getBoundingClientRect();
   const sx = e.clientX - r.left, sy = e.clientY - r.top;
   canvas.setPointerCapture(e.pointerId);
+  if (e.pointerType === 'touch') {
+    touches.set(e.pointerId, [sx, sy]);
+    if (touches.size >= 2) { if (touches.size === 2) startPinch(); return; }
+  }
   if (e.button === 1 || e.button === 2 || state.tool === 'pan') {
     drag = { type: 'pan', sx, sy, ox: view.ox, oy: view.oy };
     canvas.classList.add('panning');
@@ -353,13 +395,25 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   const value = state.tool === 'erase' ? 0 : (L.get(state.world, x, y) ? 0 : 1);
-  drag = { type: 'paint', value, x, y };
-  L.set(state.world, x, y, value);
+  drag = { type: 'paint', value, x, y, changed: e.pointerType === 'touch' ? [] : null };
+  paintCell(x, y);
   markEdited();
 });
 canvas.addEventListener('pointermove', (e) => {
   const r = canvas.getBoundingClientRect();
   const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  if (touches.has(e.pointerId)) {
+    touches.set(e.pointerId, [sx, sy]);
+    if (pinch && touches.size >= 2) {
+      const p = pinchInfo();
+      view.scale = Math.min(64, Math.max(1, pinch.scale * (p.dist / pinch.dist)));
+      view.ox = p.cx - pinch.wx * view.scale;
+      view.oy = p.cy - pinch.wy * view.scale;
+      dirty = true;
+      return;
+    }
+    if (pinch) return; // one finger left after a pinch: ignore until all are lifted
+  }
   const w = toWorld(sx, sy);
   if (!hover || hover[0] !== w[0] || hover[1] !== w[1]) { hover = w; dirty = true; }
   if (!drag) return;
@@ -368,12 +422,16 @@ canvas.addEventListener('pointermove', (e) => {
     view.oy = drag.oy + (sy - drag.sy);
     dirty = true;
   } else if (drag.type === 'paint') {
-    line(drag.x, drag.y, w[0], w[1], (x, y) => L.set(state.world, x, y, drag.value));
+    line(drag.x, drag.y, w[0], w[1], paintCell);
     drag.x = w[0]; drag.y = w[1];
     markEdited();
   }
 });
-function endDrag() {
+function endDrag(e) {
+  if (e && touches.delete(e.pointerId)) {
+    if (touches.size === 0) pinch = null;
+    else if (touches.size === 1 && pinch) return; // keep ignoring until the last finger lifts
+  }
   drag = null;
   canvas.classList.remove('panning');
 }
@@ -408,6 +466,25 @@ function stepOnce() {
   hideHint();
   scheduleSave();
 }
+function updateResetBtn() {
+  const b = $('reset');
+  if (b) b.disabled = !state.start || (!state.startPending && state.gen === state.start.gen);
+}
+function resetToStart() {
+  const s = state.start;
+  if (!s || s.cells.length !== state.world.cells.length) return;
+  if (state.running) setRunning(false);
+  state.world.cells.set(s.cells);
+  state.heat.fill(0);
+  state.gen = s.gen;
+  state.startPending = false;
+  state.status = 'Paused';
+  resetHistory();
+  dirty = true;
+  updateStats();
+  updateResetBtn();
+  scheduleSave();
+}
 function randomize() {
   L.randomize(state.world, state.density);
   state.heat.fill(0);
@@ -437,6 +514,7 @@ $('play').addEventListener('click', () => {
 });
 $('step').addEventListener('click', stepOnce);
 $('random').addEventListener('click', randomize);
+$('reset').addEventListener('click', resetToStart);
 $('clear').addEventListener('click', clearAll);
 $('speed').addEventListener('input', (e) => { state.speed = +e.target.value; $('speedOut').textContent = state.speed; scheduleSave(); });
 $('density').addEventListener('input', (e) => { state.density = e.target.value / 100; $('densityOut').textContent = e.target.value; scheduleSave(); });
@@ -535,7 +613,8 @@ document.addEventListener('keydown', (e) => {
     $('play').click();
   } else if (k === 'n' || k === 'N' || (k === 'ArrowRight' && !t.matches('input[type="range"], input[type="radio"]'))) {
     e.preventDefault(); stepOnce();
-  } else if (k === 'r' || k === 'R') randomize();
+  } else if (k === 'Backspace' || (k === 'Home' && !t.matches('input[type="range"]'))) { e.preventDefault(); resetToStart(); }
+  else if (k === 'r' || k === 'R') randomize();
   else if (k === 'c' || k === 'C') clearAll();
   else if (k === 'd' || k === 'D') setTool('draw');
   else if (k === 'e' || k === 'E') setTool('erase');

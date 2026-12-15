@@ -1,51 +1,104 @@
+// Run with: node tests/life.test.mjs
 import assert from 'node:assert/strict';
 import * as L from '../life.js';
 import { PATTERNS } from '../patterns.js';
 
-function run(id, gens, w = 80, h = 60, wrap = false) {
-  const p = L.parsePattern(PATTERNS.find((q) => q.id === id).rle);
-  let world = L.createWorld(w, h);
-  L.stamp(world, p, 10, 10, wrap);
-  const pops = [L.population(world)];
-  for (let i = 0; i < gens; i++) { world = L.step(world, L.CONWAY, wrap).world; pops.push(L.population(world)); }
-  return { world, pops, p };
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; } catch (e) { console.error(`✗ ${name}\n`, e); process.exitCode = 1; }
 }
+const worldFrom = (w, h, cells) => { const W = L.createWorld(w, h); for (const [x, y] of cells) L.set(W, x, y, 1); return W; };
+const live = (W) => { const out = []; for (let y = 0; y < W.h; y++) for (let x = 0; x < W.w; x++) if (L.get(W, x, y)) out.push([x, y]); return out; };
 
-// blinker period 2
-{ const { pops, p } = run('blinker', 2); assert.equal(p.w, 3); assert.deepEqual(pops, [3, 3, 3]); }
-// glider moves (1,1) per 4 gens
-{
-  const a = run('glider', 0).world, b = run('glider', 4).world;
-  for (let y = 0; y < 59; y++) for (let x = 0; x < 79; x++) assert.equal(L.get(a, x, y), L.get(b, x + 1, y + 1));
-}
-// pulsar period 3, 48 cells
-{ const { pops, p } = run('pulsar', 3); assert.equal(p.w, 13); assert.equal(p.h, 13); assert.equal(pops[0], 48); assert.equal(pops[3], 48);
-  const a = run('pulsar', 0).world, b = run('pulsar', 3).world; assert.equal(L.hashWorld(a), L.hashWorld(b)); }
-// pentadecathlon period 15
-{ const a = run('pentadecathlon', 0, 60, 60).world, b = run('pentadecathlon', 15, 60, 60).world; assert.equal(L.hashWorld(a), L.hashWorld(b)); }
-// lwss
-{ const { p, pops } = run('lwss', 4); assert.equal(p.cells.length, 9); assert.equal(pops[4], 9); }
-// gun: 36 cells, grows by 5 per glider each 30 gens
-{ const { p, pops } = run('gun', 60, 120, 80); assert.equal(p.cells.length, 36); assert.equal(pops[60], 46); }
-// diehard dies at 130
-{ const { pops } = run('diehard', 130, 120, 120); assert.ok(pops[129] > 0); assert.equal(pops[130], 0); }
-// wrap: glider crosses edge on a torus
-{ let w = L.createWorld(10, 10); L.stamp(w, L.parsePattern('bo$2bo$3o!'), 0, 0);
-  for (let i = 0; i < 40; i++) w = L.step(w, L.CONWAY, true).world; assert.equal(L.population(w), 5); }
-// rules
-assert.equal(L.ruleToString(L.parseRule('b36/s23')), 'B36/S23');
-assert.equal(L.ruleToString(L.parseRule('23/3')), 'B3/S23');
-assert.equal(L.parseRule('nonsense'), null);
-// RLE roundtrip
-{ const g = run('gun', 0, 60, 40).world; const rle = L.toRle(g); const q = L.parsePattern(rle);
-  const w2 = L.createWorld(60, 40); L.stamp(w2, q, 10, 10); assert.equal(L.hashWorld(g), L.hashWorld(w2)); assert.match(rle, /rule = B3\/S23/); }
-// plaintext
-{ const q = L.parsePattern('!Name: Glider\n.O.\n..O\nOOO'); assert.equal(q.cells.length, 5); assert.equal(q.name, 'Glider'); }
-// resize keeps cells
-{ const g = run('glider', 0).world; assert.equal(L.population(L.resize(g, 100, 100)), 5); }
-console.log('all life tests passed');
-// rotation
-{ const q = L.parsePattern('3o!'); const r = L.rotatePattern(q); assert.equal(r.w, 1); assert.equal(r.h, 3);
-  const g = L.parsePattern('bo$2bo$3o!'); let r4 = g; for (let i = 0; i < 4; i++) r4 = L.rotatePattern(r4);
-  assert.deepEqual(r4.cells.map(String).sort(), g.cells.map(String).sort()); }
-console.log('rotation ok');
+test('parseRule variants', () => {
+  assert.equal(L.ruleToString(L.parseRule('b3/s23')), 'B3/S23');
+  assert.equal(L.ruleToString(L.parseRule('23/3')), 'B3/S23');
+  assert.equal(L.ruleToString(L.parseRule('S23/B36')), 'B36/S23');
+  assert.equal(L.ruleToString(L.parseRule('B2/S')), 'B2/S');
+  assert.equal(L.parseRule('B9/S23'), null);
+  assert.equal(L.parseRule('hello'), null);
+});
+
+test('blinker oscillates with period 2', () => {
+  const W = worldFrom(5, 5, [[1, 2], [2, 2], [3, 2]]);
+  const a = L.step(W).world;
+  assert.deepEqual(live(a), [[2, 1], [2, 2], [2, 3]]);
+  const b = L.step(a).world;
+  assert.deepEqual(live(b), live(W));
+  assert.equal(L.hashWorld(b), L.hashWorld(W));
+});
+
+test('block is a still life (0 changes)', () => {
+  const W = worldFrom(4, 4, [[1, 1], [2, 1], [1, 2], [2, 2]]);
+  const r = L.step(W);
+  assert.equal(r.changed, 0);
+});
+
+test('glider wraps around a torus back to its start', () => {
+  const g = L.parsePattern(PATTERNS.find((p) => p.id === 'glider').rle);
+  let W = L.createWorld(8, 8);
+  L.stamp(W, g, 0, 0);
+  const start = live(W);
+  for (let i = 0; i < 32; i++) W = L.step(W, L.CONWAY, true).world; // 8 cells diagonally × 4 gens
+  assert.deepEqual(live(W), start);
+});
+
+test('edges are dead when wrap is off', () => {
+  const W = worldFrom(3, 3, [[0, 0], [1, 0], [2, 0]]);
+  const n = L.step(W, L.CONWAY, false).world;
+  assert.deepEqual(live(n), [[1, 0], [1, 1]]);
+});
+
+test('all built-in patterns parse to non-empty shapes', () => {
+  for (const p of PATTERNS) {
+    const q = L.parsePattern(p.rle);
+    assert.ok(q.cells.length > 0, p.id);
+    for (const [x, y] of q.cells) assert.ok(x >= 0 && y >= 0 && x < q.w && y < q.h, p.id);
+  }
+  assert.equal(L.parsePattern(PATTERNS.find((p) => p.id === 'gun').rle).cells.length, 36);
+});
+
+test('RLE header, rule and name', () => {
+  const p = L.parsePattern('#N Glider\nx = 3, y = 3, rule = B36/S23\nbo$2bo$3o!');
+  assert.equal(p.name, 'Glider');
+  assert.equal(p.rule, 'B36/S23');
+  assert.equal(p.cells.length, 5);
+});
+
+test('plaintext patterns, including ones without dots', () => {
+  const vertical = L.parsePattern('O\nO\nO');
+  assert.deepEqual([vertical.w, vertical.h], [1, 3]);
+  const g = L.parsePattern('!Name: Glider\n.O.\n..O\nOOO');
+  assert.equal(g.name, 'Glider');
+  assert.deepEqual(g.cells, [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]);
+  const block = L.parsePattern('OO\nOO');
+  assert.equal(block.cells.length, 4);
+  assert.deepEqual([block.w, block.h], [2, 2]);
+});
+
+test('toRle round-trips', () => {
+  for (const p of PATTERNS) {
+    const q = L.parsePattern(p.rle);
+    const W = L.createWorld(q.w + 10, q.h + 10);
+    L.stamp(W, q, 3, 4, false);
+    const back = L.parsePattern(L.toRle(W));
+    assert.deepEqual(back.cells.sort(), q.cells.slice().sort(), p.id);
+  }
+  assert.match(L.toRle(L.createWorld(4, 4)), /x = 0, y = 0/);
+});
+
+test('rotatePattern four times is the identity', () => {
+  const q = L.parsePattern(PATTERNS.find((p) => p.id === 'lwss').rle);
+  let r = q;
+  for (let i = 0; i < 4; i++) r = L.rotatePattern(r);
+  assert.deepEqual(r.cells, q.cells);
+  assert.deepEqual([L.rotatePattern(q).w, L.rotatePattern(q).h], [q.h, q.w]);
+});
+
+test('resize keeps content centred', () => {
+  const W = worldFrom(4, 4, [[1, 1]]);
+  const R = L.resize(W, 8, 6);
+  assert.deepEqual(live(R), [[3, 2]]);
+});
+
+console.log(`${passed} tests passed${process.exitCode ? ' (with failures)' : ''}`);

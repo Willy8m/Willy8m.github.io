@@ -37,6 +37,7 @@
       <div class="transport" role="group" aria-label="Simulation">
         <button type="button" id="play" class="primary" title="Play / pause (Space)"><span id="playLabel">Play</span></button>
         <button type="button" id="step" title="Step one generation (N)">Step</button>
+        <button type="button" id="reset" title="Back to the pattern you started from (Backspace)" disabled>Reset</button>
         <button type="button" id="random" title="Random soup (R)">Random</button>
         <button type="button" id="clear" title="Clear (C)">Clear</button>
       </div>
@@ -106,12 +107,14 @@
         <ul>
           <li><kbd>Space</kbd> play / pause</li>
           <li><kbd>N</kbd> or <kbd>→</kbd> step</li>
+          <li><kbd>Backspace</kbd> reset to start</li>
           <li><kbd>R</kbd> random · <kbd>C</kbd> clear</li>
           <li><kbd>D</kbd> draw · <kbd>E</kbd> erase · <kbd>P</kbd> pan</li>
           <li><kbd>Q</kbd> rotate stamp · <kbd>Esc</kbd> cancel stamp</li>
           <li><kbd>+</kbd> / <kbd>−</kbd> zoom · <kbd>F</kbd> fit</li>
           <li><kbd>[</kbd> / <kbd>]</kbd> slower / faster</li>
           <li>Wheel zooms, right- or middle-drag pans</li>
+          <li>Touch: pinch with two fingers to zoom and pan</li>
         </ul>
       </details>
     </aside>

@@ -8,9 +8,10 @@ An interactive, zoomable playground for John Conway's cellular automaton. Draw c
 - **Click / drag** on the grid to draw; dragging over a live cell erases instead.
 - Pick a **pattern**, then click the grid to stamp it (**Q** rotates, **Esc** cancels).
 - **Step** (N / →), **Random** (R), **Clear** (C); adjust speed with the slider or `[` `]`.
-- Mouse wheel zooms, right- or middle-drag pans (or use the Pan tool on touch screens); **F** fits the grid.
+- **Reset** (Backspace / Home) rewinds to the pattern as it was when you last pressed Play or Step after editing — handy for re-running an experiment.
+- Mouse wheel zooms, right- or middle-drag pans; on touch screens pinch with two fingers to zoom and pan (or use the Pan tool); **F** fits the grid.
 - *World & rules*: choose HighLife, Seeds, Day & Night and others, or type any `B…/S…` rule; change grid size, toggle edge wrapping, trails and grid lines.
-- **Import / Export RLE** to share patterns with other Life software.
+- **Import / Export RLE** to share patterns with other Life software. Plaintext (`.O.`) patterns are accepted too.
 
 Your grid and settings are saved in your browser (localStorage) automatically.
 

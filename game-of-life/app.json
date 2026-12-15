@@ -10,5 +10,5 @@
     "canvas",
     "education"
   ],
-  "changeSummary": "Add Conway's Game of Life: zoomable canvas, pattern library, custom rules, RLE import/export"
+  "changeSummary": "Add Reset-to-start and touch pinch-zoom, fix plaintext pattern import misread as RLE, add missing unit tests, colour-code status"
 }

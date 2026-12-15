@@ -121,8 +121,12 @@ export function resize(world, w, h) {
  */
 export function parsePattern(text) {
   const lines = String(text).replace(/\r/g, '').split('\n');
-  const isRle = lines.some((l) => /^\s*x\s*=/.test(l)) ||
-    /^[\s0-9bo$!]+$/i.test(lines.filter((l) => l.trim() && !l.startsWith('#') && !l.startsWith('!')).join(''));
+  if (lines.some((l) => /^\s*x\s*=/.test(l))) return parseRle(lines);
+  // Headerless RLE: only lowercase run tokens, and either a run marker ($ ! digits b) or a single line.
+  // Plaintext like "O\nO\nO" (uppercase, no markers, several rows) must not be read as RLE.
+  const body = lines.filter((l) => l.trim() && !l.startsWith('#') && !l.startsWith('!'));
+  const joined = body.join('');
+  const isRle = /^[\s0-9bo$!]+$/.test(joined) && (/[$!0-9b]/.test(joined) || body.length === 1);
   return isRle ? parseRle(lines) : parsePlain(lines);
 }
 
