@@ -216,3 +216,18 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 16px 24px; display: grid;
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Share link + toast */
+html { background: var(--sky-b); }
+body { background-color: var(--sky-b); }
+.hero-tools { display: flex; gap: 2px; flex-shrink: 0; }
+.star:hover { color: var(--text); }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30;
+  max-width: min(92vw, 520px); padding: 10px 16px; border-radius: 12px;
+  background: var(--text); color: var(--sky-b); box-shadow: var(--shadow);
+  font-size: 0.9rem; overflow-wrap: anywhere; text-align: center;
+}
+/* 8 stat tiles: 4 per row on wide screens, 2 on phones — never an orphan tile */
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 620px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

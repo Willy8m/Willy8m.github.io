@@ -13,8 +13,10 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const state = {
   unit: load(LS.unit, 'C') === 'F' ? 'F' : 'C',
   places: load(LS.places, []),
-  place: load(LS.last, null) || DEFAULT_PLACE,
+  // A shared link (#lat,lon,name) wins over the last place viewed.
+  place: W.parsePlaceHash(location.hash) || load(LS.last, null) || DEFAULT_PLACE,
   data: null,
+  air: null, // current air quality for the shown place, or null if unavailable
   temps: {}, // placeKey -> current temp (C) for chips
   hours: [],
   day: 0, // selected day in the 7-day list; 0 = "next 24 hours"
@@ -30,7 +32,7 @@ async function getJSON(url, signal) {
 }
 
 /* ---------- status ---------- */
-function setStatus(msg, { error = false, retry = false } = {}) {
+function setStatus(msg, { error = false, retry = null } = {}) {
   const el = $('status');
   el.className = 'status' + (error ? ' error' : '');
   el.textContent = msg || '';
@@ -38,35 +40,82 @@ function setStatus(msg, { error = false, retry = false } = {}) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = 'Try again';
-    b.addEventListener('click', () => loadPlace(state.place));
+    b.addEventListener('click', () => loadPlace(retry));
     el.append(b);
   }
 }
 
 /* ---------- loading weather ---------- */
 let forecastCtl;
-async function loadPlace(place) {
-  if (W.placeKey(place) !== W.placeKey(state.place) || !state.data) state.day = 0;
-  state.place = place;
-  save(LS.last, place);
-  forecastCtl?.abort();
-  forecastCtl = new AbortController();
-  document.querySelectorAll('.card').forEach((c) => c.classList.add('skeleton'));
-  if (!state.data) setStatus(`Loading weather for ${place.name}…`);
+/** Air quality is a nice-to-have: any failure just shows "–". */
+async function loadAir(place, signal) {
   try {
-    const data = await getJSON(W.forecastUrl(place.lat, place.lon), forecastCtl.signal);
+    const d = await getJSON(W.airQualityUrl(place.lat, place.lon), signal);
+    return d.current?.european_aqi == null ? null : d.current;
+  } catch { return null; }
+}
+async function loadPlace(place) {
+  const same = state.data && W.placeKey(place) === W.placeKey(state.place);
+  forecastCtl?.abort();
+  const ctl = (forecastCtl = new AbortController());
+  document.querySelectorAll('.card').forEach((c) => c.classList.add('skeleton'));
+  setStatus(state.data && same ? '' : `Loading weather for ${place.name}…`);
+  try {
+    const [data, air] = await Promise.all([
+      getJSON(W.forecastUrl(place.lat, place.lon), ctl.signal),
+      loadAir(place, ctl.signal),
+    ]);
+    // Only commit the place once its forecast arrived, so the page never mixes two places.
+    if (!same) state.day = 0;
+    state.place = place;
     state.data = data;
+    state.air = air;
     state.fetchedAt = Date.now();
+    save(LS.last, place);
+    syncHash();
     if (state.day >= (data.daily?.time.length || 0)) state.day = 0;
     state.temps[W.placeKey(place)] = data.current.temperature_2m;
     setStatus('');
     render();
   } catch (e) {
     if (e.name === 'AbortError') return;
-    setStatus(`Couldn't load the forecast (${navigator.onLine ? e.message : 'you appear to be offline'}).`, { error: true, retry: true });
+    const why = navigator.onLine ? e.message : 'you appear to be offline';
+    setStatus(`Couldn't load the forecast for ${place.name} (${why}).`, { error: true, retry: place });
   } finally {
-    document.querySelectorAll('.card').forEach((c) => c.classList.remove('skeleton'));
+    if (forecastCtl === ctl) document.querySelectorAll('.card').forEach((c) => c.classList.remove('skeleton'));
   }
+}
+
+/* ---------- shareable link ---------- */
+function syncHash() {
+  const h = W.placeHash(state.place);
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+window.addEventListener('hashchange', () => {
+  const p = W.parsePlaceHash(location.hash);
+  if (p && W.placeKey(p) !== W.placeKey(state.place)) loadPlace(p);
+});
+$('share').addEventListener('click', async () => {
+  const url = location.href.split('#')[0] + W.placeHash(state.place);
+  const title = `${state.place.name} weather — Skyline`;
+  if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ title, url }); } catch { /* cancelled */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    flash('Link copied — anyone who opens it sees this place.');
+  } catch {
+    flash(`Copy this link: ${url}`);
+  }
+});
+let flashTimer;
+function flash(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { t.hidden = true; }, 3500);
 }
 
 /* ---------- rendering ---------- */
@@ -97,6 +146,7 @@ function render() {
     ['Wind', `${W.fmtWind(cur.wind_speed_10m, u)} <small>${W.compass(cur.wind_direction_10m)}</small>`],
     ['Precipitation', W.fmtPrecip(cur.precipitation, u)],
     ['Pressure', `${Math.round(cur.pressure_msl)} hPa`],
+    ['Air quality', state.air ? `${Math.round(state.air.european_aqi)} <small>${W.aqiLabel(state.air.european_aqi)}</small>` : '–'],
     ['UV index', uv == null ? '–' : `${Math.round(uv)} <small>${W.uvLabel(uv)}</small>`],
     ['Sunrise', W.fmtClock(today.sunrise?.[0])],
     ['Sunset', W.fmtClock(today.sunset?.[0])],
@@ -193,7 +243,7 @@ function drawChart() {
     ${bars}
     <path class="area" d="${line} L${pts.at(-1).x} ${base} L${pts[0].x} ${base} Z"/>
     <path class="line" d="${line}"/>
-    ${valLabel(iMax, true)}${iMin !== iMax ? valLabel(iMin, false) : ''}
+    ${valLabel(iMax, true)}${iMin !== iMax ? valLabel(iMin, pts[iMin].y + 16 > base - 2) : ''}
     ${ticks}
     <g id="hover" visibility="hidden"><line class="cross" y1="0" y2="${base}"/><circle class="dot" r="5"/></g>`;
   svg.setAttribute('aria-label', `Temperature ${state.day === 0 ? 'over the next 24 hours' : 'on ' + W.longDayName(state.data.daily.time[state.day])}, from ${Math.round(g.min)}° to ${Math.round(g.max)}°`);
@@ -269,7 +319,7 @@ $('places').addEventListener('click', (e) => {
   if (del) {
     state.places.splice(+del.dataset.del, 1);
     save(LS.places, state.places);
-    render();
+    if (state.data) render(); else renderPlaces();
   }
 });
 

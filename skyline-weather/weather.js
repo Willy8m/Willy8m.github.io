@@ -204,3 +204,43 @@ export function longDayName(dateStr) {
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   return `${names[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
 }
+
+/* ---------- shareable links ---------- */
+/** URL hash for a place: "#38.7167,-9.1333,Lisbon%2C%20Portugal". */
+export function placeHash(p) {
+  return `#${p.lat.toFixed(4)},${p.lon.toFixed(4)},${encodeURIComponent(p.name)}`;
+}
+
+/** Parse a place hash back into { name, lat, lon }, or null if it isn't one. */
+export function parsePlaceHash(hash) {
+  const m = /^#?(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)(?:,(.*))?$/.exec(hash || '');
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lon = Number(m[2]);
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
+  let name = '';
+  try { name = decodeURIComponent(m[3] || '').trim(); } catch { name = ''; }
+  return { name: name.slice(0, 80) || `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon };
+}
+
+/* ---------- air quality ---------- */
+export function airQualityUrl(lat, lon) {
+  const p = new URLSearchParams({
+    latitude: lat.toFixed(4),
+    longitude: lon.toFixed(4),
+    current: 'european_aqi,pm2_5',
+    timezone: 'auto',
+  });
+  return `https://air-quality-api.open-meteo.com/v1/air-quality?${p}`;
+}
+
+/** European AQI bands (0–20 good … >100 extremely poor). */
+export function aqiLabel(aqi) {
+  if (aqi == null || Number.isNaN(aqi)) return '';
+  if (aqi <= 20) return 'Good';
+  if (aqi <= 40) return 'Fair';
+  if (aqi <= 60) return 'Moderate';
+  if (aqi <= 80) return 'Poor';
+  if (aqi <= 100) return 'Very poor';
+  return 'Extremely poor';
+}

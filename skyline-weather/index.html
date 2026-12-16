@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skyline — simple weather forecast</title>
-  <meta name="description" content="A clean, fast weather app: current conditions, a 24-hour temperature chart and a 7-day forecast for any city. No accounts, no tracking.">
+  <meta name="description" content="A clean, fast weather app: current conditions, a 24-hour temperature chart and a 7-day forecast for any city. Includes air quality and shareable place links. No accounts, no tracking.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='20' cy='18' r='9' fill='%23f5a623'/%3E%3Cpath d='M14 38h20a8 8 0 0 0 0-16 11 11 0 0 0-21-2 7 7 0 0 0 1 18z' fill='%237aa7e0'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
@@ -37,7 +37,7 @@
   </nav>
 
   <main id="main">
-    <p class="hint" id="hint">Search a city or tap the location button — star a place to keep it handy, tap a day for its hourly forecast.</p>
+    <p class="hint" id="hint">Search a city or tap the location button — star a place to keep it handy, tap a day for its hours, or share a link to it.</p>
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <section class="card hero" id="hero" hidden aria-labelledby="placeName">
@@ -46,9 +46,14 @@
           <h1 id="placeName">–</h1>
           <p class="muted" id="localTime"></p>
         </div>
+        <div class="hero-tools">
+        <button type="button" class="star" id="share" aria-label="Copy a link to this place" title="Copy a link to this place">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
         <button type="button" class="star" id="star" aria-pressed="false" aria-label="Save this place">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
         </button>
+        </div>
       </div>
       <div class="hero-body">
         <div class="hero-icon" id="heroIcon"></div>
@@ -77,8 +82,10 @@
     </section>
   </main>
 
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
   <footer class="foot">
-    Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0). No tracking; your places stay in this browser.
+    Weather and air-quality data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0). No tracking; your places stay in this browser.
   </footer>
 
   <script type="module" src="./app.js"></script>
