@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twin Wake</title>
+<meta name="description" content="A mirrored arcade catcher: steer one spirit and its twin mirrors you across the river. Catch amber with the round one, teal with the diamond, and dodge the thorns.">
+<meta name="theme-color" content="#0b1026" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e9eef6" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1026'/%3E%3Cpath d='M32 8v48' stroke='%23ffffff' stroke-opacity='.35' stroke-width='2' stroke-dasharray='4 4'/%3E%3Ccircle cx='18' cy='40' r='9' fill='%23ffa552'/%3E%3Crect x='39' y='33' width='13' height='13' rx='2' transform='rotate(45 45.5 39.5)' fill='%2346e0d0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Twin Wake game area" tabindex="0"></canvas>
+
+<div class="hud">
+  <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause (P)" title="Pause (P)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+  </button>
+  <div class="score-box" aria-live="off">
+    <div id="score" class="score">0</div>
+    <div class="sub"><span id="lives" class="lives" aria-label="Lives"></span><span id="mult" class="mult"></span></div>
+  </div>
+  <button id="muteBtn" class="icon-btn" type="button" aria-label="Mute (M)" title="Mute (M)" aria-pressed="false">
+    <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+  <div class="panel">
+    <h1 id="ovTitle">Twin Wake</h1>
+    <p id="ovText" class="lead">Drag or press <kbd>←</kbd><kbd>→</kbd> — your twin mirrors you. Catch <b class="warm">● amber</b> with the round spirit, <b class="cool">◆ teal</b> with the diamond, dodge the thorns.</p>
+    <div id="ovStats" class="stats" hidden></div>
+    <button id="ovPrimary" class="primary" type="button">Play</button>
+    <button id="ovSecondary" class="secondary" type="button" hidden>Restart</button>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> move · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+    <p id="ovBest" class="best"></p>
+  </div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

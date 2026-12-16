@@ -1,0 +1,77 @@
+:root {
+  --bg: #0b1026;
+  --bg2: #141b3d;
+  --ink: #eef2ff;
+  --muted: #9aa6d1;
+  --panel: rgba(16, 22, 52, 0.86);
+  --line: rgba(255, 255, 255, 0.14);
+  --warm: #ffa552;
+  --cool: #46e0d0;
+  --thorn: #ff4f8b;
+  --accent: #ffd36b;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #e9eef6;
+    --bg2: #d4ddec;
+    --ink: #17203d;
+    --muted: #55617f;
+    --panel: rgba(250, 252, 255, 0.9);
+    --line: rgba(23, 32, 61, 0.14);
+    --warm: #e2701b;
+    --cool: #0f9e93;
+    --thorn: #d61f63;
+    --accent: #b9770a;
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif; }
+body { touch-action: none; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+
+.hud { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  pointer-events: none; }
+.icon-btn { pointer-events: auto; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.icon-btn:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#muteBtn .off { display: none; }
+#muteBtn[aria-pressed="true"] .on { display: none; }
+#muteBtn[aria-pressed="true"] .off { display: block; }
+.score-box { text-align: center; }
+.score { font-size: clamp(28px, 7vw, 40px); font-weight: 800; letter-spacing: 0.02em; font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.25); transition: transform 0.08s; }
+.score.bump { transform: scale(1.15); }
+.sub { display: flex; gap: 10px; justify-content: center; align-items: center; font-size: 14px; color: var(--muted); min-height: 18px; }
+.lives { color: var(--thorn); letter-spacing: 2px; }
+.mult { color: var(--accent); font-weight: 700; }
+
+.overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(3px); }
+.overlay[hidden] { display: none; }
+.panel { width: min(420px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+  padding: 26px 22px 18px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.35); }
+h1 { margin: 0 0 8px; font-size: clamp(34px, 9vw, 46px); letter-spacing: 0.03em;
+  background: linear-gradient(90deg, var(--warm), var(--accent) 50%, var(--cool)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { margin: 0 0 16px; line-height: 1.5; color: var(--ink); }
+.warm { color: var(--warm); } .cool { color: var(--cool); }
+kbd { font: inherit; font-size: 0.85em; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg2); margin: 0 1px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 16px; }
+.stats div { background: var(--bg2); border-radius: 12px; padding: 8px 4px; }
+.stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12px; color: var(--muted); }
+.stats .new { color: var(--accent); }
+button.primary, button.secondary { display: block; width: 100%; font: inherit; font-weight: 700; font-size: 18px;
+  border-radius: 14px; padding: 13px; cursor: pointer; margin-top: 8px; }
+button.primary { border: 0; color: #1a1030; background: linear-gradient(90deg, var(--warm), var(--accent)); }
+button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button.primary:active, button.secondary:active { transform: translateY(1px); }
+.keys { font-size: 13px; color: var(--muted); margin: 14px 0 4px; line-height: 1.8; }
+.best { font-size: 14px; color: var(--accent); margin: 4px 0 0; min-height: 1em; }
+@media (hover: none) { .keys { display: none; } }
+@media (prefers-reduced-motion: reduce) { .score { transition: none; } }
+[hidden] { display: none !important; }

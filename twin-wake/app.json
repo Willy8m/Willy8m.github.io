@@ -1,0 +1,14 @@
+{
+  "slug": "twin-wake",
+  "name": "Twin Wake",
+  "description": "A mirrored arcade catcher: steer one river spirit while its twin mirrors you, catch amber with the round one and teal with the diamond, and dodge the thorns as the current speeds up.",
+  "tags": [
+    "game",
+    "arcade",
+    "reflex",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Twin Wake, a mirrored dual-spirit arcade catcher with streaks, thorns and a speeding current"
+}

@@ -1,5 +1,19 @@
 [
   {
+    "slug": "twin-wake",
+    "name": "Twin Wake",
+    "description": "A mirrored arcade catcher: steer one river spirit while its twin mirrors you, catch amber with the round one and teal with the diamond, and dodge the thorns as the current speeds up.",
+    "tags": [
+      "game",
+      "arcade",
+      "reflex",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-16T02:10:08.833Z"
+  },
+  {
     "slug": "flock-fold",
     "name": "Flock & Fold",
     "description": "A colour-sorting herding game: steer a sheepdog, bark to scatter, and drive each coloured flock into its matching pen before sundown while a wolf prowls the meadow.",
