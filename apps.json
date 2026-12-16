@@ -1,5 +1,19 @@
 [
   {
+    "slug": "polarity-drift",
+    "name": "Polarity Drift",
+    "description": "A magnetic arcade game: flip your drone's charge to pull in opposite-coloured ore and push away like-charged mines, chaining combos as the field speeds up.",
+    "tags": [
+      "game",
+      "arcade",
+      "physics",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-16T21:06:30.090Z"
+  },
+  {
     "slug": "thorn-ward",
     "name": "Thorn Ward",
     "description": "A bite-sized garden tower defence: plant thorns, puffcaps and sunbursts beside a winding path and stop swelling beetle waves before they reach the seed vault.",

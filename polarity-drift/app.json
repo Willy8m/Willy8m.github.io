@@ -1,0 +1,14 @@
+{
+  "slug": "polarity-drift",
+  "name": "Polarity Drift",
+  "description": "A magnetic arcade game: flip your drone's charge to pull in opposite-coloured ore and push away like-charged mines, chaining combos as the field speeds up.",
+  "tags": [
+    "game",
+    "arcade",
+    "physics",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Polarity Drift, a magnetic polarity-flipping arcade game"
+}
