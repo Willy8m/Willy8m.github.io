@@ -1,0 +1,14 @@
+{
+  "slug": "thorn-ward",
+  "name": "Thorn Ward",
+  "description": "A bite-sized garden tower defence: plant thorns, puffcaps and sunbursts beside a winding path and stop swelling beetle waves before they reach the seed vault.",
+  "tags": [
+    "game",
+    "strategy",
+    "tower-defense",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Thorn Ward, a procedurally pathed garden tower-defence game with three upgradable plants and endless waves"
+}

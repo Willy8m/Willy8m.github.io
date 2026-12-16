@@ -1,5 +1,19 @@
 [
   {
+    "slug": "thorn-ward",
+    "name": "Thorn Ward",
+    "description": "A bite-sized garden tower defence: plant thorns, puffcaps and sunbursts beside a winding path and stop swelling beetle waves before they reach the seed vault.",
+    "tags": [
+      "game",
+      "strategy",
+      "tower-defense",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-16T08:08:46.332Z"
+  },
+  {
     "slug": "twin-wake",
     "name": "Twin Wake",
     "description": "A mirrored arcade catcher: steer one river spirit while its twin mirrors you, catch amber with the round one and teal with the diamond, and dodge the thorns as the current speeds up.",
