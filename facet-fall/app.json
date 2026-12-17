@@ -1,0 +1,14 @@
+{
+  "slug": "facet-fall",
+  "name": "Facet Fall",
+  "description": "An arcade slicing game: swipe to cut falling crystals into shards small enough to dissolve before they crack the ground, chain combos in one stroke and never touch a cinder.",
+  "tags": [
+    "game",
+    "arcade",
+    "geometry",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Facet Fall, an arcade crystal-slicing game with convex polygon splitting, combos and cinders"
+}

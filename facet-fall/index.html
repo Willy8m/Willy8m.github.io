@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Facet Fall — slice the falling crystals</title>
+<meta name="description" content="Facet Fall: an arcade slicing game. Swipe to cut falling crystals into shards small enough to dissolve before they crack the ground, chain combos in one stroke and never touch a cinder.">
+<meta name="theme-color" content="#120d2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120d2b'/%3E%3Cpath d='M32 8 52 26 44 54H20L12 26Z' fill='%235fd4f4' stroke='%23d8f6ff' stroke-width='3'/%3E%3Cpath d='M8 46 56 18' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Score</span><span id="score" aria-live="polite">0</span></div>
+    <div class="stat"><span class="lbl">Lives</span><span id="lives" class="lives">◆◆◆</span></div>
+    <div class="stat"><span class="lbl">Best</span><span id="best">0</span></div>
+    <div class="btns">
+      <button id="muteBtn" class="icon" aria-label="Mute sound" title="Mute (M)">🔊</button>
+      <button id="pauseBtn" class="icon" aria-label="Pause" title="Pause (P / Esc)">⏸</button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="cv" tabindex="0" aria-label="Facet Fall play field: swipe to slice falling crystals"></canvas>
+  </div>
+
+  <section id="title" class="overlay">
+    <div class="card">
+      <h1>Facet&nbsp;Fall</h1>
+      <p class="how">Swipe to slice falling crystals into shards small enough to dissolve — don't let a big one hit the ground, and never cut a <span class="cinder">cinder</span>.</p>
+      <button id="playBtn" class="primary">Play</button>
+      <p class="keys">Keyboard: arrows move the blade, hold <kbd>Space</kbd> to cut · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+    </div>
+  </section>
+
+  <section id="pause" class="overlay" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <button id="resumeBtn" class="primary">Resume</button>
+      <button id="restartBtn">Restart</button>
+    </div>
+  </section>
+
+  <section id="over" class="overlay" hidden>
+    <div class="card">
+      <h2>Ground shattered</h2>
+      <p class="final"><span id="finalScore">0</span></p>
+      <p id="finalNote" class="note"></p>
+      <p id="finalTime" class="note"></p>
+      <button id="againBtn" class="primary">Play again</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
