@@ -20,6 +20,7 @@
   <div class="score-box">
     <div id="score" class="score">0</div>
     <div id="combo" class="combo"></div>
+    <div id="modeTag" class="mode-tag" hidden>Daily</div>
   </div>
   <button id="muteBtn" class="icon-btn" type="button" aria-label="Mute (M)" title="Mute (M)" aria-pressed="false">
     <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -34,7 +35,9 @@
     <div id="ovStats" class="stats" hidden></div>
     <button id="ovPrimary" class="primary" type="button">Play</button>
     <button id="ovSecondary" class="secondary" type="button" hidden>Restart</button>
-    <p class="keys"><kbd>Space</kbd> release · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+    <button id="ovDaily" class="secondary" type="button">Daily challenge</button>
+    <button id="ovShare" class="secondary" type="button" hidden>Copy result</button>
+    <p class="keys"><kbd>Space</kbd> release · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute · <kbd>D</kbd> daily</p>
     <p id="ovBest" class="best"></p>
   </div>
 </div>

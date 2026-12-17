@@ -269,16 +269,16 @@
   {
     "slug": "spark-tether",
     "name": "Spark Tether",
-    "description": "A one-button arcade climb: let go of a whirling spark at just the right moment to fling it to the next anchor before its light burns out.",
+    "description": "A one-button arcade climb: let go of a whirling spark at just the right moment to fling it to the next anchor before its light burns out — now with a shared daily course.",
     "tags": [
       "game",
       "arcade",
       "one-button",
       "canvas",
-      "web-audio"
+      "web-audio",
+      "daily-challenge"
     ],
-    "createdAt": "2026-12-11T02:16:58.638Z",
-    "thumb": "spark-tether/thumb.jpg?v=mxicwcmq"
+    "createdAt": "2026-12-11T02:16:58.638Z"
   },
   {
     "slug": "game-of-life",

@@ -1,8 +1,11 @@
 // Spark Tether — rendering, input, audio and screens. Rules live in logic.js.
-import { W, WALL, EV, createGame, release, step } from './logic.js';
+import { W, WALL, EV, createGame, release, step, dateKey, seedFrom } from './logic.js';
 
 const KEY_BEST = 'spark-tether:best';
 const KEY_MUTE = 'spark-tether:muted';
+const KEY_BEST_I = 'spark-tether:bestAnchor';
+const KEY_DAILY = 'spark-tether:daily';
+const OVER_LOCK_MS = 650;   // ignore input briefly after a run ends so mashing doesn't skip the results
 const STEP = 1 / 120;
 
 const $ = (id) => document.getElementById(id);
@@ -12,12 +15,26 @@ const scoreEl = $('score'), comboEl = $('combo');
 const overlay = $('overlay'), ovTitle = $('ovTitle'), ovText = $('ovText'), ovStats = $('ovStats');
 const ovPrimary = $('ovPrimary'), ovSecondary = $('ovSecondary'), ovBest = $('ovBest');
 const pauseBtn = $('pauseBtn'), muteBtn = $('muteBtn');
+const ovDaily = $('ovDaily'), ovShare = $('ovShare'), modeTag = $('modeTag');
 
 function load(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; } }
 function save(key, v) { try { localStorage.setItem(key, String(v)); } catch { /* storage unavailable */ } }
 
 let best = Number(load(KEY_BEST, 0)) || 0;
 let muted = load(KEY_MUTE, '0') === '1';
+let bestI = Number(load(KEY_BEST_I, 0)) || 0;
+
+// ---------- daily challenge: same course for everyone on a given date ----------
+function loadDaily() {
+  const today = dateKey();
+  let d = null;
+  try { d = JSON.parse(load(KEY_DAILY, 'null')); } catch { d = null; }
+  if (!d || d.date !== today) d = { date: today, best: 0, bestI: 0, tries: 0 };
+  return d;
+}
+let daily = loadDaily();
+let runMode = 'endless';   // 'endless' | 'daily'
+let overAt = 0;
 
 // ---------- palette (follows the system theme) ----------
 const PAL_DARK = { bg: '#0d0b1e', bg2: '#1b1640', star: '#c9c2ff', wall: '#4ee0c8', anchor: '#4ee0c8', anchorDim: 'rgba(78,224,200,0.18)', spark: '#ffcf5a', hot: '#ff5fa2', ink: '#efeaff', dead: '#5b5578' };
@@ -124,7 +141,9 @@ let acc = 0, last = performance.now(), shownScore = -1, shownCombo = -1;
 let isNewBest = false;
 
 function newGame() {
-  g = createGame((Math.random() * 2 ** 31) >>> 0);
+  if (runMode === 'daily') { daily = loadDaily(); g = createGame(seedFrom('spark-tether:' + daily.date)); }
+  else g = createGame((Math.random() * 2 ** 31) >>> 0);
+  modeTag.hidden = runMode !== 'daily';
   camY = g.cur.y - viewH * 0.18;
   trailCount = 0; shake = 0; squash = 0; deathTimer = 0; acc = 0; isNewBest = false;
   for (const p of parts) p.on = false;
@@ -149,6 +168,10 @@ function showOverlay(kind) {
   overlay.hidden = false;
   ovStats.hidden = kind !== 'over';
   ovSecondary.hidden = kind !== 'paused';
+  ovShare.hidden = !(kind === 'over' && runMode === 'daily');
+  ovShare.textContent = 'Copy result';
+  ovDaily.hidden = kind === 'paused';
+  ovDaily.textContent = kind === 'over' && runMode === 'daily' ? 'Endless mode' : `Daily challenge · ${prettyDate(daily.date)}`;
   if (kind === 'title') {
     ovTitle.textContent = 'Spark Tether';
     ovText.innerHTML = 'Tap, click or press <kbd>Space</kbd> to let go — fling the spark to the next anchor before its light burns out.';
@@ -158,17 +181,32 @@ function showOverlay(kind) {
     ovText.textContent = 'Take a breath. The anchors will wait.';
     ovPrimary.textContent = 'Resume';
   } else {
-    ovTitle.textContent = isNewBest ? 'New best!' : 'Fizzled out';
-    ovText.textContent = isNewBest ? 'That spark went further than ever.' : 'Aim through the centre of a ring for perfect combos.';
+    ovTitle.textContent = isNewBest ? (runMode === 'daily' ? 'Daily best!' : 'New best!') : 'Fizzled out';
+    ovText.textContent = runMode === 'daily'
+      ? `Today's course is the same for everyone — attempt ${daily.tries}. Learn it and go again.`
+      : isNewBest ? 'That spark went further than ever.' : 'Aim through the centre of a ring for perfect combos.';
     ovStats.innerHTML = `<div><b>${g.score}</b><span>score</span></div><div><b>${g.hops}</b><span>hops</span></div><div><b>${g.bestCombo}</b><span>best combo</span></div>`;
     ovPrimary.textContent = 'Play again';
   }
-  ovBest.textContent = best ? `Best: ${best}` : '';
+  ovBest.textContent = bestLine(kind);
+  ovPrimary.disabled = false;
   ovPrimary.focus({ preventScroll: true });
+}
+function prettyDate(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+function bestLine(kind) {
+  const parts = [];
+  if (best) parts.push(`Best: ${best}`);
+  if (daily.best) parts.push(`Today's daily: ${daily.best}`);
+  return parts.join(' · ');
 }
 function hideOverlay() { overlay.hidden = true; canvas.focus?.(); }
 
-function start() {
+function start(mode = runMode) {
+  if (performance.now() - overAt < OVER_LOCK_MS) return;
+  runMode = mode;
   ensureAudio();
   newGame();
   screen = 'play';
@@ -189,19 +227,41 @@ function resume() {
 }
 function gameOver() {
   screen = 'over';
-  if (g.score > best) { best = g.score; save(KEY_BEST, best); isNewBest = true; }
+  overAt = performance.now();
+  const reached = g.cur.i;
+  if (runMode === 'daily') {
+    daily = loadDaily();
+    daily.tries++;
+    if (g.score > daily.best) { daily.best = g.score; isNewBest = true; }
+    if (reached > daily.bestI) daily.bestI = reached;
+    save(KEY_DAILY, JSON.stringify(daily));
+  } else {
+    if (g.score > best) { best = g.score; save(KEY_BEST, best); isNewBest = true; }
+    if (reached > bestI) { bestI = reached; save(KEY_BEST_I, bestI); }
+  }
   showOverlay('over');
+  // brief lock: a held/mashed release key shouldn't skip straight past the results
+  ovPrimary.disabled = true;
+  setTimeout(() => { if (screen === 'over') { ovPrimary.disabled = false; ovPrimary.focus({ preventScroll: true }); } }, OVER_LOCK_MS);
+}
+async function shareResult() {
+  const text = `Spark Tether daily ${daily.date}: ${g.score} pts, ${g.hops} hops, best combo ×${g.bestCombo} (try ${daily.tries})`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = false; }
+  ovShare.textContent = ok ? 'Copied!' : text;
 }
 
 function action() {
   if (screen === 'play') {
     if (release(g)) onRelease(false);
-  } else if (screen === 'title' || (screen === 'over' && deathTimer <= 0)) start();
+  } else if (screen === 'title' || screen === 'over') start();
   else if (screen === 'paused') resume();
 }
 
 ovPrimary.addEventListener('click', (e) => { e.stopPropagation(); if (screen === 'paused') resume(); else start(); });
 ovSecondary.addEventListener('click', (e) => { e.stopPropagation(); start(); });
+ovDaily.addEventListener('click', (e) => { e.stopPropagation(); overAt = 0; start(screen === 'over' && runMode === 'daily' ? 'endless' : 'daily'); });
+ovShare.addEventListener('click', (e) => { e.stopPropagation(); shareResult(); });
 pauseBtn.addEventListener('click', () => { if (screen === 'play') pause(); else if (screen === 'paused') resume(); });
 muteBtn.addEventListener('click', () => { ensureAudio(); setMuted(!muted); });
 canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); action(); });
@@ -215,6 +275,8 @@ addEventListener('keydown', (e) => {
     if (screen === 'play') pause(); else if (screen === 'paused') resume();
   } else if (k === 'r' || k === 'R') {
     if (screen !== 'title') start();
+  } else if (k === 'd' || k === 'D') {
+    if (screen !== 'play') { overAt = 0; start('daily'); }
   } else if (k === 'm' || k === 'M') {
     ensureAudio(); setMuted(!muted);
   }
@@ -336,8 +398,26 @@ function render(time) {
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  // anchors
+  // marker at the furthest anchor reached in your best run (per mode)
+  const markI = runMode === 'daily' ? daily.bestI : bestI;
   const list = g.anchors;
+  if (markI > 0 && screen !== 'title') {
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      if (a.i !== markI || a.i <= g.cur.i) continue;
+      ctx.strokeStyle = P.hot; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(WALL, a.y); ctx.lineTo(W - WALL, a.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.85; ctx.fillStyle = P.hot;
+      ctx.font = '800 11px ui-rounded, system-ui, sans-serif';
+      ctx.textAlign = a.x > W / 2 ? 'left' : 'right';
+      ctx.fillText('YOUR BEST', a.x > W / 2 ? WALL + 6 : W - WALL - 6, a.y - 6);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // anchors
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
     if (a.y < top - 60 || a.y > bottom + 60) continue;
@@ -443,5 +523,4 @@ function frame(now) {
 
 newGame();
 showOverlay('title');
-ovBest.textContent = best ? `Best: ${best}` : '';
 requestAnimationFrame(frame);

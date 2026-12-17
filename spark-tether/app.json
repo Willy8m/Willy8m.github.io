@@ -1,13 +1,14 @@
 {
   "slug": "spark-tether",
   "name": "Spark Tether",
-  "description": "A one-button arcade climb: let go of a whirling spark at just the right moment to fling it to the next anchor before its light burns out.",
+  "description": "A one-button arcade climb: let go of a whirling spark at just the right moment to fling it to the next anchor before its light burns out — now with a shared daily course.",
   "tags": [
     "game",
     "arcade",
     "one-button",
     "canvas",
-    "web-audio"
+    "web-audio",
+    "daily-challenge"
   ],
-  "changeSummary": "Add Spark Tether, a one-button orbit-and-fling arcade climber with procedural anchors, combos, juice and node tests"
+  "changeSummary": "Spark Tether: add date-seeded daily challenge with copyable results, a YOUR BEST marker line, and an input lock so mashing no longer skips the results screen"
 }

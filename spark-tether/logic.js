@@ -196,3 +196,19 @@ export function aimAngle(s, a) {
   // for dir = +1 (angle increasing) velocity is (-sin, cos): tangent point is base - off
   return s.dir > 0 ? base - off : base + off;
 }
+
+/** Local calendar date as YYYY-MM-DD (the key of the daily challenge). */
+export function dateKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Deterministic 32-bit seed from a string (FNV-1a), so everyone gets the same daily course. */
+export function seedFrom(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}

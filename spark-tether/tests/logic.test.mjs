@@ -156,3 +156,16 @@ test('non-perfect catch resets combo', () => {
 });
 
 console.log(`\n${passed} tests passed`);
+
+// ---- daily challenge seeding ----
+import { dateKey, seedFrom } from '../logic.js';
+test('daily seed is stable per date and gives the same course', () => {
+  assert.equal(dateKey(new Date(2026, 0, 5)), '2026-01-05');
+  assert.equal(seedFrom('2026-12-17'), seedFrom('2026-12-17'));
+  assert.notEqual(seedFrom('2026-12-17'), seedFrom('2026-12-18'));
+  const a = createGame(seedFrom('2026-12-17')), b = createGame(seedFrom('2026-12-17'));
+  assert.deepEqual(a.anchors.map((x) => [x.x, x.y, x.omega]), b.anchors.map((x) => [x.x, x.y, x.omega]));
+  const c = createGame(seedFrom('2026-12-18'));
+  assert.notDeepEqual(a.anchors.map((x) => x.x), c.anchors.map((x) => x.x));
+});
+console.log('daily tests passed');
