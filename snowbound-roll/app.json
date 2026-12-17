@@ -1,0 +1,14 @@
+{
+  "slug": "snowbound-roll",
+  "name": "Snowbound Roll",
+  "description": "An arcade downhill game: roll a snowball through fresh drifts to grow it, flatten trees, rocks and cabins once you're big enough, and outrun the thaw.",
+  "tags": [
+    "game",
+    "arcade",
+    "winter",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Snowbound Roll, a downhill snowball arcade game with procedural slopes, combos and synthesized sound"
+}

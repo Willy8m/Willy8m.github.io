@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snowbound Roll — grow a snowball, flatten the slope</title>
+<meta name="description" content="An arcade downhill game: steer a snowball through fresh drifts to grow it, smash trees, rocks and cabins once you are big enough, and outrun the thaw.">
+<meta name="theme-color" content="#e9f1fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151c2b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f5d8a'/%3E%3Ccircle cx='32' cy='34' r='20' fill='%23b9cde3'/%3E%3Ccircle cx='29' cy='31' r='18' fill='%23fff'/%3E%3Ccircle cx='24' cy='26' r='2.5' fill='%23b9cde3'/%3E%3Ccircle cx='35' cy='38' r='2' fill='%23b9cde3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Snowbound Roll game field" role="img"></canvas>
+
+<div class="hud" id="hud" hidden>
+  <div class="hud-left">
+    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
+    <div class="stat"><span class="lbl">Best</span><span class="val" id="best">0</span></div>
+  </div>
+  <div class="meters" aria-hidden="true">
+    <div class="meter"><span class="lbl">Size</span><div class="bar"><div class="fill size" id="sizeFill"></div><div class="tick" id="sizeTick"></div></div></div>
+    <div class="meter"><span class="lbl">Thaw</span><div class="bar"><div class="fill thaw" id="thawFill"></div></div></div>
+  </div>
+  <div class="hud-right">
+    <button class="icon" id="muteBtn" aria-label="Mute sound" title="Mute (M)">🔊</button>
+    <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)">❚❚</button>
+  </div>
+</div>
+<div class="combo" id="combo" aria-live="polite"></div>
+
+<section class="panel" id="title">
+  <div class="card">
+    <div class="logo" aria-hidden="true"><span class="ball"></span></div>
+    <h1>Snowbound Roll</h1>
+    <p class="howto">Steer through <b>fresh drifts</b> to grow. Big enough? <b>Smash</b> trees, rocks and cabins. Too small? Bounce off and shrink. The sun keeps melting you.</p>
+    <p class="controls"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> to steer · on touch, drag anywhere</p>
+    <button class="primary" id="playBtn">Roll out</button>
+    <p class="bestline" id="titleBest"></p>
+  </div>
+</section>
+
+<section class="panel" id="pause" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <button class="primary" id="resumeBtn">Resume</button>
+    <button class="secondary" id="restartBtn">Restart</button>
+    <p class="controls"><kbd>P</kbd> resume · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+  </div>
+</section>
+
+<section class="panel" id="over" hidden>
+  <div class="card">
+    <h2>Melted!</h2>
+    <p class="final"><span id="finalScore">0</span></p>
+    <p class="newbest" id="newBest" hidden>New best!</p>
+    <dl class="stats">
+      <div><dt>Distance</dt><dd id="stDist">0 m</dd></div>
+      <div><dt>Smashed</dt><dd id="stSmash">0</dd></div>
+      <div><dt>Biggest</dt><dd id="stPeak">0 cm</dd></div>
+    </dl>
+    <button class="primary" id="againBtn">Roll again</button>
+    <p class="controls"><kbd>Enter</kbd> to play again</p>
+  </div>
+</section>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,5 +1,19 @@
 [
   {
+    "slug": "snowbound-roll",
+    "name": "Snowbound Roll",
+    "description": "An arcade downhill game: roll a snowball through fresh drifts to grow it, flatten trees, rocks and cabins once you're big enough, and outrun the thaw.",
+    "tags": [
+      "game",
+      "arcade",
+      "winter",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-17T21:09:04.315Z"
+  },
+  {
     "slug": "facet-fall",
     "name": "Facet Fall",
     "description": "An arcade slicing game: swipe to cut falling crystals into shards small enough to dissolve before they crack the ground, chain combos in one stroke and never touch a cinder.",
