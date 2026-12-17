@@ -1,5 +1,18 @@
 [
   {
+    "slug": "rime-run",
+    "name": "Rime Run",
+    "description": "An icy sliding-puzzle race: glide a frost sprite across procedurally grown floes, stop only on rocks and snow, and cross as many floes at par as you can before the clock melts.",
+    "tags": [
+      "game",
+      "puzzle",
+      "procedural",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-17T02:05:51.430Z"
+  },
+  {
     "slug": "polarity-drift",
     "name": "Polarity Drift",
     "description": "A magnetic arcade game: flip your drone's charge to pull in opposite-coloured ore and push away like-charged mines, chaining combos as the field speeds up.",

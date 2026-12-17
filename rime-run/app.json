@@ -1,0 +1,13 @@
+{
+  "slug": "rime-run",
+  "name": "Rime Run",
+  "description": "An icy sliding-puzzle race: glide a frost sprite across procedurally grown floes, stop only on rocks and snow, and cross as many floes at par as you can before the clock melts.",
+  "tags": [
+    "game",
+    "puzzle",
+    "procedural",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Rime Run, a timed ice-sliding puzzle with solver-verified procedural floes"
+}
