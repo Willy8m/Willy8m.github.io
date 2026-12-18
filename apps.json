@@ -1,5 +1,17 @@
 [
   {
+    "slug": "rootbound",
+    "name": "Rootbound",
+    "description": "A tile-turning puzzle against the drought: spin channel tiles so the spring's water reaches every sprout before time runs dry, in ever larger gardens.",
+    "tags": [
+      "game",
+      "puzzle",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-18T21:07:36.675Z"
+  },
+  {
     "slug": "ricochet-rift",
     "name": "Ricochet Rift",
     "description": "A bank-shot arcade puzzle: aim one glowing spark, ricochet it off walls and bumpers, and shatter every crystal in the rift before your shots run out.",

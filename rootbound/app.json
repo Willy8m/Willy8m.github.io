@@ -1,0 +1,12 @@
+{
+  "slug": "rootbound",
+  "name": "Rootbound",
+  "description": "A tile-turning puzzle against the drought: spin channel tiles so the spring's water reaches every sprout before time runs dry, in ever larger gardens.",
+  "tags": [
+    "game",
+    "puzzle",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Rootbound, a timed tile-turning water puzzle with procedural spanning-tree boards, blooming sprouts and Web Audio sound"
+}

@@ -1,0 +1,65 @@
+:root {
+  --bg: #15110d; --ink: #f4ead8; --muted: #b6a58c; --card: rgba(30, 24, 18, 0.88);
+  --accent: #46cde0; --accent-ink: #08262b; --low: #ff8a5c; --track: #3a3025;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #efe6d4; --ink: #2a1f14; --muted: #6f5d45; --card: rgba(250, 244, 232, 0.9);
+    --accent: #1c9bb3; --accent-ink: #ffffff; --low: #d4542a; --track: #d3c1a0;
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas { position: fixed; inset: 0; display: block; touch-action: none; }
+
+.hud { position: fixed; top: 0; left: 0; right: 0; padding: max(10px, env(safe-area-inset-top)) 12px 0;
+  display: grid; grid-template-columns: 44px 1fr 44px; grid-template-rows: 44px 28px; gap: 6px 10px; align-items: center;
+  max-width: 640px; margin: 0 auto; pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.stats { display: flex; justify-content: center; gap: 28px; }
+.stat { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.val { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 3px; }
+.icon-btn { width: 44px; height: 44px; border-radius: 14px; border: 0; background: var(--card); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; }
+.icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.icon-btn .off { display: none; }
+.icon-btn.muted .on { display: none; }
+.icon-btn.muted .off { display: block; }
+.timer { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+.track { flex: 1; height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; border-radius: 99px;
+  transition: background-color .3s; }
+.fill.low { background: var(--low); animation: throb .5s ease-in-out infinite alternate; }
+@keyframes throb { to { opacity: .55; } }
+.time-text { min-width: 3.2ch; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+
+.hint { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); margin: 0; padding: 0 16px;
+  text-align: center; font-size: 13px; color: var(--muted); pointer-events: none; }
+
+.overlay { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--bg) 45%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.overlay[hidden] { display: none; }
+.card { background: var(--card); border-radius: 24px; padding: 28px 24px; max-width: 400px; width: 100%; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+h1 { font-size: clamp(40px, 12vw, 56px); margin: 0 0 8px; letter-spacing: -.02em;
+  background: linear-gradient(90deg, var(--accent), #6fd384 60%, #ffd166); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { margin: 0 0 12px; font-size: 28px; }
+.lead { margin: 0 0 20px; line-height: 1.45; }
+.best { color: var(--muted); margin: 14px 0 0; font-weight: 600; }
+.keys { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 16px 0 0; }
+button.primary, button.ghost { font: inherit; font-weight: 800; font-size: 18px; border-radius: 16px; padding: 14px 32px;
+  cursor: pointer; border: 0; min-width: 180px; transition: transform .1s; }
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.ghost { background: transparent; color: var(--ink); border: 2px solid var(--track); margin-top: 10px; font-size: 16px; }
+button:active { transform: scale(.95); }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#pauseScreen .card button { display: block; margin-left: auto; margin-right: auto; }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .fill.low { animation: none; } }
+#overBest { margin: -6px 0 20px; }

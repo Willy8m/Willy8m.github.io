@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rootbound</title>
+<meta name="description" content="A tile-turning puzzle against the drought: spin channel tiles so water from the spring reaches every sprout before the timer runs dry.">
+<meta name="theme-color" content="#15110d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#efe6d4" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315110d'/%3E%3Cpath d='M32 32H10M32 32V10M32 32V54' stroke='%2346cde0' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%236f675c'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2346cde0'/%3E%3Ccircle cx='52' cy='32' r='7' fill='%23ff8fa3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Rootbound board: a grid of channel tiles"></canvas>
+
+<header class="hud">
+  <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause (P)" title="Pause (P)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+  </button>
+  <div class="stats">
+    <div class="stat"><span class="label">Level</span><span id="level" class="val">1</span></div>
+    <div class="stat"><span class="label">Score</span><span id="score" class="val" aria-live="polite">0</span></div>
+  </div>
+  <button id="muteBtn" class="icon-btn" type="button" aria-label="Mute sound (M)" title="Sound (M)" aria-pressed="false">
+    <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <div class="timer" role="timer" aria-label="Water left in the spring">
+    <div class="track"><div id="timeFill" class="fill"></div></div>
+    <span id="timeText" class="time-text">0s</span>
+  </div>
+</header>
+
+<p id="hint" class="hint">Tap a tile to turn it.</p>
+
+<section id="titleScreen" class="overlay" aria-labelledby="t1">
+  <div class="card">
+    <h1 id="t1">Rootbound</h1>
+    <p class="lead">Turn the channel tiles so water from the spring reaches <strong>every sprout</strong> before the drought dries it up.</p>
+    <button id="playBtn" class="primary" type="button">Play</button>
+    <p id="bestLine" class="best"></p>
+    <p class="keys">Tap / click to turn · right-click or Z turns back · arrows + Space · P pause · R restart · M sound</p>
+  </div>
+</section>
+
+<section id="pauseScreen" class="overlay" hidden aria-labelledby="t2">
+  <div class="card">
+    <h2 id="t2">Paused</h2>
+    <button id="resumeBtn" class="primary" type="button">Resume</button>
+    <button id="restartBtn" class="ghost" type="button">Restart run</button>
+  </div>
+</section>
+
+<section id="overScreen" class="overlay" hidden aria-labelledby="overTitle">
+  <div class="card">
+    <h2 id="overTitle">The spring ran dry</h2>
+    <p id="overStats" class="lead"></p>
+    <p id="overBest" class="best"></p>
+    <button id="againBtn" class="primary" type="button">Play again</button>
+  </div>
+</section>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
