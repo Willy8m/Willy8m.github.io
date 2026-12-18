@@ -109,3 +109,22 @@ export function scaleTotals(totals, factor) {
   for (const k in totals) out[k] = totals[k] * factor;
   return out;
 }
+
+// Plain-text shopping list grouped by category (aisle order of `categories`).
+// Bought items are skipped unless includeDone; quantities rounded to whole grams / packs.
+export function listToText(list, foodsById, categories, { includeDone = false } = {}) {
+  const groups = categories.map(c => ({ c, rows: [] }));
+  const byKey = Object.fromEntries(groups.map(g => [g.c.key, g]));
+  for (const it of list) {
+    const f = foodsById[it.id];
+    if (!f || !(it.grams > 0) || (it.done && !includeDone)) continue;
+    const g = byKey[f.cat]; if (!g) continue;
+    const packs = it.grams / f.pack;
+    const amt = Math.abs(packs - Math.round(packs)) < 0.05 && packs >= 0.95
+      ? `${Math.round(packs)} × ${f.packLabel}`
+      : fmtAmount(it.grams, 'g');
+    g.rows.push(`${it.done ? '☑' : '☐'} ${f.name} — ${amt}`);
+  }
+  return groups.filter(g => g.rows.length)
+    .map(g => `${g.c.emoji} ${g.c.label}\n${g.rows.join('\n')}`).join('\n\n');
+}

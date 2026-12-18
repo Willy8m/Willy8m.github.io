@@ -44,11 +44,14 @@
       <div class="panel-head">
         <h2 id="listTitle">Shopping list <span class="count" id="listCount"></span></h2>
         <div class="head-actions">
+          <button class="btn ghost small" id="viewBtn" type="button" aria-pressed="false" title="Hide the nutrient bars for a compact checklist">Compact</button>
+          <button class="btn ghost small" id="copyBtn" type="button" title="Copy the list as text, grouped by aisle">Copy</button>
           <button class="btn ghost small" id="sampleBtn" type="button">Sample week</button>
           <button class="btn ghost small" id="clearBtn" type="button">Clear</button>
         </div>
       </div>
       <ul class="items" id="items"></ul>
+      <a class="jump" id="jumpTotals" href="#totTitle">See basket totals &amp; suggestions ↓</a>
       <div class="empty" id="empty">
         <div class="empty-art" aria-hidden="true">🧺</div>
         <p><b>Your basket is empty.</b><br>Tap a product above to add one pack, or start from a balanced sample week.</p>
@@ -59,7 +62,7 @@
 
   <aside class="col-totals panel" aria-labelledby="totTitle">
     <div class="panel-head">
-      <h2 id="totTitle">Basket totals</h2>
+      <h2 id="totTitle" tabindex="-1">Basket totals</h2>
       <label class="plan">Plan for
         <input id="planDays" type="number" min="1" max="60" step="1" inputmode="numeric">
         days</label>
@@ -118,7 +121,7 @@
   </form>
 </dialog>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" class="toast-act" id="toastAct" hidden>Undo</button></div>
 <script type="module" src="./js/app.js"></script>
 </body>
 </html>

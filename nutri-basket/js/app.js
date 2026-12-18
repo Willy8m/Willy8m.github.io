@@ -1,6 +1,6 @@
 import { NUTRIENTS, GROUPS, ACTIVITY, DEFAULT_PROFILE, sanitizeProfile, computeNeeds, effectiveNeeds } from './nutrients.js';
 import { FOODS, FOODS_BY_ID, CATEGORIES, SAMPLE_BASKET, portionOf } from './foods.js';
-import { itemNutrients, basketTotals, daysCovered, assess, fmtAmount, fmtDays, suggestComplements, scaleTotals } from './basket.js';
+import { itemNutrients, basketTotals, daysCovered, assess, fmtAmount, fmtDays, suggestComplements, scaleTotals, listToText } from './basket.js';
 
 const KEY = 'nutri-basket:v1';
 const $ = (s) => document.querySelector(s);
@@ -16,20 +16,40 @@ function load() {
         profile: sanitizeProfile(s.profile), overrides: s.overrides || {},
         planDays: clampPlan(s.planDays),
         list: s.list.filter(i => FOODS_BY_ID[i.id]).map(i => ({ id: i.id, grams: Math.max(0, +i.grams || 0), done: !!i.done })),
-        cat: s.cat || 'all', sugMode: s.sugMode === 'plan' ? 'plan' : 'day', fresh: false,
+        cat: s.cat || 'all', sugMode: s.sugMode === 'plan' ? 'plan' : 'day', compact: !!s.compact, fresh: false,
       };
     }
   } catch { /* ignore */ }
-  return { profile: { ...DEFAULT_PROFILE }, overrides: {}, planDays: 7, list: [], cat: 'all', sugMode: 'day', fresh: true };
+  return { profile: { ...DEFAULT_PROFILE }, overrides: {}, planDays: 7, list: [], cat: 'all', sugMode: 'day', compact: false, fresh: true };
 }
 function clampPlan(v) { const n = Math.round(+v); return n >= 1 && n <= 60 ? n : 7; }
 let state = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...state, fresh: undefined })); } catch { /* quota */ } };
 
 let toastT;
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800);
+let toastUndo = null;
+// toast(msg) — or toast(msg, undoFn) to offer an Undo button for a few seconds.
+function toast(msg, undo) {
+  const t = $('#toast'), act = $('#toastAct');
+  $('#toastMsg').textContent = msg;
+  toastUndo = undo || null;
+  act.hidden = !undo;
+  t.classList.toggle('has-act', !!undo);
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { t.classList.remove('show'); toastUndo = null; act.hidden = true; }, undo ? 6000 : 1800);
+}
+$('#toastAct').addEventListener('click', () => {
+  const fn = toastUndo; if (!fn) return;
+  toastUndo = null; fn();
+});
+// Snapshot the list so a destructive action can be undone.
+function undoable(msg) {
+  const snap = state.list.map(i => ({ ...i })), plan = state.planDays;
+  return () => toast(msg, () => {
+    state.list = snap; state.planDays = plan; $('#planDays').value = plan;
+    save(); render(); toast('Restored');
+  });
 }
 
 /* ---------- catalogue ---------- */
@@ -53,10 +73,11 @@ function renderCatalog() {
 }
 
 /* ---------- list ---------- */
+let newIds = new Set(); // ids to animate on the next list render
 function addFood(id, grams) {
   const f = FOODS_BY_ID[id]; if (!f) return;
   const it = state.list.find(i => i.id === id);
-  if (it) { it.grams += grams ?? f.pack; it.done = false; } else state.list.unshift({ id, grams: grams ?? f.pack, done: false });
+  if (it) { it.grams += grams ?? f.pack; it.done = false; } else { state.list.unshift({ id, grams: grams ?? f.pack, done: false }); newIds.add(id); }
   save(); render();
   toast(`${f.emoji} ${f.name} added`);
 }
@@ -92,12 +113,16 @@ function renderList(needsDay) {
   const ul = $('#items');
   $('#empty').hidden = state.list.length > 0;
   $('#clearBtn').hidden = !state.list.length;
+  $('#copyBtn').hidden = !state.list.length;
+  $('#jumpTotals').hidden = !state.list.length;
+  $('#viewBtn').setAttribute('aria-pressed', String(state.compact));
+  ul.classList.toggle('compact', state.compact);
   $('#listCount').textContent = state.list.length ? String(state.list.length) : '';
   ul.innerHTML = state.list.map((it, idx) => {
     const f = FOODS_BY_ID[it.id];
     const nut = itemNutrients(f, it.grams);
     const packs = Math.round(it.grams / f.pack * 100) / 100;
-    return `<li class="item${it.done ? ' done' : ''}" data-idx="${idx}">
+    return `<li class="item${it.done ? ' done' : ''}${newIds.has(it.id) ? ' new' : ''}" data-idx="${idx}">
       <div class="irow">
         <input type="checkbox" class="check" data-act="done" ${it.done ? 'checked' : ''} aria-label="Got ${esc(f.name)}">
         <span class="iem" aria-hidden="true">${f.emoji}</span>
@@ -110,10 +135,11 @@ function renderList(needsDay) {
         <span class="packs">${packs} × pack</span>
         <button type="button" class="icon-btn" data-act="del" aria-label="Remove ${esc(f.name)}">✕</button>
       </div>
-      <div class="rich">${richIn(nut, needsDay)}</div>
-      ${minibars(nut, needsDay)}
+      ${state.compact ? '' : `<div class="rich">${richIn(nut, needsDay)}</div>
+      ${minibars(nut, needsDay)}`}
     </li>`;
   }).join('');
+  newIds.clear();
 }
 
 /* ---------- totals ---------- */
@@ -244,7 +270,7 @@ $('.suggest').addEventListener('click', (e) => {
     const n = lastSug.length;
     for (const p of lastSug) {
       const it = state.list.find(i => i.id === p.id);
-      if (it) { it.grams += p.grams; it.done = false; } else state.list.unshift({ id: p.id, grams: p.grams, done: false });
+      if (it) { it.grams += p.grams; it.done = false; } else { state.list.unshift({ id: p.id, grams: p.grams, done: false }); newIds.add(p.id); }
     }
     save(); render(); toast(`${n} complementary products added`);
   } else if (e.target.id === 'sugReset') {
@@ -330,15 +356,35 @@ $('#catalog').addEventListener('click', (e) => {
   const again = $(`#catalog [data-add="${id}"]`); if (again) again.focus();
 });
 function loadSample() {
-  if (state.list.length && !confirm('Replace your current list with the sample week?')) return;
+  const undo = state.list.length ? undoable('Sample week replaced your list') : null;
   const people = state.profile.people;
   state.list = SAMPLE_BASKET.map(([id, g]) => ({ id, grams: g * people, done: false }));
   state.planDays = 7; $('#planDays').value = 7;
-  save(); render(); toast('Sample week loaded — tweak it to fill the gaps');
+  save(); render();
+  if (undo) undo(); else toast('Sample week loaded — tweak it to fill the gaps');
 }
 $('#sampleBtn').addEventListener('click', loadSample);
 $('#sampleBtn2').addEventListener('click', loadSample);
-$('#clearBtn').addEventListener('click', () => { if (confirm('Remove every item from the list?')) { state.list = []; save(); render(); } });
+$('#clearBtn').addEventListener('click', () => {
+  const undo = undoable(`${state.list.length} items removed`);
+  state.list = []; save(); render(); undo(); $('#search').focus();
+});
+$('#viewBtn').addEventListener('click', () => { state.compact = !state.compact; save(); render(); });
+$('#jumpTotals').addEventListener('click', (e) => {
+  e.preventDefault();
+  const h = $('#totTitle'); h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); h.focus({ preventScroll: true });
+});
+$('#copyBtn').addEventListener('click', async () => {
+  const left = listToText(state.list, FOODS_BY_ID, CATEGORIES);
+  const text = 'Nutri Basket — shopping list\n\n' + (left || listToText(state.list, FOODS_BY_ID, CATEGORIES, { includeDone: true }));
+  try { await navigator.clipboard.writeText(text); toast(left ? 'List copied, grouped by aisle' : 'Everything is ticked — copied the full list'); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* ignore */ }
+    ta.remove(); toast(ok ? 'List copied, grouped by aisle' : 'Copy failed — your browser blocked the clipboard');
+  }
+});
 $('#planDays').addEventListener('change', (e) => { state.planDays = clampPlan(e.target.value); e.target.value = state.planDays; save(); render(); });
 
 const itemsEl = $('#items');
@@ -347,12 +393,13 @@ itemsEl.addEventListener('click', (e) => {
   const li = btn.closest('.item'); const idx = +li.dataset.idx; const it = state.list[idx]; if (!it) return;
   const f = FOODS_BY_ID[it.id];
   const act = btn.dataset.act;
+  const undo = act === 'del' || (act === 'dec' && it.grams <= f.pack) ? undoable(`${f.emoji} ${f.name} removed`) : null;
   if (act === 'inc') it.grams += f.pack;
   else if (act === 'dec') it.grams = Math.max(0, it.grams - f.pack);
-  else if (act === 'del') state.list.splice(idx, 1);
-  else return;
+  else if (act !== 'del') return;
+  if (act === 'del') state.list.splice(idx, 1);
   if (act === 'dec' && it.grams === 0) state.list.splice(idx, 1);
-  save(); render();
+  save(); render(); if (undo) undo();
   const again = itemsEl.querySelector(`.item[data-idx="${idx}"] [data-act="${act}"]`);
   if (again) again.focus(); else if (act !== 'inc') $('#search').focus();
 });

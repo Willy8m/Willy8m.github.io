@@ -9,5 +9,5 @@
     "spain",
     "dataviz"
   ],
-  "changeSummary": "Nutri Basket: add \"Complete your basket\" complementary suggestions that balance an average day or the whole plan, with one-tap add, add all and skip"
+  "changeSummary": "Nutri Basket: add compact checklist view, copy list as text grouped by aisle, Undo for remove/clear/sample (replacing confirm dialogs), mobile jump-to-totals link, and stop re-animating every item on each change"
 }

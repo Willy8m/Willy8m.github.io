@@ -55,3 +55,23 @@ const none = suggestComplements({ totals: rich, needs: needsF, horizon: 7, foods
 assert.equal(none.picks.length, 0); assert.equal(none.before.length, none.of);
 assert.equal(scaleTotals({ a: 2 }, 0.5).a, 1);
 console.log("all logic tests passed");
+
+// listToText
+{
+  const { listToText } = await import('../js/basket.js');
+  const { CATEGORIES } = await import('../js/foods.js');
+  const list = [
+    { id: 'manzana', grams: 1000, done: false },
+    { id: 'tomate', grams: 2000, done: false },
+    { id: 'pimiento', grams: 333, done: true },
+    { id: 'kiwi', grams: 0, done: false },
+  ];
+  const t = listToText(list, FOODS_BY_ID, CATEGORIES);
+  assert.ok(t.indexOf('Tomates') < t.indexOf('Manzanas'), 'veg before fruit');
+  assert.ok(t.includes('☐ Tomates — 2 × 1 kg'), t);
+  assert.ok(!t.includes('Pimiento') && !t.includes('Kiwi'), t);
+  const all = listToText(list, FOODS_BY_ID, CATEGORIES, { includeDone: true });
+  assert.ok(all.includes('☑ Pimiento rojo — 333 g'), all);
+  assert.equal(listToText([], FOODS_BY_ID, CATEGORIES), '');
+  console.log('listToText ok');
+}
