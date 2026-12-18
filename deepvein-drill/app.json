@@ -1,0 +1,14 @@
+{
+  "slug": "deepvein-drill",
+  "name": "Deepvein Drill",
+  "description": "An arcade digging game: steer a drill down a procedurally grown mineshaft, snatch gems and fuel, dodge lava and grind through bedrock before your tank runs dry.",
+  "tags": [
+    "game",
+    "arcade",
+    "digging",
+    "canvas",
+    "touch",
+    "keyboard"
+  ],
+  "changeSummary": "Add Deepvein Drill, an arcade digging game with procedural strata, fuel economy, combos, Web Audio sfx and node tests."
+}

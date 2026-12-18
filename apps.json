@@ -1,5 +1,19 @@
 [
   {
+    "slug": "deepvein-drill",
+    "name": "Deepvein Drill",
+    "description": "An arcade digging game: steer a drill down a procedurally grown mineshaft, snatch gems and fuel, dodge lava and grind through bedrock before your tank runs dry.",
+    "tags": [
+      "game",
+      "arcade",
+      "digging",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-18T02:10:09.411Z"
+  },
+  {
     "slug": "snowbound-roll",
     "name": "Snowbound Roll",
     "description": "An arcade downhill game: roll a snowball through fresh drifts to grow it, flatten trees, rocks and cabins once you're big enough, and outrun the thaw.",
