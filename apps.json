@@ -1,5 +1,18 @@
 [
   {
+    "slug": "ricochet-rift",
+    "name": "Ricochet Rift",
+    "description": "A bank-shot arcade puzzle: aim one glowing spark, ricochet it off walls and bumpers, and shatter every crystal in the rift before your shots run out.",
+    "tags": [
+      "game",
+      "arcade",
+      "puzzle",
+      "physics",
+      "canvas"
+    ],
+    "createdAt": "2026-12-18T08:08:38.184Z"
+  },
+  {
     "slug": "deepvein-drill",
     "name": "Deepvein Drill",
     "description": "An arcade digging game: steer a drill down a procedurally grown mineshaft, snatch gems and fuel, dodge lava and grind through bedrock before your tank runs dry.",

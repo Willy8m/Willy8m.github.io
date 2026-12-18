@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ricochet Rift — a bank-shot arcade puzzle</title>
+<meta name="description" content="Aim one glowing shot, bank it off walls and bumpers, and shatter every crystal in the rift before you run out of shots.">
+<meta name="theme-color" content="#0f1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1020'/%3E%3Cpath d='M10 54 L30 14 L54 40' fill='none' stroke='%23ffcf5c' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-dasharray='2 7'/%3E%3Cpath d='M46 12 l8 8 -8 8 -8 -8z' fill='%2364f0d2'/%3E%3Ccircle cx='10' cy='54' r='6' fill='%23ffcf5c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header class="hud" aria-label="Game status">
+    <div class="stat"><span class="lbl">Level</span><span id="hudLevel" class="val">1</span></div>
+    <div class="stat"><span class="lbl">Score</span><span id="hudScore" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Best</span><span id="hudBest" class="val">0</span></div>
+    <div class="btns">
+      <button id="btnMute" class="icon" aria-label="Mute sound" title="Mute (M)">🔊</button>
+      <button id="btnPause" class="icon" aria-label="Pause" title="Pause (P)">⏸</button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="cv" aria-label="Ricochet Rift playfield" role="img"></canvas>
+    <p id="hint" class="hint">Drag to aim, release to fire · ← → and Space work too</p>
+
+    <section id="scrTitle" class="overlay" aria-labelledby="ttl">
+      <div class="card">
+        <h1 id="ttl"><span>Ricochet</span> Rift</h1>
+        <p class="lead">One shot, many bounces. Bank your spark off walls and bumpers to shatter every crystal before your shots run out.</p>
+        <ul class="tips">
+          <li><b>Drag</b> (or <kbd>←</kbd><kbd>→</kbd>) to aim, <b>release</b> (or <kbd>Space</kbd>) to fire.</li>
+          <li>Several crystals in one shot multiply the points; each bounce before a hit adds a bank bonus.</li>
+          <li>Clear a level: +1 shot. Clear it in <b>one</b> shot: +2.</li>
+        </ul>
+        <button id="btnPlay" class="primary">Play</button>
+        <p class="small" id="titleBest"></p>
+      </div>
+    </section>
+
+    <section id="scrPause" class="overlay hidden" aria-labelledby="pttl">
+      <div class="card">
+        <h2 id="pttl">Paused</h2>
+        <button id="btnResume" class="primary">Resume</button>
+        <button id="btnRestart1">Restart</button>
+        <button id="btnMenu">Title screen</button>
+      </div>
+    </section>
+
+    <section id="scrOver" class="overlay hidden" aria-labelledby="ottl" aria-live="polite">
+      <div class="card">
+        <h2 id="ottl">Out of shots</h2>
+        <p class="big" id="overScore">0</p>
+        <p id="overInfo" class="lead"></p>
+        <button id="btnRestart2" class="primary">Play again</button>
+        <button id="btnMenu2">Title screen</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

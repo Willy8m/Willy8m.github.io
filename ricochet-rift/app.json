@@ -1,0 +1,13 @@
+{
+  "slug": "ricochet-rift",
+  "name": "Ricochet Rift",
+  "description": "A bank-shot arcade puzzle: aim one glowing spark, ricochet it off walls and bumpers, and shatter every crystal in the rift before your shots run out.",
+  "tags": [
+    "game",
+    "arcade",
+    "puzzle",
+    "physics",
+    "canvas"
+  ],
+  "changeSummary": "Add Ricochet Rift, a bank-shot arcade puzzle with procedural levels, aim guide, juice, sounds and node tests."
+}
