@@ -1,5 +1,20 @@
 [
   {
+    "slug": "loom-rise",
+    "name": "Loom Rise",
+    "description": "A one-tap weaving game: lay each sliding band of thread on the cloth below, trim what overhangs, and drop it on the wanted colour to build streaks as the loom speeds up.",
+    "tags": [
+      "game",
+      "arcade",
+      "one-button",
+      "canvas",
+      "touch",
+      "keyboard",
+      "audio"
+    ],
+    "createdAt": "2026-12-19T08:06:01.026Z"
+  },
+  {
     "slug": "sonar-sweep",
     "name": "Sonar Sweep",
     "description": "An arcade dive through a pitch-black cave: ping your sonar to briefly light the walls, memorise the way, and steer your tiny sub deeper while grabbing pearls to recharge.",

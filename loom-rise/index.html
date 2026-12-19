@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loom Rise — weave the tallest tapestry</title>
+<meta name="description" content="A one-tap weaving game: lay each band of thread on the last, trim what overhangs, and match the colour the pattern asks for to build streaks.">
+<meta name="theme-color" content="#2a1f1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a1f1a'/%3E%3Crect x='6' y='21' width='20' height='5' rx='1' fill='%23c8553d'/%3E%3Crect x='8' y='14' width='16' height='5' rx='1' fill='%23e3a63b'/%3E%3Crect x='10' y='7' width='12' height='5' rx='1' fill='%233f6fb5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="c" aria-label="Loom Rise game board"></canvas>
+  <div class="hud" aria-live="polite">
+    <div class="stat"><span class="lbl">Score</span><span id="score">0</span></div>
+    <div class="stat"><span class="lbl">Rows</span><span id="rows">0</span></div>
+    <div class="stat"><span class="lbl">Wanted</span><span><i id="want" class="dot"></i></span></div>
+    <div class="stat"><span class="lbl">Best</span><span id="best">0</span></div>
+  </div>
+  <div class="btns">
+    <button id="muteBtn" class="icon" aria-label="Mute sound" title="Mute (M)">🔊</button>
+    <button id="pauseBtn" class="icon" aria-label="Pause" title="Pause (P)">⏸</button>
+  </div>
+
+  <section id="title" class="overlay show" aria-labelledby="t1">
+    <div class="card">
+      <h1 id="t1">Loom Rise</h1>
+      <p class="how">Tap or press <kbd>Space</kbd> to lay the sliding band on the one below — overhang is trimmed. Drop it while it shows the <b>wanted colour</b> for streak bonuses.</p>
+      <ul class="tips">
+        <li><b>Perfect</b> lay: +2, and three in a row widen the cloth.</li>
+        <li><b>Colour match</b>: multiplier grows with each match in a row.</li>
+      </ul>
+      <button id="startBtn" class="primary">Start weaving</button>
+      <p class="keys"><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+    </div>
+  </section>
+  <section id="paused" class="overlay" aria-labelledby="t2">
+    <div class="card">
+      <h2 id="t2">Paused</h2>
+      <button id="resumeBtn" class="primary">Resume</button>
+      <button id="restartBtn2">Restart</button>
+    </div>
+  </section>
+  <section id="over" class="overlay" aria-labelledby="t3">
+    <div class="card">
+      <h2 id="t3">The thread slipped</h2>
+      <p class="big"><span id="finalScore">0</span><small> points · <span id="finalRows">0</span> rows</small></p>
+      <p id="newBest" class="badge" hidden>New best!</p>
+      <button id="againBtn" class="primary">Weave again</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "slug": "loom-rise",
+  "name": "Loom Rise",
+  "description": "A one-tap weaving game: lay each sliding band of thread on the cloth below, trim what overhangs, and drop it on the wanted colour to build streaks as the loom speeds up.",
+  "tags": [
+    "game",
+    "arcade",
+    "one-button",
+    "canvas",
+    "touch",
+    "keyboard",
+    "audio"
+  ],
+  "changeSummary": "Add Loom Rise, a one-tap weaving and stacking game with colour-match streaks"
+}
