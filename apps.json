@@ -330,16 +330,16 @@
   {
     "slug": "lumen-lasso",
     "name": "Lumen Lasso",
-    "description": "Steer a firefly and cross its glowing trail to lasso drifting motes of light, then spend your points on permanent upgrades between runs.",
+    "description": "Steer a firefly and cross its glowing trail to lasso drifting motes of light, spend points on permanent upgrades, or try the seeded Daily Glow challenge.",
     "tags": [
       "game",
       "arcade",
       "canvas",
       "touch",
-      "upgrades"
+      "upgrades",
+      "daily"
     ],
-    "createdAt": "2026-12-11T13:18:28.431Z",
-    "thumb": "lumen-lasso/thumb.jpg?v=mxjs84cb"
+    "createdAt": "2026-12-11T13:18:28.431Z"
   },
   {
     "slug": "nutri-basket",

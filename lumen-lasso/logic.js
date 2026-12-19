@@ -392,3 +392,25 @@ function capture(g) {
   for (let i = 0; i < tr.pn; i++) { cx += tr.px[i]; cy += tr.py[i]; }
   emit(g, EV.CAPTURE, cx / tr.pn, cy / tr.pn, n, pts);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Daily challenge: one shared seed per calendar day, played without upgrades.
+
+/** Local calendar date as YYYY-MM-DD. */
+export function dayKey(date = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+}
+
+/** Stable 32-bit seed (FNV-1a) for a day key; never 0. */
+export function dailySeed(key) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h || 1;
+}
+
+/** Sanitise the stored daily record {day, best, tries}; resets when the day changed. */
+export function normalizeDaily(raw, key) {
+  if (!raw || typeof raw !== 'object' || raw.day !== key) return { day: key, best: 0, tries: 0 };
+  return { day: key, best: Math.max(0, Math.floor(+raw.best || 0)), tries: Math.max(0, Math.floor(+raw.tries || 0)) };
+}

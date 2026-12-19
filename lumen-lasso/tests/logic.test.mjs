@@ -108,3 +108,18 @@ const ws = worldSize(1200, 600); assert.equal(ws.h, 600); assert.equal(ws.w, 120
   assert.ok(g2.light > g1.light, 'slow burn drains less');
 }
 console.log('all logic tests passed');
+
+// daily challenge helpers
+import { dayKey, dailySeed, normalizeDaily } from '../logic.js';
+assert.equal(dayKey(new Date(2026, 0, 5)), '2026-01-05');
+assert.equal(dailySeed('2026-12-19'), dailySeed('2026-12-19'));
+assert.notEqual(dailySeed('2026-12-19'), dailySeed('2026-12-20'));
+assert.ok(dailySeed('') > 0);
+assert.deepEqual(normalizeDaily({ day: '2026-12-18', best: 500, tries: 3 }, '2026-12-19'), { day: '2026-12-19', best: 0, tries: 0 });
+assert.deepEqual(normalizeDaily({ day: '2026-12-19', best: '500', tries: -2 }, '2026-12-19'), { day: '2026-12-19', best: 500, tries: 0 });
+assert.deepEqual(normalizeDaily(null, 'x'), { day: 'x', best: 0, tries: 0 });
+{ // same daily seed -> identical opening layout
+  const a = createGame(800, 600, dailySeed('2026-12-19')), b = createGame(800, 600, dailySeed('2026-12-19'));
+  assert.deepEqual(a.ents.map((e) => [e.x, e.y]), b.ents.map((e) => [e.x, e.y]));
+}
+console.log('daily tests passed');

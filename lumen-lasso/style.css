@@ -81,3 +81,8 @@ h3 { margin: 0; font-size: 1.05rem; }
 .shop-hint { margin: 0; font-size: .78rem; color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .overlay.show, .shop-list li.bought { animation: none; } }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+#titleDaily { color: var(--mote); font-weight: 600; }
+@media (prefers-color-scheme: light) { #titleDaily { color: #0f8a68; } }
+.info { white-space: pre-line; }
+@media (max-width: 560px) { .overlay { padding-top: calc(64px + env(safe-area-inset-top)); } .card { max-height: calc(100dvh - 80px); } }

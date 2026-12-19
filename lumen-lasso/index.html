@@ -30,8 +30,12 @@
         <li><i class="dot sun"></i> suns: a big burst of light</li>
         <li><i class="dot thorn"></i> thorns: they cut your trail and sting. Lasso them for a bonus</li>
       </ul>
-      <button id="btnPlay" class="primary">Play</button>
-      <p class="keys">Arrows / WASD or mouse · drag on touch · P pause · R restart · M mute</p>
+      <div class="row">
+        <button id="btnPlay" class="primary">Play</button>
+        <button id="btnDaily" title="Daily glow (Y)">Daily glow</button>
+      </div>
+      <p class="keys" id="titleDaily"></p>
+      <p class="keys">Arrows / WASD or mouse · drag on touch · P pause · R restart · M mute · Y daily</p>
       <p class="best" id="titleBest"></p>
       <p class="keys" id="titleBank"></p>
     </div>
@@ -51,6 +55,10 @@
       <h2 id="o-h">The night falls</h2>
       <p class="final"><span id="finalScore">0</span><small>points</small></p>
       <p id="overInfo" class="info"></p>
+      <div class="row">
+        <button id="btnAgain" class="primary">Play again</button>
+        <button id="btnSwitch">Daily glow</button>
+      </div>
       <div class="shop" aria-labelledby="s-h">
         <div class="shop-head">
           <h3 id="s-h">Upgrades</h3>
@@ -59,7 +67,6 @@
         <ul id="shopList" class="shop-list"></ul>
         <p class="shop-hint">Every point you score is banked. Spend it here; upgrades last for all future runs.</p>
       </div>
-      <button id="btnAgain" class="primary">Play again</button>
     </div>
   </section>
 

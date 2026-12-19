@@ -1,4 +1,4 @@
-import { CFG, MOTE, THORN, SUN, EV, createGame, step, resize, worldSize, UPGRADES, upgradeCost, normalizeSave, buyUpgrade, modsFromLevels } from './logic.js';
+import { CFG, MOTE, THORN, SUN, EV, createGame, step, resize, worldSize, UPGRADES, upgradeCost, normalizeSave, buyUpgrade, modsFromLevels, dayKey, dailySeed, normalizeDaily } from './logic.js';
 import { sfx, unlock, isMuted, setMuted } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +12,13 @@ let best = 0;
 try { best = +localStorage.getItem(BEST_KEY) || 0; } catch { /* ignore */ }
 let save = normalizeSave(null);
 try { save = normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')); } catch { /* ignore */ }
+const DAILY_KEY = 'lumen-lasso:daily';
+let mode = 'free'; // free | daily
+let dailyBestCache = 0;
+function loadDaily() {
+  try { return normalizeDaily(JSON.parse(localStorage.getItem(DAILY_KEY) || 'null'), dayKey()); } catch { return normalizeDaily(null, dayKey()); }
+}
+function saveDaily(d) { try { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch { /* ignore */ } }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* ignore */ } }
 
 // ---------- view / sizing ----------
@@ -110,8 +117,9 @@ addEventListener('keydown', (e) => {
   if (k) { keys[k] = true; mouseMode = false; if (state === 'play') e.preventDefault(); return; }
   if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'play') pause(); else if (state === 'paused') resume(); }
   else if (e.code === 'KeyR' && (state === 'play' || state === 'paused' || state === 'over')) start();
+  else if (e.code === 'KeyY' && state === 'title') start('daily');
   else if (e.code === 'KeyM') toggleMute();
-  else if ((e.code === 'Enter' || e.code === 'Space') && (state === 'title' || state === 'over') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); start(); }
+  else if ((e.code === 'Enter' || e.code === 'Space') && (state === 'title' || state === 'over') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); start(state === 'title' ? 'free' : mode); }
 });
 addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
 
@@ -120,9 +128,10 @@ canvas.addEventListener('pointerdown', (e) => {
   unlock(); toWorld(e); pointerActive = true; mouseMode = e.pointerType === 'mouse';
   try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
 });
-canvas.addEventListener('pointermove', (e) => {
+// tracked on window so the target stays current while overlays cover the canvas
+addEventListener('pointermove', (e) => {
   toWorld(e);
-  if (e.pointerType === 'mouse') mouseMode = true;
+  if (e.pointerType === 'mouse' && state === 'play') mouseMode = true;
 });
 const endPointer = (e) => { if (e.pointerType !== 'mouse') pointerActive = false; };
 canvas.addEventListener('pointerup', endPointer);
@@ -146,6 +155,8 @@ function show(name) {
 function updateBestLabel() {
   $('titleBest').textContent = best > 0 ? `Best: ${best}` : '';
   const owned = UPGRADES.reduce((a, u) => a + (save.levels[u.id] || 0), 0);
+  const d = loadDaily();
+  $('titleDaily').textContent = d.tries > 0 ? `Today's daily best: ${d.best} · ${d.tries} tr${d.tries === 1 ? 'y' : 'ies'}` : 'Daily glow: the same night for everyone today, no upgrades';
   $('titleBank').textContent = save.bank > 0 || owned > 0 ? `Bank ${save.bank} pts · ${owned} upgrade level${owned === 1 ? '' : 's'} owned · shop opens after each run` : '';
 }
 
@@ -187,10 +198,14 @@ function buy(id) {
   renderShop(id); updateBestLabel();
 }
 
-function start() {
+function start(newMode = mode) {
   unlock(); sfx.start();
+  mode = newMode;
   const ws = worldSize(cssW, cssH);
-  game = createGame(ws.w, ws.h, seed++, modsFromLevels(save.levels));
+  dailyBestCache = loadDaily().best;
+  game = mode === 'daily'
+    ? createGame(ws.w, ws.h, dailySeed(dayKey()), modsFromLevels())
+    : createGame(ws.w, ws.h, seed++, modsFromLevels(save.levels));
   for (const t of texts) t.life = 0;
   for (const f of flashes) f.life = 0;
   plife.fill(0);
@@ -209,20 +224,35 @@ function gameOver() {
   save.bank += game.score; persist();
   $('bankEarned').textContent = game.score > 0 ? `+${game.score} banked ·` : '';
   renderShop();
-  $('o-h').textContent = isBest && best > 0 ? 'New best!' : 'The night falls';
+  let headline = isBest && best > 0 ? 'New best!' : 'The night falls';
   const secs = Math.round(game.t);
-  $('overInfo').textContent = `${game.loops} loops · biggest lasso ${game.bestLoop} · ${secs}s survived · best ${best}`;
+  let info = `${game.loops} loops · biggest lasso ${game.bestLoop} · ${secs}s survived · best ${best}`;
+  if (mode === 'daily') {
+    const d = loadDaily();
+    d.tries++;
+    const dailyBest = game.score > d.best;
+    if (dailyBest) d.best = game.score;
+    saveDaily(d);
+    if (dailyBest && !isBest && game.score > 0) headline = 'New daily best!';
+    info = `Daily glow ${d.day} · try ${d.tries} · daily best ${d.best}\n` + info;
+  }
+  $('o-h').textContent = headline;
+  $('overInfo').textContent = info;
+  $('btnAgain').textContent = mode === 'daily' ? 'Retry daily' : 'Play again';
+  $('btnSwitch').textContent = mode === 'daily' ? 'Free play' : 'Daily glow';
   $('live').textContent = `Game over. ${game.score} points.`;
   updateBestLabel();
   setTimeout(() => { if (state === 'over') show('over'); }, 700);
 }
 function toggleMute() { setMuted(!isMuted()); $('btnMute').setAttribute('aria-pressed', String(isMuted())); }
 
-$('btnPlay').onclick = start;
-$('btnAgain').onclick = start;
-$('btnRestart1').onclick = start;
+$('btnPlay').onclick = () => start('free');
+$('btnDaily').onclick = () => start('daily');
+$('btnSwitch').onclick = () => start(mode === 'daily' ? 'free' : 'daily');
+$('btnAgain').onclick = () => start();
+$('btnRestart1').onclick = () => start();
 $('btnResume').onclick = resume;
-$('btnHome').onclick = () => { state = 'title'; game = null; show('title'); };
+$('btnHome').onclick = () => { state = 'title'; game = null; updateBestLabel(); show('title'); };
 $('btnPause').onclick = () => { if (state === 'play') pause(); else if (state === 'paused') resume(); };
 $('btnMute').onclick = () => { unlock(); toggleMute(); };
 $('btnMute').setAttribute('aria-pressed', String(isMuted()));
@@ -416,7 +446,7 @@ function drawHud(g, now) {
   ctx.fillText(String(g.score), pad, pad);
   ctx.font = '600 12px ui-rounded, system-ui, sans-serif';
   ctx.fillStyle = '#a9a3cf';
-  ctx.fillText(`BEST ${Math.max(best, g.score)}`, pad, pad + (narrow ? 28 : 34));
+  ctx.fillText(mode === 'daily' ? `DAILY · BEST ${Math.max(dailyBestCache, g.score)}` : `BEST ${Math.max(best, g.score)}`, pad, pad + (narrow ? 28 : 34));
   // hearts
   for (let i = 0; i < g.maxHearts; i++) {
     const x = pad + 8 + i * 22, y = pad + (narrow ? 56 : 64);
@@ -440,8 +470,11 @@ function drawHud(g, now) {
   ctx.fillText(low ? 'LOW LIGHT · LASSO MOTES!' : 'LIGHT', cssW / 2, by + 15);
   if (g.t < 5 && !g.over) {
     ctx.globalAlpha = Math.min(1, 5 - g.t);
-    ctx.font = '600 15px ui-rounded, system-ui, sans-serif'; ctx.fillStyle = '#f2eefe';
-    ctx.fillText('Loop around the glowing motes and cross your trail', cssW / 2, cssH - 70);
+    ctx.font = `600 ${narrow ? 14 : 15}px ui-rounded, system-ui, sans-serif`; ctx.fillStyle = '#f2eefe';
+    if (narrow) {
+      ctx.fillText('Loop around the glowing motes', cssW / 2, cssH - 88);
+      ctx.fillText('and cross your own trail', cssW / 2, cssH - 68);
+    } else ctx.fillText('Loop around the glowing motes and cross your trail', cssW / 2, cssH - 70);
     ctx.globalAlpha = 1;
   }
 }
