@@ -1,0 +1,16 @@
+{
+  "slug": "cloudkeeper",
+  "name": "Cloudkeeper",
+  "description": "A physics juggling arcade game: tap beneath little cloud puffs to gust them skyward, chain combos, grab stars, dodge thistles and never let one touch the ground.",
+  "tags": [
+    "game",
+    "arcade",
+    "physics",
+    "juggling",
+    "canvas",
+    "touch",
+    "keyboard",
+    "audio"
+  ],
+  "changeSummary": "Add Cloudkeeper, a physics juggling arcade game with radial gusts, combos, stars, thistles, Web Audio sfx and node-tested logic"
+}

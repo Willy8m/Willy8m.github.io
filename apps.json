@@ -1,5 +1,21 @@
 [
   {
+    "slug": "cloudkeeper",
+    "name": "Cloudkeeper",
+    "description": "A physics juggling arcade game: tap beneath little cloud puffs to gust them skyward, chain combos, grab stars, dodge thistles and never let one touch the ground.",
+    "tags": [
+      "game",
+      "arcade",
+      "physics",
+      "juggling",
+      "canvas",
+      "touch",
+      "keyboard",
+      "audio"
+    ],
+    "createdAt": "2026-12-19T21:06:43.183Z"
+  },
+  {
     "slug": "loom-rise",
     "name": "Loom Rise",
     "description": "A one-tap weaving game: lay each sliding band of thread on the cloth below, trim what overhangs, and drop it on the wanted colour to build streaks as the loom speeds up.",

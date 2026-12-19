@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloudkeeper — keep the puffs aloft</title>
+<meta name="description" content="A physics juggling arcade game: tap beneath little cloud puffs to gust them skyward, grab stars, dodge thistles and never let one touch the ground.">
+<meta name="theme-color" content="#5fb4ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235fb4ff'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='32' cy='36' r='15'/%3E%3Ccircle cx='20' cy='38' r='10'/%3E%3Ccircle cx='44' cy='38' r='10'/%3E%3Ccircle cx='26' cy='26' r='10'/%3E%3Ccircle cx='39' cy='27' r='9'/%3E%3C/g%3E%3Ccircle cx='27' cy='36' r='2.5' fill='%232a2f4a'/%3E%3Ccircle cx='37' cy='36' r='2.5' fill='%232a2f4a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Cloudkeeper game area"></canvas>
+
+<header class="hud" aria-live="off">
+  <div class="stat"><span class="lbl">Score</span><span id="score">0</span></div>
+  <div class="stat"><span class="lbl">Best</span><span id="best">0</span></div>
+  <div class="stat lives"><span class="lbl">Lives</span><span id="lives" aria-label="3 lives">☁☁☁</span></div>
+  <div id="combo" class="combo"></div>
+  <div class="btns">
+    <button id="pauseBtn" class="icon" aria-label="Pause">❚❚</button>
+    <button id="mute" class="icon" aria-label="Mute sound" aria-pressed="false">🔊</button>
+  </div>
+</header>
+
+<section id="title" class="overlay" role="dialog" aria-labelledby="t-h">
+  <div class="card">
+    <h1 id="t-h">Cloudkeeper</h1>
+    <p class="how">Tap just <strong>below</strong> a cloud puff to gust it upward. Don't let any puff reach the ground.</p>
+    <ul class="tips">
+      <li>Every hit grows your combo — a gust that misses breaks it.</li>
+      <li>Fly puffs through <span class="star">★</span> stars for bonus points; dodge purple thistles.</li>
+      <li>Keyboard: arrows/WASD move the gust ring, <kbd>Space</kbd> gusts, <kbd>P</kbd> pause, <kbd>R</kbd> restart, <kbd>M</kbd> mute.</li>
+    </ul>
+    <button id="playBtn" class="primary">Play</button>
+    <p class="small">Best: <span id="titleBest">0</span></p>
+  </div>
+</section>
+
+<section id="pause" class="overlay" role="dialog" aria-labelledby="p-h" hidden>
+  <div class="card">
+    <h2 id="p-h">Paused</h2>
+    <button id="resumeBtn" class="primary">Resume</button>
+    <button id="restartBtn">Restart</button>
+  </div>
+</section>
+
+<section id="over" class="overlay" role="dialog" aria-labelledby="o-h" hidden>
+  <div class="card">
+    <h2 id="o-h">The sky fell quiet</h2>
+    <p class="big"><span id="finalScore">0</span></p>
+    <p id="newBest" class="newbest" hidden>New best!</p>
+    <p class="small">Longest combo ×<span id="finalCombo">0</span> · reached level <span id="finalLevel">1</span> · best <span id="overBest">0</span></p>
+    <button id="againBtn" class="primary">Play again</button>
+    <button id="menuBtn">Title</button>
+  </div>
+</section>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
