@@ -1,0 +1,15 @@
+{
+  "slug": "sonar-sweep",
+  "name": "Sonar Sweep",
+  "description": "An arcade dive through a pitch-black cave: ping your sonar to briefly light the walls, memorise the way, and steer your tiny sub deeper while grabbing pearls to recharge.",
+  "tags": [
+    "game",
+    "arcade",
+    "canvas",
+    "procedural",
+    "touch",
+    "keyboard",
+    "audio"
+  ],
+  "changeSummary": "Add Sonar Sweep, an arcade cave dive where sonar pings briefly reveal procedurally generated walls, with Web Audio sfx and node tests"
+}

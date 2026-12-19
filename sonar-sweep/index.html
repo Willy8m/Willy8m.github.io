@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sonar Sweep — dive a pitch-black cave by echo</title>
+<meta name="description" content="An original arcade dive: steer a tiny submarine through a pitch-black cave that only appears when you ping your sonar. Grab pearls, dodge rocks, go deeper.">
+<meta name="theme-color" content="#03070d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2303070d'/%3E%3Cg fill='none' stroke='%235ef2d6' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M38 16a22 22 0 0 1 0 32' opacity='.5'/%3E%3Cpath d='M34 23a13 13 0 0 1 0 18'/%3E%3C/g%3E%3Cellipse cx='22' cy='32' rx='10' ry='6' fill='%23ffc857'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Sonar Sweep game area"></canvas>
+
+<div class="hud" aria-live="off">
+  <div class="hud-left">
+    <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
+    <div class="stat"><span class="label">Best</span><span id="best">0</span></div>
+  </div>
+  <div class="hud-mid">
+    <div class="pips" id="hull" title="Hull"></div>
+    <div class="pips charge" id="charge" title="Sonar charge"></div>
+  </div>
+  <div class="hud-right">
+    <button class="icon" id="muteBtn" aria-label="Mute sound" title="Sound (M)">🔊</button>
+    <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P)">❚❚</button>
+  </div>
+</div>
+
+<button id="pingBtn" class="ping-btn" aria-label="Sonar ping">PING</button>
+
+<section class="overlay" id="title">
+  <div class="card">
+    <h1>Sonar <span>Sweep</span></h1>
+    <p class="tag">The cave is pitch black. Your sonar is the only light.</p>
+    <p class="how"><b>↑ ↓</b> or drag to steer · <b>Space</b> or <b>PING</b> to light the walls · grab pearls to recharge</p>
+    <button class="primary" id="startBtn">Dive</button>
+    <p class="small">Best: <span id="titleBest">0</span></p>
+  </div>
+</section>
+
+<section class="overlay hidden" id="pause">
+  <div class="card">
+    <h2>Paused</h2>
+    <button class="primary" id="resumeBtn">Resume</button>
+    <button class="ghost" id="restartBtn">Restart</button>
+    <p class="small">P / Esc to resume · R to restart</p>
+  </div>
+</section>
+
+<section class="overlay hidden" id="over">
+  <div class="card">
+    <h2>Hull breached</h2>
+    <p class="final"><span id="finalScore">0</span></p>
+    <p class="small" id="finalDetail"></p>
+    <p class="newbest hidden" id="newBest">New best depth!</p>
+    <button class="primary" id="againBtn">Dive again</button>
+    <p class="small">Space / Enter to dive again</p>
+  </div>
+</section>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

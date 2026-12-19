@@ -1,5 +1,20 @@
 [
   {
+    "slug": "sonar-sweep",
+    "name": "Sonar Sweep",
+    "description": "An arcade dive through a pitch-black cave: ping your sonar to briefly light the walls, memorise the way, and steer your tiny sub deeper while grabbing pearls to recharge.",
+    "tags": [
+      "game",
+      "arcade",
+      "canvas",
+      "procedural",
+      "touch",
+      "keyboard",
+      "audio"
+    ],
+    "createdAt": "2026-12-19T02:07:56.399Z"
+  },
+  {
     "slug": "rootbound",
     "name": "Rootbound",
     "description": "A tile-turning puzzle against the drought: spin channel tiles so the spring's water reaches every sprout before time runs dry, in ever larger gardens.",
