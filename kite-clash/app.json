@@ -1,0 +1,13 @@
+{
+  "slug": "kite-clash",
+  "name": "Kite Clash",
+  "description": "A kite-fighting duel: sweep your kite across your rival's string to cut it loose, grab wind sparks for speed and never touch the ground — solo ladder or two players on one keyboard.",
+  "tags": [
+    "game",
+    "arcade",
+    "2-player",
+    "duel",
+    "canvas"
+  ],
+  "changeSummary": "Add Kite Clash, a kite-fighting duel game with a solo AI ladder and local 2-player mode"
+}
