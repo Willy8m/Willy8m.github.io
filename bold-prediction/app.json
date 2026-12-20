@@ -1,0 +1,13 @@
+{
+  "slug": "bold-prediction",
+  "name": "Bold Prediction",
+  "description": "Snap a selfie, mark your hairline and answer six questions to get a playful forecast of whether you'll go bald, plus a preview of future you. Your photo never leaves your device.",
+  "tags": [
+    "fun",
+    "camera",
+    "health",
+    "quiz",
+    "canvas"
+  ],
+  "changeSummary": "Add Bold Prediction: a balding forecast from a selfie with hairline markers, a family-history quiz, odds by decade and an age-slider preview of future you."
+}

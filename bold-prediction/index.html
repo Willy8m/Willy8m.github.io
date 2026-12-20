@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bold Prediction — will you go bald?</title>
+  <meta name="description" content="Snap a selfie, mark your hairline and answer six quick questions to get a playful forecast of whether you'll go bald — plus a preview of future you. Your photo never leaves your device.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='20' ry='24' fill='%23f2c29b'/%3E%3Cpath d='M12 34c0-16 9-24 20-24s20 8 20 24c-3-6-5-10-8-11-3 4-8 5-12 5s-9-1-12-5c-3 1-5 5-8 11z' fill='%235a3b2a'/%3E%3Cellipse cx='38' cy='17' rx='6' ry='3' fill='%23fff' opacity='.55'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><ellipse cx="32" cy="36" rx="20" ry="24" fill="#f2c29b"/><path d="M12 34c0-16 9-24 20-24s20 8 20 24c-3-6-5-10-8-11-3 4-8 5-12 5s-9-1-12-5c-3 1-5 5-8 11z" fill="#5a3b2a"/><ellipse cx="38" cy="17" rx="6" ry="3" fill="#fff" opacity=".55"/></svg>
+      <span>Bold Prediction</span>
+    </div>
+    <ol class="steps" aria-label="Progress">
+      <li data-step="photo" aria-current="step">Photo</li>
+      <li data-step="mark">Mark</li>
+      <li data-step="quiz">Questions</li>
+      <li data-step="result">Forecast</li>
+    </ol>
+  </header>
+
+  <main id="main">
+    <!-- STEP 1: PHOTO -->
+    <section class="panel" id="step-photo" aria-labelledby="h-photo">
+      <h1 id="h-photo">Will you go <em>bold</em>?</h1>
+      <p class="lead">Take a straight-on selfie with your hair pulled back, mark your hairline, answer six questions and get your hair forecast.</p>
+      <div class="camera" id="cameraBox" hidden>
+        <video id="video" playsinline muted aria-label="Camera preview"></video>
+        <div class="guide" aria-hidden="true"></div>
+        <div class="row center">
+          <button type="button" class="btn primary" id="snap">Take photo</button>
+          <button type="button" class="btn ghost" id="cancelCam">Cancel</button>
+        </div>
+      </div>
+      <div class="choices" id="photoChoices">
+        <button type="button" class="choice" id="useCam">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <strong>Use camera</strong><span>Front camera selfie</span>
+        </button>
+        <label class="choice" for="file" tabindex="0" id="uploadLabel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Upload photo</strong><span>Any face photo</span>
+        </label>
+        <input type="file" id="file" accept="image/*" capture="user" class="sr-only" tabindex="-1">
+        <button type="button" class="choice subtle" id="skipPhoto">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>No photo</strong><span>Questions only</span>
+        </button>
+      </div>
+      <p class="msg" id="photoMsg" role="status"></p>
+      <p class="privacy">🔒 Everything happens in your browser. Your photo is never uploaded or stored.</p>
+    </section>
+
+    <!-- STEP 2: MARK -->
+    <section class="panel" id="step-mark" aria-labelledby="h-mark" hidden>
+      <h2 id="h-mark">Mark your face</h2>
+      <p class="lead" id="markHint" aria-live="polite"></p>
+      <div class="markwrap">
+        <canvas id="markCanvas" tabindex="0" aria-label="Your photo. Click or tap to place the requested point. Keyboard: arrow keys move the crosshair, Enter places the point."></canvas>
+      </div>
+      <ul class="legend" id="legend"></ul>
+      <div class="row">
+        <button type="button" class="btn ghost" id="undoMark">Undo</button>
+        <button type="button" class="btn ghost" id="newPhoto">New photo</button>
+        <span class="grow"></span>
+        <button type="button" class="btn ghost" id="skipMark">Skip</button>
+        <button type="button" class="btn primary" id="markDone" disabled>Next</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: QUIZ -->
+    <section class="panel" id="step-quiz" aria-labelledby="h-quiz" hidden>
+      <h2 id="h-quiz">A few honest questions</h2>
+      <p class="lead">Genes do most of the work, so family history matters most.</p>
+      <form id="quiz" novalidate>
+        <fieldset class="q">
+          <legend>Sex at birth <small>(pattern hair loss differs a lot)</small></legend>
+          <div class="seg">
+            <label><input type="radio" name="sex" value="m" checked><span>Male</span></label>
+            <label><input type="radio" name="sex" value="f"><span>Female</span></label>
+            <label><input type="radio" name="sex" value="x"><span>Rather not say</span></label>
+          </div>
+        </fieldset>
+        <div class="q">
+          <label for="age" class="qlabel">Your age: <output id="ageOut" for="age">28</output></label>
+          <input type="range" id="age" name="age" min="15" max="80" value="28">
+        </div>
+        <fieldset class="q">
+          <legend>Your father's hair at your age or later</legend>
+          <div class="seg">
+            <label><input type="radio" name="father" value="none"><span>Full</span></label>
+            <label><input type="radio" name="father" value="some"><span>Thinning</span></label>
+            <label><input type="radio" name="father" value="bald"><span>Bald</span></label>
+            <label><input type="radio" name="father" value="unknown" checked><span>Don't know</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="q">
+          <legend>Your mother's father</legend>
+          <div class="seg">
+            <label><input type="radio" name="grandpa" value="none"><span>Full</span></label>
+            <label><input type="radio" name="grandpa" value="some"><span>Thinning</span></label>
+            <label><input type="radio" name="grandpa" value="bald"><span>Bald</span></label>
+            <label><input type="radio" name="grandpa" value="unknown" checked><span>Don't know</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="q">
+          <legend>Any brother or sister already thinning?</legend>
+          <div class="seg">
+            <label><input type="radio" name="siblings" value="no"><span>No</span></label>
+            <label><input type="radio" name="siblings" value="yes"><span>Yes</span></label>
+            <label><input type="radio" name="siblings" value="unknown" checked><span>No siblings / unsure</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="q">
+          <legend>Your hair today</legend>
+          <div class="seg stack">
+            <label><input type="radio" name="stage" value="0" checked><span>Full, no change</span></label>
+            <label><input type="radio" name="stage" value="1"><span>A bit thinner or higher temples</span></label>
+            <label><input type="radio" name="stage" value="2"><span>Clearly receding or thin crown</span></label>
+            <label><input type="radio" name="stage" value="3"><span>Already mostly bald</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="q">
+          <legend>Also true for you</legend>
+          <div class="checks">
+            <label><input type="checkbox" name="smoker"><span>I smoke</span></label>
+            <label><input type="checkbox" name="stress"><span>Long-term stress or poor sleep</span></label>
+          </div>
+        </fieldset>
+        <div class="row">
+          <button type="button" class="btn ghost" id="quizBack">Back</button>
+          <span class="grow"></span>
+          <button type="submit" class="btn primary">Get my forecast</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 4: RESULT -->
+    <section class="panel" id="step-result" aria-labelledby="h-result" hidden>
+      <div class="verdict">
+        <div class="ring" id="ring" role="img" aria-label="">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" class="track"/>
+            <circle cx="60" cy="60" r="52" class="bar" id="ringBar"/>
+          </svg>
+          <div class="ringtext"><b id="pct">0%</b><small id="pctAge">by 60</small></div>
+        </div>
+        <div>
+          <p class="eyebrow">Your hair forecast</p>
+          <h2 id="h-result"><span id="vEmoji"></span> <span id="vTitle"></span></h2>
+          <p id="vBlurb"></p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card" id="previewCard">
+          <h3>Future you</h3>
+          <canvas id="preview" aria-label="Playful preview of your hairline at the chosen age"></canvas>
+          <div class="q">
+            <label for="futureAge" class="qlabel">At age <output id="futureOut" for="futureAge">60</output></label>
+            <input type="range" id="futureAge" min="15" max="85" value="60">
+          </div>
+          <div class="row">
+            <button type="button" class="btn ghost small" id="flip" aria-pressed="false">Show today</button>
+            <span class="grow"></span>
+            <button type="button" class="btn ghost small" id="save">Save image</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Odds over time</h3>
+          <ul class="timeline" id="timeline"></ul>
+          <h3>What moved the needle</h3>
+          <ul class="factors" id="factors"></ul>
+          <p class="empty" id="noFactors" hidden>Nothing beyond the average for your age and sex. Answering the family questions sharpens the forecast.</p>
+        </div>
+      </div>
+
+      <p class="disclaimer">Just for fun. This is a rough statistical guess from typical rates of pattern hair loss, not a diagnosis. A photo can’t read your genes. Worried about sudden or patchy hair loss? See a doctor or dermatologist — early treatment works best.</p>
+      <div class="row center">
+        <button type="button" class="btn ghost" id="editAnswers">Change answers</button>
+        <button type="button" class="btn primary" id="restart">Start over</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Idea by Jonnio · Made in an experimental app factory · No data leaves your device</footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

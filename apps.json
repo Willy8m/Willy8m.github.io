@@ -1,5 +1,18 @@
 [
   {
+    "slug": "bold-prediction",
+    "name": "Bold Prediction",
+    "description": "Snap a selfie, mark your hairline and answer six questions to get a playful forecast of whether you'll go bald, plus a preview of future you. Your photo never leaves your device.",
+    "tags": [
+      "fun",
+      "camera",
+      "health",
+      "quiz",
+      "canvas"
+    ],
+    "createdAt": "2026-12-20T21:06:48.802Z"
+  },
+  {
     "slug": "kite-clash",
     "name": "Kite Clash",
     "description": "A kite-fighting duel: sweep your kite across your rival's string to cut it loose, grab wind sparks for speed and never touch the ground — solo ladder or two players on one keyboard.",
