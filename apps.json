@@ -1,5 +1,21 @@
 [
   {
+    "slug": "seamwalker",
+    "name": "Seamwalker",
+    "description": "A one-button arcade runner on a glowing seam between two worlds: tap to flip through it, dodge crystals and bobbing orbs on both sides, and chain shards for a bigger multiplier.",
+    "tags": [
+      "game",
+      "arcade",
+      "one-button",
+      "runner",
+      "canvas",
+      "touch",
+      "keyboard",
+      "audio"
+    ],
+    "createdAt": "2026-12-20T02:09:06.992Z"
+  },
+  {
     "slug": "cloudkeeper",
     "name": "Cloudkeeper",
     "description": "A physics juggling arcade game: tap beneath little cloud puffs to gust them skyward, chain combos, grab stars, dodge thistles and never let one touch the ground.",

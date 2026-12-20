@@ -1,0 +1,16 @@
+{
+  "slug": "seamwalker",
+  "name": "Seamwalker",
+  "description": "A one-button arcade runner on a glowing seam between two worlds: tap to flip through it, dodge crystals and bobbing orbs on both sides, and chain shards for a bigger multiplier.",
+  "tags": [
+    "game",
+    "arcade",
+    "one-button",
+    "runner",
+    "canvas",
+    "touch",
+    "keyboard",
+    "audio"
+  ],
+  "changeSummary": "Add Seamwalker, a one-button seam-flipping runner with fair procedural courses, shard combos, close calls, Web Audio sfx and node-tested logic"
+}
