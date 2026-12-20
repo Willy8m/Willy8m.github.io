@@ -364,16 +364,16 @@
   {
     "slug": "prism-warden",
     "name": "Prism Warden",
-    "description": "Spin a four-colour prism ring so every incoming pulse meets its matching colour, with combos, healing sparks and steadily faster levels.",
+    "description": "Spin a four-colour prism ring so every incoming pulse meets its matching colour, with combos, healing sparks, faster levels and a shared daily challenge.",
     "tags": [
       "game",
       "arcade",
       "reflex",
       "canvas",
-      "touch"
+      "touch",
+      "daily"
     ],
-    "createdAt": "2026-12-12T08:16:49.189Z",
-    "thumb": "prism-warden/thumb.jpg?v=mxk5697o"
+    "createdAt": "2026-12-12T08:16:49.189Z"
   },
   {
     "slug": "lumen-lasso",

@@ -1,11 +1,12 @@
 import {
   createGame, resetGame, step, rotate, MAX_PULSES, MAX_LIVES, HIT_DIST, START_DIST, SPARK,
-  EV_HIT, EV_MISS, EV_SPARK, EV_LEVEL, EV_OVER, comboMultiplier,
+  EV_HIT, EV_MISS, EV_SPARK, EV_LEVEL, EV_OVER, comboMultiplier, dateKey, dailySeed,
 } from './logic.js';
 import { sfx, isMuted, setMuted } from './audio.js';
 
 const PALETTE = ['#ff5d73', '#ffc145', '#3ddc97', '#4cc9f0', '#ffffff'];
 const BEST_KEY = 'prism-warden:best';
+const DAILY_KEY = 'prism-warden:daily';
 const TAU = Math.PI * 2;
 
 const canvas = document.getElementById('stage');
@@ -14,11 +15,40 @@ const $ = (id) => document.getElementById(id);
 const scoreEl = $('score'), levelEl = $('level'), bestEl = $('best'), livesEl = $('lives');
 const overlay = $('overlay'), ovTitle = $('ovTitle'), ovText = $('ovText'), ovStats = $('ovStats');
 const playBtn = $('playBtn'), pauseBtn = $('pauseBtn'), muteBtn = $('muteBtn');
+const modeBtn = $('modeBtn'), copyBtn = $('copyBtn'), modeNote = $('modeNote'), ovMode = $('ovMode');
+const bestLabel = $('bestLabel'), srEl = $('sr');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const touchHint = document.querySelector('.touch-hint');
 
 let best = 0;
 try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (e) { /* ignore */ }
-bestEl.textContent = best;
+
+// Daily challenge: one shared seed per calendar day, its own best and try count.
+let playMode = 'endless'; // endless | daily
+let daily = { date: '', best: 0, tries: 0 };
+function loadDaily() {
+  const today = dateKey();
+  try {
+    const d = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+    if (d && d.date === today) { daily = { date: today, best: d.best | 0, tries: d.tries | 0 }; return; }
+  } catch (e) { /* ignore */ }
+  daily = { date: today, best: 0, tries: 0 };
+}
+function saveDaily() {
+  try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (e) { /* ignore */ }
+}
+function prettyDate(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  try { return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); } catch (e) { return key; }
+}
+function modeBest() { return playMode === 'daily' ? daily.best : best; }
+function syncBest() {
+  bestLabel.textContent = playMode === 'daily' ? 'Daily best' : 'Best';
+  bestEl.textContent = modeBest();
+}
+function announce(text) { srEl.textContent = text; }
+loadDaily();
+syncBest();
 
 const game = createGame(Date.now());
 let mode = 'title'; // title | playing | paused | over
@@ -285,7 +315,9 @@ function draw(now, dt) {
     ctx.font = fontCache.combo;
     ctx.fillStyle = `rgba(${ink},0.7)`;
     if (comboShown !== game.combo) { comboShown = game.combo; comboText = `combo ${game.combo} · ×${comboMultiplier(game.combo)}`; }
-    ctx.fillText(comboText, cx + ringR + lw + 60, cy + ringR + lw + 22);
+    const half = ctx.measureText(comboText).width / 2;
+    const tx = Math.min(cx + ringR + lw + 60, W - half - 10);
+    ctx.fillText(comboText, tx, cy + ringR + lw + 22);
   }
 
   // level banner
@@ -310,7 +342,7 @@ function handleEvents() {
         spawnWave(x, y, e.color, 4);
         spawnPop(x + DX[d] * 30, y + DY[d] * 30, '+' + e.value, e.color);
         ringPulse = 1;
-        shake = Math.max(shake, 2);
+        if (!reduceMotion.matches) shake = Math.max(shake, 2);
         sfx.hit(e.color, game.combo);
         break;
       case EV_SPARK:
@@ -325,17 +357,19 @@ function handleEvents() {
         break;
       case EV_MISS:
         spawnParticles(x, y, e.color, 26, 380);
-        shake = 16; flash = 1; flashColor = 0;
+        shake = reduceMotion.matches ? 0 : 16; flash = reduceMotion.matches ? 0.5 : 1; flashColor = 0;
         ringPulse = -0.6;
         sfx.miss();
         if (navigator.vibrate) { try { navigator.vibrate(60); } catch (err) { /* ignore */ } }
         updateLives();
+        announce(e.value > 0 ? `Mismatch. ${e.value} ${e.value === 1 ? 'life' : 'lives'} left.` : 'Mismatch.');
         break;
       case EV_LEVEL:
         bannerLevel = e.value; levelBanner = 1.6; flash = 0.6; flashColor = 3;
         spawnWave(cx, cy, 3, ringR); spawnWave(cx, cy, 1, ringR * 0.5);
         sfx.level();
         levelEl.textContent = e.value;
+        announce('Level ' + e.value);
         break;
       case EV_OVER:
         gameOver();
@@ -357,14 +391,26 @@ function syncHud() {
   if (shownScore !== game.score) { scoreEl.textContent = game.score; shownScore = game.score; }
 }
 
-function start() {
-  resetGame(game, (Date.now() ^ (Math.random() * 1e9)) | 0);
+function start(m = playMode) {
+  playMode = m;
+  if (m === 'daily') {
+    loadDaily();
+    daily.tries++;
+    saveDaily();
+    resetGame(game, dailySeed(daily.date));
+  } else {
+    resetGame(game, (Date.now() ^ (Math.random() * 1e9)) | 0);
+  }
+  syncBest();
+  shownScore = -1; syncHud();
+  comboShown = -1;
   visRot = targetRot = 0;
   levelEl.textContent = '1';
   updateLives();
   mode = 'playing';
   overlay.hidden = true;
   sfx.unlock(); sfx.click();
+  announce(m === 'daily' ? 'Daily challenge started' : 'Game started');
   canvas.focus?.();
   last = performance.now();
 }
@@ -384,20 +430,42 @@ function resume() {
 function gameOver() {
   mode = 'over';
   sfx.over();
-  const isBest = game.score > best;
-  if (isBest) {
-    best = game.score;
-    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ }
-    bestEl.textContent = best;
+  let isBest = false;
+  if (playMode === 'daily') {
+    isBest = game.score > daily.best;
+    if (isBest) { daily.best = game.score; saveDaily(); }
+  } else {
+    isBest = game.score > best;
+    if (isBest) {
+      best = game.score;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ }
+    }
   }
+  syncBest();
+  announce(`Game over. Score ${game.score}, level ${game.level}.`);
   setTimeout(() => {
     if (mode !== 'over') return;
-    showOverlay(isBest && best > 0 ? 'New best!' : 'Ring broken', isBest && best > 0 ? 'You out-spun your record.' : 'Three mismatches and the prism shatters.', 'Play again', true);
+    const nb = isBest && modeBest() > 0;
+    const daily_ = playMode === 'daily';
+    showOverlay(
+      nb ? (daily_ ? 'Daily best!' : 'New best!') : 'Ring broken',
+      nb ? (daily_ ? 'Your top score on today\'s pattern.' : 'You out-spun your record.') : 'Three mismatches and the prism shatters.',
+      daily_ ? 'Try again' : 'Play again', true);
   }, 650);
 }
 
 function showOverlay(title, text, btn, stats) {
   ovTitle.textContent = title;
+  const inMenu = mode === 'over' || mode === 'title';
+  ovMode.hidden = playMode !== 'daily' || mode === 'title';
+  ovMode.textContent = 'Daily · ' + prettyDate(daily.date);
+  modeBtn.hidden = !inMenu;
+  modeBtn.textContent = playMode === 'daily' && mode !== 'title' ? 'Endless mode' : 'Daily challenge · ' + prettyDate(dateKey());
+  copyBtn.hidden = !(mode === 'over' && playMode === 'daily');
+  copyBtn.textContent = 'Copy result';
+  if (mode === 'over' && playMode === 'daily') modeNote.textContent = `Today's best ${daily.best} · ${daily.tries} ${daily.tries === 1 ? 'try' : 'tries'} · same pattern for everyone today`;
+  else if (mode === 'over') modeNote.textContent = `Best ${best}`;
+  else modeNote.textContent = '';
   ovText.textContent = text;
   playBtn.textContent = btn;
   if (stats) {
@@ -418,7 +486,24 @@ function turn(delta) {
 }
 
 playBtn.addEventListener('click', () => {
-  if (mode === 'paused') resume(); else start();
+  if (mode === 'paused') resume(); else start(mode === 'title' ? 'endless' : playMode);
+});
+modeBtn.addEventListener('click', () => {
+  if (mode === 'title') start('daily');
+  else if (mode === 'over') start(playMode === 'daily' ? 'endless' : 'daily');
+});
+copyBtn.addEventListener('click', async () => {
+  const text = `Prism Warden daily ${daily.date}: ${game.score} pts, level ${game.level}, best combo ${game.bestCombo}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (err) { ok = false; }
+  }
+  copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+  copyBtn.focus();
 });
 pauseBtn.addEventListener('click', () => { if (mode === 'playing') pause(); else if (mode === 'paused') resume(); });
 function syncMute() {
@@ -443,12 +528,12 @@ window.addEventListener('keydown', (e) => {
       if (mode === 'playing') { pause(); e.preventDefault(); }
       break;
     case 'r': case 'R':
-      if (mode !== 'title' || !overlay.hidden) start();
+      if (mode !== 'title') start(playMode);
       break;
     case 'm': case 'M':
       setMuted(!isMuted()); syncMute(); break;
     case 'Enter':
-      if (!overlay.hidden && document.activeElement !== playBtn) playBtn.click();
+      if (!overlay.hidden && !(document.activeElement instanceof HTMLButtonElement)) playBtn.click();
       break;
   }
 });
@@ -494,3 +579,6 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// Ready for keyboard players straight away (Enter / Space starts).
+showOverlay('Prism Warden', 'Spin the ring so every pulse hits the segment of its own colour.', 'Play', false);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createGame, resetGame, step, rotate, segmentColor, rotationFor, turnsBetween, gapFor,
   speedFor, intervalFor, comboMultiplier, resolve, MAX_PULSES, MAX_LIVES, SPARK, HIT_DIST,
-  EV_HIT, EV_MISS, EV_OVER, EV_LEVEL, HITS_PER_LEVEL,
+  EV_HIT, EV_MISS, EV_OVER, EV_LEVEL, HITS_PER_LEVEL, dateKey, dailySeed,
 } from '../js/logic.js';
 
 let n = 0;
@@ -117,5 +117,31 @@ test('arrivals are ordered and pulses never pass the ring', () => {
     for (const p of g.pulses) if (p.active) assert.ok(p.dist > HIT_DIST);
     if (g.over) break;
   }
+});
+test('daily key and seed are stable and differ by day', () => {
+  assert.equal(dateKey(new Date(2026, 0, 5)), '2026-01-05');
+  assert.equal(dateKey(new Date(2026, 11, 31)), '2026-12-31');
+  assert.equal(dailySeed('2026-12-20'), dailySeed('2026-12-20'));
+  assert.notEqual(dailySeed('2026-12-20'), dailySeed('2026-12-21'));
+  assert.ok(Number.isInteger(dailySeed('2026-12-20')));
+});
+test('same seed gives the same pulse sequence even with different play', () => {
+  const seq = (turnEvery) => {
+    const g = createGame(dailySeed('2026-12-20'));
+    const out = [];
+    let spawned = 0;
+    for (let i = 0; i < 60 * 20 && out.length < 12; i++) {
+      if (turnEvery && i % turnEvery === 0) rotate(g, 1);
+      step(g, 1 / 60);
+      if (g.spawned !== spawned) {
+        spawned = g.spawned;
+        const p = g.pulses.reduce((a, b) => (b.active && (!a || b.arrival > a.arrival) ? b : a), null);
+        out.push(p.dir + ':' + (p.color === SPARK ? 'S' : p.color));
+      }
+      if (g.over) break;
+    }
+    return out.slice(0, 6).join(',');
+  };
+  assert.equal(seq(0), seq(37));
 });
 console.log(`\n${n} tests passed`);

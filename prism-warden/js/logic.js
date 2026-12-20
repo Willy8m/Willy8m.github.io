@@ -64,6 +64,24 @@ export function comboMultiplier(combo) {
   return 1 + Math.min(Math.floor(combo / 5), 7);
 }
 
+/** Local calendar date as YYYY-MM-DD (the daily challenge key). */
+export function dateKey(d = new Date()) {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/** Deterministic 32-bit seed for a date key (FNV-1a): the same for everyone that day. */
+export function dailySeed(key) {
+  let h = 0x811c9dc5;
+  const s = 'prism-warden:' + key;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h | 0;
+}
+
 export function createGame(seed = 1) {
   const pulses = [];
   for (let i = 0; i < MAX_PULSES; i++) {
@@ -125,11 +143,11 @@ export function trySpawn(g) {
   const dir = Math.floor(rand(g) * DIRS);
   // Sparks: occasional white pulse, more likely when hurt.
   const sparkChance = g.spawned > 6 ? (g.lives < MAX_LIVES ? 0.07 : 0.03) : 0;
-  let color;
-  if (rand(g) < sparkChance) color = SPARK;
-  else {
-    color = Math.floor(rand(g) * COLORS);
-  }
+  // Always draw both numbers so the colour sequence for a seed stays the same
+  // whatever happens with sparks (keeps the daily challenge comparable).
+  const sparkRoll = rand(g);
+  const colorRoll = rand(g);
+  const color = sparkRoll < sparkChance ? SPARK : Math.floor(colorRoll * COLORS);
   const speed = speedFor(g.level);
   const travel = (START_DIST - HIT_DIST) / speed;
   const req = color === SPARK ? g.lastReq : rotationFor(color, dir);
