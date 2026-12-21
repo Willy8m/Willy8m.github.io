@@ -1,0 +1,13 @@
+{
+  "slug": "petal-barrage",
+  "name": "Petal Barrage",
+  "description": "A chain-reaction garden defence: tap the night sky to burst blooms, pop falling blight spores into ever-bigger chains and keep your five flower beds alive wave after wave.",
+  "tags": [
+    "game",
+    "arcade",
+    "chain-reaction",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Petal Barrage, a chain-reaction bloom-burst garden defence arcade game"
+}

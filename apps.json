@@ -1,5 +1,18 @@
 [
   {
+    "slug": "petal-barrage",
+    "name": "Petal Barrage",
+    "description": "A chain-reaction garden defence: tap the night sky to burst blooms, pop falling blight spores into ever-bigger chains and keep your five flower beds alive wave after wave.",
+    "tags": [
+      "game",
+      "arcade",
+      "chain-reaction",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-21T13:06:47.417Z"
+  },
+  {
     "slug": "skimstone",
     "name": "Skimstone",
     "description": "A stone-skipping arcade game: charge your throw, tap just before each touch of the water for perfect skips, hop logs, catch fireflies and dodge rocks and lily pads across five stones.",

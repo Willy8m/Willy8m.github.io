@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Petal Barrage — bloom-burst garden defence</title>
+<meta name="description" content="An arcade garden-defence game: tap to burst flowers in the night sky, pop falling blight spores in chain reactions and keep your five flower beds alive wave after wave.">
+<meta name="theme-color" content="#1d1229">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1229'/%3E%3Cg fill='%23ff8fb8'%3E%3Cellipse cx='32' cy='18' rx='7' ry='12'/%3E%3Cellipse cx='32' cy='46' rx='7' ry='12'/%3E%3Cellipse cx='18' cy='32' rx='12' ry='7'/%3E%3Cellipse cx='46' cy='32' rx='12' ry='7'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffe27a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Petal Barrage game area. Tap or click to burst a bloom; arrow keys and space also work."></canvas>
+
+<div class="topbar">
+  <button id="btn-pause" class="icon" aria-label="Pause" hidden>⏸</button>
+  <button id="btn-mute" class="icon" aria-label="Mute sound" aria-pressed="false">🔊</button>
+</div>
+
+<section id="title" class="overlay" aria-labelledby="title-h">
+  <div class="card">
+    <div class="logo" aria-hidden="true">✿</div>
+    <h1 id="title-h">Petal Barrage</h1>
+    <p class="how">Tap the sky to burst a bloom. Spores caught in a bloom pop into new blooms — chain them to save your flower beds.</p>
+    <button id="btn-play" class="primary">Play</button>
+    <p id="title-best" class="best"></p>
+    <p class="keys">Mouse / touch · or arrows + Space · P pause · R restart · M mute</p>
+  </div>
+</section>
+
+<section id="pause" class="overlay" hidden aria-labelledby="pause-h">
+  <div class="card">
+    <h2 id="pause-h">Paused</h2>
+    <button id="btn-resume" class="primary">Resume</button>
+    <button id="btn-restart">Restart</button>
+  </div>
+</section>
+
+<section id="over" class="overlay" hidden aria-labelledby="over-h" aria-live="polite">
+  <div class="card">
+    <h2 id="over-h">The garden fell</h2>
+    <div class="stats">
+      <div><span id="final-score">0</span><small>score</small></div>
+      <div><span id="final-wave">0</span><small>wave</small></div>
+      <div><span id="final-chain">0</span><small>best chain</small></div>
+    </div>
+    <p id="final-best" class="best"></p>
+    <button id="btn-again" class="primary">Play again</button>
+  </div>
+</section>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
