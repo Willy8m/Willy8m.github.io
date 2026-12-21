@@ -67,3 +67,15 @@ assert.deepEqual(L.rotatePattern([true, false, false, false], -1), [false, false
 assert.deepEqual(L.rotatePattern([true, true, false], 3), [true, true, false]);
 assert.equal(L.hitCount(L.makeRing(4, [1, 0, 1, 1])), 3);
 console.log('euclid/rotate tests passed');
+
+// voices: stored in the code, old codes still decode to voice 0
+const vs = { cycle: 2, rings: [L.makeRing(4), L.makeRing(3)] };
+vs.rings[0].voice = 3; vs.rings[1].muted = true; vs.rings[1].voice = 4;
+const vcode = L.encode(vs);
+assert.match(vcode, /^2~4\.f!3-3\.7_!4$/);
+assert.deepEqual(L.decode(vcode).rings, vs.rings);
+assert.equal(L.decode('2~3.7-2.3').rings[1].voice, 0);
+assert.equal(L.decode('2~3.7!9').rings[0].voice, 0);
+assert.equal(L.decode('2~3.7!x'), null);
+assert.equal(L.decode(L.PRESETS.find((p) => p.name === 'Bembé bell').code).rings[0].voice, 2);
+console.log('voice tests passed');

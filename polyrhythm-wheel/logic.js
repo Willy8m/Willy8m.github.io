@@ -4,6 +4,8 @@ export const MAX_STEPS = 16;
 export const MAX_RINGS = 4;
 export const MIN_CYCLE = 1;
 export const MAX_CYCLE = 8;
+/** Sound voices a ring can use (index is stored in the share code). */
+export const VOICES = ['Click', 'Wood', 'Bell', 'Drum', 'Shaker'];
 
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -17,7 +19,7 @@ export const lcm = (a, b) => (a / gcd(a, b)) * b;
 export function makeRing(steps, pattern) {
   const n = clamp(Math.round(steps) || 1, MIN_STEPS, MAX_STEPS);
   const p = Array.from({ length: n }, (_, i) => (pattern ? !!pattern[i] : true));
-  return { steps: n, pattern: p, muted: false };
+  return { steps: n, pattern: p, muted: false, voice: 0 };
 }
 
 export function resizeRing(ring, steps) {
@@ -58,7 +60,7 @@ export function encode(state) {
   const rings = state.rings.map((r) => {
     let mask = 0;
     r.pattern.forEach((on, i) => { if (on) mask |= 1 << i; });
-    return `${r.steps}.${mask.toString(36)}${r.muted ? '_' : ''}`;
+    return `${r.steps}.${mask.toString(36)}${r.muted ? '_' : ''}${r.voice ? '!' + r.voice : ''}`;
   });
   return `${Number(state.cycle).toFixed(2).replace(/\.?0+$/, '')}~${rings.join('-')}`;
 }
@@ -72,7 +74,7 @@ export function decode(str) {
   if (!parts.length || parts.length > MAX_RINGS) return null;
   const rings = [];
   for (const part of parts) {
-    const pm = part.match(/^(\d{1,2})\.([0-9a-z]+)(_?)$/);
+    const pm = part.match(/^(\d{1,2})\.([0-9a-z]+)(_?)(?:!(\d))?$/);
     if (!pm) return null;
     const steps = parseInt(pm[1], 10);
     if (steps < MIN_STEPS || steps > MAX_STEPS) return null;
@@ -80,6 +82,8 @@ export function decode(str) {
     if (!Number.isFinite(mask)) return null;
     const ring = makeRing(steps, Array.from({ length: steps }, (_, i) => (mask >> i) & 1));
     ring.muted = pm[3] === '_';
+    const v = pm[4] ? parseInt(pm[4], 10) : 0;
+    ring.voice = v < VOICES.length ? v : 0;
     rings.push(ring);
   }
   return { cycle, rings };
@@ -109,15 +113,17 @@ export function hitTest(rings, dx, dy, tolerance = 0.09) {
   return best && { ring: best.ring, step: best.step };
 }
 
-// Each ring: steps, or [steps, [active step indices]].
+// Each ring: steps, or [steps, [active step indices], voice?].
 const preset = (name, cycle, ...rings) => ({
   name,
   code: encode({
     cycle,
     rings: rings.map((r) => {
       if (typeof r === 'number') return makeRing(r);
-      const [n, on] = r;
-      return makeRing(n, Array.from({ length: n }, (_, i) => on.includes(i)));
+      const [n, on, voice = 0] = r;
+      const ring = makeRing(n, Array.from({ length: n }, (_, i) => on.includes(i)));
+      ring.voice = voice;
+      return ring;
     }),
   }),
 });
@@ -126,9 +132,9 @@ export const PRESETS = [
   preset('3 against 2', 2, 3, 2),
   preset('4 against 3', 2.4, 4, 3),
   preset('5 against 4', 3, 5, 4),
-  preset('Son clave (3-2)', 3, [16, [0, 3, 6, 10, 12]], 4),
+  preset('Son clave (3-2)', 3, [16, [0, 3, 6, 10, 12], 1], [4, [0, 1, 2, 3], 3]),
   preset('Tresillo + pulse', 2, [8, [0, 3, 6]], 4),
-  preset('Bembé bell', 3, [12, [0, 2, 4, 5, 7, 9, 11]], 4, 3),
+  preset('Bembé bell', 3, [12, [0, 2, 4, 5, 7, 9, 11], 2], [4, [0, 1, 2, 3], 3], [3, [0, 1, 2], 4]),
   preset('7 : 5 : 3', 4, 7, 5, 3),
   preset('Four-way', 4, 2, 3, 5, 7),
 ];

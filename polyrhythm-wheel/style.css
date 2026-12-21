@@ -120,6 +120,8 @@ select {
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.85rem; }
 .tools .stepper button { padding: 3px 9px; }
 .tools .hits { padding: 0 4px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tools .voice { margin-left: auto; }
+.tools .voice select { flex: none; padding: 3px 6px; border-radius: 8px; font-size: 0.85rem; }
 .stepper button[disabled] { opacity: .35; cursor: not-allowed; }
 .add { border-style: dashed; align-self: flex-start; }
 .add[disabled] { opacity: .45; cursor: not-allowed; }

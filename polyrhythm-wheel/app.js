@@ -2,7 +2,7 @@ import {
   MAX_RINGS, MIN_STEPS, MAX_STEPS, MIN_CYCLE, MAX_CYCLE, clamp,
   makeRing, resizeRing, eventsInWindow, combinedGrid, ratioLabel,
   encode, decode, ringRadius, stepAngle, hitTest, PRESETS,
-  euclid, rotatePattern, hitCount,
+  euclid, rotatePattern, hitCount, VOICES,
 } from './logic.js';
 
 const STORE_KEY = 'polyrhythm-wheel:v1';
@@ -22,7 +22,14 @@ let state =
   decode(PRESETS[0].code);
 
 function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+/** Re-plan the look-ahead window from now with the current rhythm. */
+function reschedule() {
+  if (!playing || !actx) return;
+  flushScheduled();
+  tick();
+}
 function persist() {
+  reschedule();
   const code = encode(state);
   try { localStorage.setItem(STORE_KEY, code); } catch { /* storage unavailable */ }
   history.replaceState(null, '', '#' + code);
@@ -49,19 +56,80 @@ function ensureAudio() {
   return actx;
 }
 
-function click(t, ringIdx, accent) {
-  const o = actx.createOscillator();
+// Voices scheduled ahead of the audio clock; disconnected if the rhythm changes before they sound.
+let pending = [];
+let noiseBuf = null;
+function noise() {
+  if (noiseBuf) return noiseBuf;
+  noiseBuf = actx.createBuffer(1, Math.round(actx.sampleRate * 0.25), actx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return noiseBuf;
+}
+function env(t, peak, attack, decay) {
   const v = actx.createGain();
-  o.type = ringIdx % 2 ? 'sine' : 'triangle';
-  o.frequency.setValueAtTime(PITCHES[ringIdx] * (accent ? 1.5 : 1), t);
-  o.frequency.exponentialRampToValueAtTime(PITCHES[ringIdx] * 0.98, t + 0.08);
-  const peak = accent ? 0.9 : 0.55;
   v.gain.setValueAtTime(0.0001, t);
-  v.gain.exponentialRampToValueAtTime(peak, t + 0.004);
-  v.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
-  o.connect(v).connect(master);
+  v.gain.exponentialRampToValueAtTime(peak, t + attack);
+  v.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+  return v;
+}
+function osc(type, f0, f1, t, glide, dur, dest) {
+  const o = actx.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + glide);
+  o.connect(dest);
   o.start(t);
-  o.stop(t + 0.15);
+  o.stop(t + dur);
+}
+
+/** Schedule one hit of ring `ringIdx` at audio time t. */
+function click(t, ringIdx, accent, voice = 0) {
+  const pitch = PITCHES[ringIdx] || PITCHES[0];
+  const lvl = accent ? 1 : 0.62;
+  let out;
+  if (voice === 1) { // wood block: short, hollow, pitched by ring
+    const f = pitch * 0.75 * (accent ? 1.25 : 1);
+    out = env(t, 0.8 * lvl, 0.002, 0.06);
+    osc('sine', f, f * 0.9, t, 0.05, 0.08, out);
+    osc('triangle', f * 2.4, f * 2.2, t, 0.03, 0.04, out);
+  } else if (voice === 2) { // bell: inharmonic partials, long ring
+    const f = pitch * (accent ? 1.5 : 1);
+    out = env(t, 0.45 * lvl, 0.003, 0.9);
+    osc('sine', f, f, t, 0, 1, out);
+    osc('sine', f * 2.76, f * 2.76, t, 0, 0.5, out);
+    osc('sine', f * 5.4, f * 5.4, t, 0, 0.25, out);
+  } else if (voice === 3) { // drum: pitch-swept sine, deeper on inner rings
+    const f = 140 - ringIdx * 18;
+    out = env(t, 1.1 * lvl, 0.003, 0.32);
+    osc('sine', f * (accent ? 2.2 : 1.8), f * 0.45, t, 0.18, 0.4, out);
+  } else if (voice === 4) { // shaker: high-passed noise burst
+    out = env(t, 0.5 * lvl, 0.008, 0.07);
+    const src = actx.createBufferSource();
+    src.buffer = noise();
+    const hp = actx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 5000 + ringIdx * 900;
+    src.connect(hp).connect(out);
+    src.start(t);
+    src.stop(t + 0.12);
+  } else { // click: the original pitched click
+    out = env(t, (accent ? 0.9 : 0.55), 0.004, 0.126);
+    osc(ringIdx % 2 ? 'sine' : 'triangle', pitch * (accent ? 1.5 : 1), pitch * 0.98, t, 0.08, 0.15, out);
+  }
+  out.connect(master);
+  pending.push({ t, out });
+}
+
+/** Drop hits scheduled for the future so edits, tempo changes and pause take effect at once. */
+function flushScheduled() {
+  if (!actx) return;
+  const t = actx.currentTime;
+  pending = pending.filter((p) => {
+    if (p.t > t) { p.out.disconnect(); return false; }
+    return p.t > t - 2; // keep recent ones briefly, then forget
+  });
+  scheduledUntil = t;
 }
 
 function tick() {
@@ -72,7 +140,7 @@ function tick() {
   const until = t + (document.hidden ? LOOKAHEAD_HIDDEN : LOOKAHEAD);
   if (until <= scheduledUntil) return;
   for (const e of eventsInWindow(state.rings, cycleStart, state.cycle, scheduledUntil, until)) {
-    click(e.t, e.ring, e.step === 0);
+    click(e.t, e.ring, e.step === 0, state.rings[e.ring].voice);
   }
   scheduledUntil = until;
 }
@@ -101,6 +169,7 @@ function pause() {
   pausedPhase = currentPhase();
   playing = false;
   clearInterval(timer);
+  flushScheduled();
   updatePlayButton();
 }
 const toggle = () => (playing ? pause() : play());
@@ -294,7 +363,16 @@ function renderRings(focusId) {
           <button data-act="rotr" id="rotr-${r}" aria-label="Rotate pattern later" title="Rotate later">↷</button>
         </span>
         <button class="icon-btn" data-act="invert" id="invert-${r}" title="Swap hits and rests">Invert</button>
+        <label class="voice" title="Sound for this ring"><span class="sr-only">Sound for ${RING_NAMES[r]}</span>
+          <select id="voice-${r}" data-act="voice">${VOICES.map((v, i) => `<option value="${i}" ${i === ring.voice ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        </label>
       </div>`;
+    li.querySelector('select[data-act=voice]').addEventListener('change', (ev) => {
+      ring.voice = +ev.target.value;
+      persist();
+      renderRings(`voice-${r}`);
+      audition(r);
+    });
     li.addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-act]');
       if (!b || b.disabled) return;
@@ -329,6 +407,13 @@ function renderRings(focusId) {
     const el = document.getElementById(focusId);
     if (el && !el.disabled) el.focus({ preventScroll: true });
   }
+}
+
+/** Let the user hear a ring's sound right away (only when stopped, to keep the groove clean). */
+function audition(r) {
+  if (playing || !ensureAudio()) return;
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  click(actx.currentTime + 0.03, r, true, state.rings[r].voice);
 }
 
 function updatePlayButton() {
@@ -387,9 +472,20 @@ $('#share').addEventListener('click', async () => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.code !== 'Space' || e.repeat) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = e.target.tagName;
-  if (tag === 'BUTTON' || tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const n = /^Digit([1-4])$/.exec(e.code);
+  if (n) {
+    const r = +n[1] - 1;
+    if (!state.rings[r]) return;
+    state.rings[r].muted = !state.rings[r].muted;
+    persist();
+    renderRings();
+    toast(`${RING_NAMES[r]} ${state.rings[r].muted ? 'muted' : 'on'}`);
+    return;
+  }
+  if (e.code !== 'Space' || tag === 'BUTTON') return;
   e.preventDefault();
   toggle();
 });
