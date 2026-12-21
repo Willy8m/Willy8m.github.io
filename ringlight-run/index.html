@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ringlight Run</title>
+<meta name="description" content="A three-ring arcade dash: hop between glowing orbits to light lamps, chain combos and dodge the creeping shades as the night speeds up.">
+<meta name="theme-color" content="#120f24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120f24'/%3E%3Cg fill='none' stroke='%23ffb347' stroke-width='3' opacity='.85'%3E%3Ccircle cx='32' cy='32' r='9'/%3E%3Ccircle cx='32' cy='32' r='17'/%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3C/g%3E%3Ccircle cx='49' cy='32' r='6' fill='%23fff3c4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="game" aria-label="Ringlight Run play field"></canvas>
+
+  <div class="hud" aria-live="polite">
+    <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
+    <div class="stat mid"><span id="mult" class="mult">x1</span><span id="lives" class="lives" aria-label="Lives">●●●</span></div>
+    <div class="stat right"><span class="label">Best</span><span id="best">0</span></div>
+  </div>
+
+  <div class="top-buttons">
+    <button id="pauseBtn" class="icon-btn" aria-label="Pause (P)" title="Pause (P)">❚❚</button>
+    <button id="muteBtn" class="icon-btn" aria-label="Mute (M)" title="Mute (M)">♪</button>
+  </div>
+
+  <div class="touch-controls" aria-hidden="true">
+    <button id="inBtn" class="pad" tabindex="-1">◎ In</button>
+    <button id="outBtn" class="pad" tabindex="-1">Out ◯</button>
+  </div>
+
+  <section id="title" class="overlay show" role="dialog" aria-labelledby="titleHead">
+    <div class="card">
+      <h1 id="titleHead">Ringlight Run</h1>
+      <p class="tag">Hop between three glowing rings to light the lamps — and keep clear of the shades.</p>
+      <ul class="howto">
+        <li><kbd>↑</kbd>/<kbd>→</kbd> outward · <kbd>↓</kbd>/<kbd>←</kbd> inward</li>
+        <li>Touch: tap outside your ring to hop out, inside to hop in</li>
+        <li>Lamps in quick succession build a combo · grab the white flare to banish every shade</li>
+      </ul>
+      <button id="startBtn" class="primary">Play</button>
+      <p class="small">Best: <span id="titleBest">0</span> · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+    </div>
+  </section>
+
+  <section id="paused" class="overlay" role="dialog" aria-labelledby="pauseHead">
+    <div class="card">
+      <h2 id="pauseHead">Paused</h2>
+      <button id="resumeBtn" class="primary">Resume</button>
+      <button id="restartBtn" class="ghost">Restart</button>
+    </div>
+  </section>
+
+  <section id="over" class="overlay" role="dialog" aria-labelledby="overHead">
+    <div class="card">
+      <h2 id="overHead">The lamps go dark</h2>
+      <p class="final"><span id="finalScore">0</span></p>
+      <p id="newBest" class="newbest" hidden>New best!</p>
+      <p class="small" id="overStats"></p>
+      <button id="againBtn" class="primary">Run again</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

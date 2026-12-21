@@ -1,5 +1,17 @@
 [
   {
+    "slug": "ringlight-run",
+    "name": "Ringlight Run",
+    "description": "A three-ring arcade dash: hop between glowing orbits to light lamps, chain combos and dodge the creeping shades as the night speeds up.",
+    "tags": [
+      "game",
+      "arcade",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-21T02:06:09.453Z"
+  },
+  {
     "slug": "bold-prediction",
     "name": "Bold Prediction",
     "description": "Snap a selfie, mark your hairline and answer six questions to get a playful forecast of whether you'll go bald, plus a preview of future you. Your photo never leaves your device.",

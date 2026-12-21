@@ -1,0 +1,12 @@
+{
+  "slug": "ringlight-run",
+  "name": "Ringlight Run",
+  "description": "A three-ring arcade dash: hop between glowing orbits to light lamps, chain combos and dodge the creeping shades as the night speeds up.",
+  "tags": [
+    "game",
+    "arcade",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Ringlight Run, a three-ring orbit-hopping arcade game with combos, flares, Web Audio and node tests"
+}
