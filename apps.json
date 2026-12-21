@@ -1,5 +1,18 @@
 [
   {
+    "slug": "skimstone",
+    "name": "Skimstone",
+    "description": "A stone-skipping arcade game: charge your throw, tap just before each touch of the water for perfect skips, hop logs, catch fireflies and dodge rocks and lily pads across five stones.",
+    "tags": [
+      "game",
+      "arcade",
+      "timing",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-21T08:09:45.268Z"
+  },
+  {
     "slug": "ringlight-run",
     "name": "Ringlight Run",
     "description": "A three-ring arcade dash: hop between glowing orbits to light lamps, chain combos and dodge the creeping shades as the night speeds up.",

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skimstone — a stone-skipping arcade game</title>
+<meta name="description" content="Skip five stones across a procedurally grown lake: tap just before each touch of the water for perfect skips, hop logs, catch fireflies and dodge rocks and lily pads.">
+<meta name="theme-color" content="#141833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141833'/%3E%3Cellipse cx='32' cy='44' rx='22' ry='5' fill='none' stroke='%239fd8ff' stroke-width='3'/%3E%3Cellipse cx='32' cy='28' rx='13' ry='6' fill='%23e6e0ee'/%3E%3Ccircle cx='50' cy='14' r='5' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Skimstone game area. Hold Space to charge a throw, release to throw, then press Space just before the stone touches the water."></canvas>
+
+<div id="hud" class="hud" hidden>
+  <div class="hud-left">
+    <span id="stones" class="stones" aria-label="Stone 1 of 5">●○○○○</span>
+    <span class="total"><span class="label">score</span> <strong id="total">0</strong></span>
+  </div>
+  <div class="hud-right">
+    <button id="pauseBtn" class="icon" type="button" aria-label="Pause">❚❚</button>
+  </div>
+</div>
+<button id="muteBtn" class="icon mute" type="button" aria-label="Mute sound" aria-pressed="false">🔊</button>
+
+<section id="title" class="overlay" aria-labelledby="titleH">
+  <div class="card">
+    <h1 id="titleH">Skim<span>stone</span></h1>
+    <p class="how">Hold to charge, release to throw — then tap <em>just before</em> each touch of the water for a perfect skip.</p>
+    <ul class="legend">
+      <li><i class="dot fly"></i>fireflies +25</li>
+      <li><i class="dot log"></i>logs: free hop</li>
+      <li><i class="dot rock"></i>rocks &amp; <i class="dot pad"></i>lily pads stop you</li>
+    </ul>
+    <button id="playBtn" class="primary" type="button">Throw stones</button>
+    <p id="titleBest" class="best"></p>
+    <p class="keys">Space / tap · P pause · R restart · M mute</p>
+  </div>
+</section>
+
+<section id="pause" class="overlay" hidden aria-labelledby="pauseH">
+  <div class="card">
+    <h2 id="pauseH">Paused</h2>
+    <button id="resumeBtn" class="primary" type="button">Resume</button>
+    <div class="row">
+      <button id="restartBtn" type="button">Restart</button>
+      <button id="quitBtn" type="button">Title</button>
+    </div>
+  </div>
+</section>
+
+<section id="over" class="overlay" hidden aria-labelledby="overH">
+  <div class="card">
+    <h2 id="overH">Lake cleared</h2>
+    <p class="big"><strong id="overTotal">0</strong> <span>points</span></p>
+    <p id="overNew" class="new" hidden>★ New best!</p>
+    <p class="best">Best <strong id="overBest">0</strong></p>
+    <p id="overList" class="list"></p>
+    <button id="againBtn" class="primary" type="button">Play again</button>
+  </div>
+</section>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

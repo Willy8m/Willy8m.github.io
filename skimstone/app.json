@@ -1,0 +1,13 @@
+{
+  "slug": "skimstone",
+  "name": "Skimstone",
+  "description": "A stone-skipping arcade game: charge your throw, tap just before each touch of the water for perfect skips, hop logs, catch fireflies and dodge rocks and lily pads across five stones.",
+  "tags": [
+    "game",
+    "arcade",
+    "timing",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Skimstone, a stone-skipping timing arcade game with procedural lakes, juice, Web Audio and node tests"
+}
