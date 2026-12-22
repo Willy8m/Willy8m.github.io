@@ -23,7 +23,7 @@
   </button>
 </header>
 
-<p class="hint" id="hint">Add products from the catalogue — the bars show how many days of <b>your</b> daily needs each item and the whole basket cover. Set your profile with <b>My needs</b>; <b>Complete your basket</b> suggests what to add to balance each day and the whole week.</p>
+<p class="hint" id="hint">Add products from the catalogue — the bars show how many days of <b>your</b> daily needs each item and the whole basket cover. Set your profile with <b>My needs</b>; <b>Complete your basket</b> suggests what to add to balance each day and the whole week, and <b>Recipes</b> shows what you can cook with it.</p>
 
 <main class="layout">
   <section class="col-list" aria-labelledby="listTitle">
@@ -57,6 +57,19 @@
         <p><b>Your basket is empty.</b><br>Tap a product above to add one pack, or start from a balanced sample week.</p>
         <button class="btn primary" id="sampleBtn2" type="button">Load a sample week</button>
       </div>
+    </section>
+
+    <section class="panel recipes" aria-labelledby="recTitle">
+      <div class="panel-head">
+        <h2 id="recTitle" tabindex="-1"><span aria-hidden="true">🍳</span> Recipes from your basket <span class="count" id="recCount"></span></h2>
+        <div class="seg small" role="radiogroup" aria-label="Which recipes to show">
+          <label><input type="radio" name="recMode" value="ready"><span>Ready to cook</span></label>
+          <label><input type="radio" name="recMode" value="near"><span>Almost there</span></label>
+        </div>
+      </div>
+      <p class="sug-note" id="recNote"></p>
+      <ul class="rec-list" id="recList"></ul>
+      <div class="sug-foot" id="recFoot"></div>
     </section>
   </section>
 

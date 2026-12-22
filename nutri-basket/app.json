@@ -1,13 +1,14 @@
 {
   "slug": "nutri-basket",
   "name": "Nutri Basket",
-  "description": "A shopping list of Spanish groceries that shows, with colour bars, how many days of your personal macro and micronutrient needs each product and the whole basket cover, and suggests complementary products to balance each day and the week.",
+  "description": "A shopping list of Spanish groceries that shows, with colour bars, how many days of your personal macro and micronutrient needs each product and the whole basket cover, suggests complementary products, and recipes you can cook with your basket.",
   "tags": [
     "nutrition",
     "shopping",
     "health",
     "spain",
-    "dataviz"
+    "dataviz",
+    "recipes"
   ],
-  "changeSummary": "Nutri Basket: add compact checklist view, copy list as text grouped by aisle, Undo for remove/clear/sample (replacing confirm dialogs), mobile jump-to-totals link, and stop re-animating every item on each change"
+  "changeSummary": "Nutri Basket: suggest recipes from the basket — 26 Spanish home recipes ranked by missing items and nutrient gaps, ready-to-cook vs almost-there views, servings estimate, scaled ingredients and steps, and one-tap add missing items"
 }

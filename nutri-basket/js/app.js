@@ -1,5 +1,6 @@
 import { NUTRIENTS, GROUPS, ACTIVITY, DEFAULT_PROFILE, sanitizeProfile, computeNeeds, effectiveNeeds } from './nutrients.js';
 import { FOODS, FOODS_BY_ID, CATEGORIES, SAMPLE_BASKET, portionOf } from './foods.js';
+import { matchRecipes } from './recipes.js';
 import { itemNutrients, basketTotals, daysCovered, assess, fmtAmount, fmtDays, suggestComplements, scaleTotals, listToText } from './basket.js';
 
 const KEY = 'nutri-basket:v1';
@@ -16,11 +17,11 @@ function load() {
         profile: sanitizeProfile(s.profile), overrides: s.overrides || {},
         planDays: clampPlan(s.planDays),
         list: s.list.filter(i => FOODS_BY_ID[i.id]).map(i => ({ id: i.id, grams: Math.max(0, +i.grams || 0), done: !!i.done })),
-        cat: s.cat || 'all', sugMode: s.sugMode === 'plan' ? 'plan' : 'day', compact: !!s.compact, fresh: false,
+        cat: s.cat || 'all', sugMode: s.sugMode === 'plan' ? 'plan' : 'day', compact: !!s.compact, recMode: s.recMode === 'near' ? 'near' : 'ready', fresh: false,
       };
     }
   } catch { /* ignore */ }
-  return { profile: { ...DEFAULT_PROFILE }, overrides: {}, planDays: 7, list: [], cat: 'all', sugMode: 'day', compact: false, fresh: true };
+  return { profile: { ...DEFAULT_PROFILE }, overrides: {}, planDays: 7, list: [], cat: 'all', sugMode: 'day', compact: false, recMode: 'ready', fresh: true };
 }
 function clampPlan(v) { const n = Math.round(+v); return n >= 1 && n <= 60 ? n : 7; }
 let state = load();
@@ -278,6 +279,95 @@ $('.suggest').addEventListener('click', (e) => {
   }
 });
 
+/* ---------- recipes from the basket ---------- */
+let recShowAll = false;
+let lastRec = [];
+const REC_LIMIT = 6;
+function renderRecipes(needsDay) {
+  const people = state.profile.people;
+  document.querySelectorAll('[name="recMode"]').forEach(r => { r.checked = r.value === state.recMode; });
+  const note = $('#recNote'), ul = $('#recList'), foot = $('#recFoot');
+  lastRec = [];
+  if (!state.list.length) {
+    $('#recCount').textContent = '';
+    note.textContent = 'Add products and you will see home recipes you can cook with them — and which ones need just one or two more items.';
+    ul.innerHTML = ''; foot.innerHTML = ''; return;
+  }
+  const perPerson = Object.fromEntries(Object.entries(needsDay).map(([k, v]) => [k, v / people]));
+  const { totals } = basketTotals(state.list, FOODS_BY_ID);
+  const { gaps } = assess(daysCovered(totals, needsDay), state.planDays);
+  const all = matchRecipes({ list: state.list, foodsById: FOODS_BY_ID, perPerson, gaps });
+  const ready = all.filter(m => !m.missing.length), near = all.filter(m => m.missing.length);
+  $('#recCount').textContent = ready.length ? String(ready.length) : '';
+  let shown;
+  if (state.recMode === 'ready') {
+    shown = ready.length ? ready : near;
+    note.innerHTML = ready.length
+      ? `You can cook <b>${ready.length}</b> recipe${ready.length > 1 ? 's' : ''} with what is in your list${near.length ? ` — ${near.length} more need just one or two items (<b>Almost there</b>)` : ''}.`
+      : near.length ? 'Nothing is complete yet. These recipes need just one or two more items:' : '';
+  } else {
+    shown = near;
+    note.innerHTML = near.length ? 'Add the missing one or two items and you can also cook these:' : '';
+  }
+  if (!shown.length) {
+    note.innerHTML = ready.length
+      ? 'Every recipe that matches your basket is already complete — see <b>Ready to cook</b>.'
+      : 'No recipe matches yet — try adding a main ingredient like eggs, pulses, chicken, fish or pasta.';
+    ul.innerHTML = ''; foot.innerHTML = ''; return;
+  }
+  lastRec = shown;
+  const list = recShowAll ? shown : shown.slice(0, REC_LIMIT);
+  const name = (id) => FOODS_BY_ID[id].name;
+  const gapSet = new Set(gaps);
+  ul.innerHTML = list.map((m, i) => {
+    const r = m.recipe;
+    const ok = !m.missing.length;
+    const status = ok
+      ? `✓ You have everything · makes ≈ ${m.servings > 30 ? '30+' : m.servings} serving${m.servings === 1 ? '' : 's'}`
+      : `Missing: ${m.missing.map(name).join(', ')}`;
+    const pills = m.rich.map(k => `<span class="pill${gapSet.has(k) ? ' gap' : ''}" style="--c:${NBY[k].color}" title="${gapSet.has(k) ? 'Helps a gap in your basket' : 'Good source'}">${NBY[k].label}</span>`).join('');
+    const ingRows = r.ing.map(ing => {
+      const id = ing.ids.find(x => m.have.includes(x) || m.optHave.includes(x)) ?? ing.ids[0];
+      const missing = !ing.opt && m.missing.includes(ing.ids[0]);
+      const alt = ing.ids.length > 1 ? ` <span class="ing-opt">(or ${ing.ids.filter(x => x !== id).map(name).join(' / ')})</span>` : '';
+      const cls = missing ? 'ing-miss' : ing.opt ? 'ing-opt' : '';
+      return `<li class="${cls}">${FOODS_BY_ID[id].emoji} ${esc(name(id))} — ${fmtAmount(ing.g * people, 'g')}${alt}${ing.opt ? ' · optional' : ''}${missing ? ' · not in list' : ''}</li>`;
+    }).join('');
+    return `<li class="rec${ok ? ' ready' : ''}">
+      <div class="rec-top"><span class="em" aria-hidden="true">${r.emoji}</span><div class="nm">${esc(r.name)}</div><div class="en">${esc(r.en)}</div></div>
+      <div class="rec-meta"><span>⏱ <b>${r.mins} min</b></span><span><b>${Math.round(m.kcal)}</b> kcal / serving</span></div>
+      <div class="rec-status${ok ? '' : ' miss'}">${esc(status)}</div>
+      ${pills ? `<div class="pills" aria-label="Rich in">${pills}</div>` : ''}
+      <details><summary>Ingredients &amp; method${people > 1 ? ` · for ${people}` : ''}</summary>
+        <ul>${ingRows}</ul><ol>${r.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol></details>
+      ${ok ? '' : `<div class="rec-act"><button type="button" class="btn primary small" data-rec="${i}" aria-label="Add ${esc(m.missing.map(name).join(' and '))} for ${esc(r.name)}">+ Add missing</button></div>`}
+    </li>`;
+  }).join('');
+  foot.innerHTML = shown.length > REC_LIMIT
+    ? `<button type="button" class="linkish" id="recMore">${recShowAll ? 'Show fewer' : `Show all ${shown.length}`}</button>` : '';
+}
+$('.recipes').addEventListener('change', (e) => {
+  if (e.target.name !== 'recMode') return;
+  state.recMode = e.target.value === 'near' ? 'near' : 'ready'; recShowAll = false; save();
+  renderRecipes(effectiveNeeds(state.profile, state.overrides));
+});
+$('.recipes').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-rec]');
+  if (b) {
+    const m = lastRec[+b.dataset.rec]; if (!m) return;
+    const undo = undoable(`Added ${m.missing.map(id => FOODS_BY_ID[id].name).join(', ')} for ${m.recipe.name}`);
+    for (const id of m.missing) {
+      const f = FOODS_BY_ID[id];
+      if (!state.list.some(i => i.id === id)) { state.list.unshift({ id, grams: f.pack, done: false }); newIds.add(id); }
+    }
+    save(); render(); undo();
+    const next = $('#recList [data-rec]'); (next || $('#recTitle')).focus();
+  } else if (e.target.id === 'recMore') {
+    recShowAll = !recShowAll; renderRecipes(effectiveNeeds(state.profile, state.overrides));
+    $('#recMore')?.focus();
+  }
+});
+
 function renderProfileSummary() {
   const p = state.profile;
   const kcal = effectiveNeeds(p, state.overrides).kcal;
@@ -291,6 +381,7 @@ function render() {
   renderList(needsDay);
   renderTotals(needsDay);
   renderSuggestions(needsDay);
+  renderRecipes(needsDay);
 }
 
 /* ---------- profile dialog ---------- */
