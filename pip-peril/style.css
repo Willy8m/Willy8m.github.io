@@ -1,0 +1,157 @@
+:root {
+  --bg: #1b1420;
+  --panel: #271d2e;
+  --panel2: #33263b;
+  --ink: #f3e9dc;
+  --muted: #b5a6b8;
+  --gold: #f2c36b;
+  --strike: #ff6b5e;
+  --guard: #5fb2ff;
+  --mend: #6fdc8c;
+  --die: #f6ead2;
+  --pip: #2a1d2f;
+  --line: #4a3a52;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4ece0;
+    --panel: #fffaf2;
+    --panel2: #efe3d2;
+    --ink: #2a1d2f;
+    --muted: #6d5c70;
+    --gold: #b7791f;
+    --strike: #d63c32;
+    --guard: #2b7bd0;
+    --mend: #2f9d55;
+    --die: #fffdf8;
+    --pip: #2a1d2f;
+    --line: #d9c8b4;
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.4 ui-rounded, "Segoe UI Rounded", "Nunito", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+kbd {
+  font: 600 .78em ui-monospace, monospace; padding: 1px 5px; border-radius: 5px;
+  border: 1px solid var(--line); background: var(--panel2);
+}
+.app {
+  display: flex; flex-direction: column; height: 100dvh; max-width: 720px; margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  gap: 8px;
+}
+.hud { display: flex; align-items: center; gap: 14px; }
+.stat { display: flex; flex-direction: column; line-height: 1.1; }
+.lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.val { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.spacer { flex: 1; }
+.icon {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font-size: 1rem; cursor: pointer;
+}
+.stage {
+  position: relative; flex: 1 1 auto; min-height: 180px; border-radius: 18px; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line);
+}
+canvas { display: block; width: 100%; height: 100%; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 18px; text-align: center;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(3px);
+  animation: fade .25s ease;
+}
+.overlay.hidden { display: none; }
+@keyframes fade { from { opacity: 0; } }
+h1 { margin: 0; font-size: clamp(2.2rem, 9vw, 3.4rem); letter-spacing: -.02em; }
+h1 span { color: var(--gold); }
+h2 { margin: 0; font-size: 1.6rem; }
+.how { max-width: 30em; margin: 0; }
+.keys, .small { font-size: .85rem; color: var(--muted); margin: 0; max-width: 34em; }
+.final { font-size: 1.2rem; margin: 0; }
+.c-strike { color: var(--strike); } .c-guard { color: var(--guard); } .c-mend { color: var(--mend); }
+.btn {
+  font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel2); color: var(--ink);
+  transition: transform .08s, filter .15s;
+}
+.btn:active { transform: scale(.96); }
+.btn.primary { background: var(--gold); color: #24171f; border-color: transparent; }
+.btn:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.board { display: flex; flex-direction: column; gap: 8px; }
+.tray {
+  display: flex; gap: 8px; justify-content: center; min-height: 58px; flex-wrap: wrap;
+  padding: 6px; border-radius: 14px; background: var(--panel); border: 1px dashed var(--line);
+}
+.tray:empty::after { content: "All dice placed — end your turn"; color: var(--muted); font-size: .85rem; align-self: center; }
+.die {
+  --s: 46px;
+  width: var(--s); height: var(--s); border-radius: 11px; border: 0; padding: 5px; cursor: pointer;
+  background: var(--die); box-shadow: 0 3px 0 #0005, inset 0 -3px 0 #0001;
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); position: relative;
+  transition: transform .12s, box-shadow .12s;
+}
+.die i { width: 70%; aspect-ratio: 1; border-radius: 50%; background: var(--pip); place-self: center; opacity: 0; }
+.die i.on { opacity: 1; }
+.die[data-v="1"] i.on { background: #d9465f; }
+.die .key { position: absolute; top: -7px; left: -7px; font: 700 .65rem ui-monospace, monospace; background: var(--panel2); color: var(--muted); border-radius: 5px; padding: 0 4px; border: 1px solid var(--line); }
+.die.sel { transform: translateY(-5px) scale(1.07); box-shadow: 0 0 0 3px var(--gold), 0 8px 10px #0005; }
+.die.roll { animation: tumble .42s cubic-bezier(.3,1.6,.5,1); }
+.die.pop { animation: pop .25s ease; }
+@keyframes tumble { 0% { transform: rotate(-200deg) scale(.4); } 100% { transform: none; } }
+@keyframes pop { 50% { transform: scale(1.18); } }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slot {
+  --c: var(--strike);
+  font: inherit; color: var(--ink); cursor: pointer; text-align: left;
+  display: grid; grid-template-rows: auto 1fr; grid-template-columns: 1fr auto; gap: 4px 6px;
+  min-height: 92px; padding: 8px; border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 12%, var(--panel)); border: 2px solid color-mix(in srgb, var(--c) 45%, transparent);
+  transition: transform .1s, box-shadow .15s;
+}
+.slot.guard { --c: var(--guard); } .slot.mend { --c: var(--mend); }
+.slot.ready { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 60%, transparent); }
+.slot.match { animation: glow 1s ease-in-out infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 14px 2px var(--c); } }
+.sname { font-weight: 800; color: var(--c); font-size: .9rem; white-space: nowrap; }
+.sname kbd { font-size: .65rem; }
+.sval { font-weight: 900; font-size: 1.35rem; color: var(--c); font-variant-numeric: tabular-nums; text-align: right; }
+.sdice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+.sdice .die { --s: 30px; padding: 3px; border-radius: 7px; box-shadow: 0 2px 0 #0004; }
+.sdice .die .key { display: none; }
+.actions { display: flex; align-items: center; gap: 8px; }
+.hint { flex: 1; margin: 0; text-align: center; font-size: .85rem; color: var(--muted); }
+.cards { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.card {
+  font: inherit; color: var(--ink); width: 150px; padding: 12px; border-radius: 14px; cursor: pointer;
+  background: var(--panel); border: 2px solid var(--line); text-align: left; transition: transform .12s, border-color .12s;
+}
+.card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--gold); }
+.card b { display: block; color: var(--gold); margin-bottom: 4px; }
+.card span { font-size: .85rem; color: var(--muted); }
+.card kbd { float: right; }
+@media (max-width: 420px) {
+  .app { padding-left: 6px; padding-right: 6px; }
+  .die { --s: 40px; }
+  .slot { min-height: 80px; padding: 6px; }
+  .sname kbd { display: none; }
+  .card { width: 100%; }
+  .hud { gap: 10px; }
+}
+@media (max-height: 620px) {
+  .slot { min-height: 70px; }
+  .stage { min-height: 140px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .die.roll, .die.pop, .slot.match { animation: none; }
+}
+.tray[data-state="idle"]:empty::after { content: "Your dice land here"; }

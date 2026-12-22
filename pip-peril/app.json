@@ -1,0 +1,14 @@
+{
+  "slug": "pip-peril",
+  "name": "Pip & Peril",
+  "description": "A dice-tactics dungeon duel: split your roll between Strike, Guard and Mend, read the monster's next move, double up with matching dice and see how many floors deep you can go.",
+  "tags": [
+    "game",
+    "strategy",
+    "dice",
+    "roguelite",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Pip & Peril, a turn-based dice-tactics dungeon game with boons, bosses and node tests"
+}

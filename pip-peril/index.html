@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pip &amp; Peril — a dice-tactics dungeon duel</title>
+<meta name="description" content="Roll your dice, split them between Strike, Guard and Mend, read the monster's next move and see how many floors you can survive. Matching dice double a slot.">
+<meta name="theme-color" content="#1b1420">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1420'/%3E%3Crect x='14' y='14' width='36' height='36' rx='9' fill='%23f2c36b' transform='rotate(-10 32 32)'/%3E%3Ccircle cx='24' cy='25' r='4' fill='%231b1420'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23d9465f'/%3E%3Ccircle cx='40' cy='39' r='4' fill='%231b1420'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Floor</span><span id="floor" class="val">1</span></div>
+    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Best</span><span id="best" class="val">0</span></div>
+    <div class="spacer"></div>
+    <button class="icon" id="mute-btn" aria-label="Mute sound (M)" title="Mute (M)">🔊</button>
+    <button class="icon" id="pause-btn" aria-label="Pause (Esc)" title="Pause (Esc)">❚❚</button>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="arena" role="img" aria-label="The arena: your foe, its health and its next move"></canvas>
+    <p class="sr" id="sr-status" aria-live="polite"></p>
+
+    <section class="overlay" id="title-screen">
+      <h1>Pip <span>&amp;</span> Peril</h1>
+      <p class="how">Roll dice, drop them into <b class="c-strike">Strike</b>, <b class="c-guard">Guard</b> or <b class="c-mend">Mend</b>, read the foe's next move — <b>matching dice double a slot</b>.</p>
+      <button class="btn primary" id="play-btn">Descend</button>
+      <p class="keys">Keys: <kbd>1</kbd>–<kbd>6</kbd> pick a die · <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> place it · <kbd>R</kbd> reroll · <kbd>Enter</kbd> end turn · <kbd>Esc</kbd> pause · <kbd>M</kbd> mute</p>
+      <p class="small" id="title-best"></p>
+    </section>
+
+    <section class="overlay hidden" id="pause-screen" aria-modal="true" role="dialog" aria-label="Paused">
+      <h2>Paused</h2>
+      <button class="btn primary" id="resume-btn">Resume</button>
+      <button class="btn" id="restart-btn">Restart run</button>
+    </section>
+
+    <section class="overlay hidden" id="reward-screen" role="dialog" aria-label="Choose a reward">
+      <h2 id="reward-title">Foe defeated!</h2>
+      <p class="small">Pick one boon (<kbd>1</kbd>–<kbd>3</kbd>)</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section class="overlay hidden" id="over-screen" role="dialog" aria-label="Run over">
+      <h2>Your lantern goes out</h2>
+      <p class="final">Floor <b id="final-floor">1</b> · Score <b id="final-score">0</b></p>
+      <p class="small" id="final-note"></p>
+      <button class="btn primary" id="again-btn">Descend again</button>
+    </section>
+  </div>
+
+  <section class="board" aria-label="Your dice">
+    <div class="tray" id="tray" data-state="idle" aria-label="Dice tray"></div>
+    <div class="slots">
+      <button class="slot strike" data-slot="strike" aria-label="Strike slot (A)">
+        <span class="sname"><kbd>A</kbd> Strike</span><span class="sdice"></span><span class="sval">0</span>
+      </button>
+      <button class="slot guard" data-slot="guard" aria-label="Guard slot (S)">
+        <span class="sname"><kbd>S</kbd> Guard</span><span class="sdice"></span><span class="sval">0</span>
+      </button>
+      <button class="slot mend" data-slot="mend" aria-label="Mend slot (D)">
+        <span class="sname"><kbd>D</kbd> Mend</span><span class="sdice"></span><span class="sval">0</span>
+      </button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="reroll-btn" disabled>Reroll <span id="rerolls">1</span></button>
+      <p class="hint" id="hint">Tap a die, then a slot.</p>
+      <button class="btn primary" id="end-btn" disabled>End turn</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

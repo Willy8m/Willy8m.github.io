@@ -1,5 +1,19 @@
 [
   {
+    "slug": "pip-peril",
+    "name": "Pip & Peril",
+    "description": "A dice-tactics dungeon duel: split your roll between Strike, Guard and Mend, read the monster's next move, double up with matching dice and see how many floors deep you can go.",
+    "tags": [
+      "game",
+      "strategy",
+      "dice",
+      "roguelite",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-22T08:09:32.970Z"
+  },
+  {
     "slug": "glyph-gate",
     "name": "Glyph Gate",
     "description": "An arcade shape-fitting game: rotate and slide your glowing glyph to fit the keyhole in each stone gate rushing toward you, dash for bonus points and dodge the decoy holes.",
