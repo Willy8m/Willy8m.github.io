@@ -1,0 +1,13 @@
+{
+  "slug": "glyph-gate",
+  "name": "Glyph Gate",
+  "description": "An arcade shape-fitting game: rotate and slide your glowing glyph to fit the keyhole in each stone gate rushing toward you, dash for bonus points and dodge the decoy holes.",
+  "tags": [
+    "game",
+    "arcade",
+    "puzzle",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Glyph Gate, a perspective shape-fitting arcade game with decoy holes, dash bonus, Web Audio and node tests"
+}

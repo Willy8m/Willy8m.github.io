@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glyph Gate</title>
+<meta name="description" content="An arcade shape-fitting game: rotate and slide your glowing glyph to fit the keyhole in each stone gate rushing toward you, dash for bonus points and dodge the decoy holes.">
+<meta name="theme-color" content="#1a1030">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23443a5c'/%3E%3Cpath fill='%23120b22' d='M8 8h6v6h6v6h-6v4H8z'/%3E%3Cpath fill='%23ffc45c' d='M10 10h2v6h6v2h-8z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Glyph Gate playfield"></canvas>
+
+<header class="hud" aria-live="polite">
+  <div class="stat"><span class="lbl">Score</span><span id="score">0</span></div>
+  <div class="stat"><span class="lbl">Gate</span><span id="gate">1</span></div>
+  <div class="stat"><span class="lbl">Shields</span><span id="lives" class="lives">◆◆◆</span></div>
+  <div class="hud-btns">
+    <button id="muteBtn" class="icon" aria-label="Mute sound" title="Sound (M)">♪</button>
+    <button id="pauseBtn" class="icon" aria-label="Pause" title="Pause (P)">❚❚</button>
+  </div>
+</header>
+
+<div id="pad" class="pad" aria-hidden="true">
+  <div class="dpad">
+    <button data-act="up" class="k up">▲</button>
+    <button data-act="left" class="k left">◀</button>
+    <button data-act="down" class="k down">▼</button>
+    <button data-act="right" class="k right">▶</button>
+  </div>
+  <div class="acts">
+    <button data-act="rotate" class="k big">⟳</button>
+    <button data-act="dash" class="k big dash">DASH</button>
+  </div>
+</div>
+
+<section id="title" class="overlay show">
+  <div class="card">
+    <h1>Glyph Gate</h1>
+    <p class="how">Turn and slide your glowing glyph to fit the keyhole before the stone gate reaches you.</p>
+    <ul class="keys">
+      <li><kbd>←↑↓→</kbd> move &nbsp; <kbd>Space</kbd> rotate &nbsp; <kbd>Enter</kbd> dash</li>
+      <li class="touch-only">Drag to slide · tap to rotate · DASH for bonus</li>
+    </ul>
+    <button id="playBtn" class="primary">Play</button>
+    <p class="best">Best: <span id="bestTitle">0</span></p>
+  </div>
+</section>
+
+<section id="paused" class="overlay">
+  <div class="card">
+    <h2>Paused</h2>
+    <button id="resumeBtn" class="primary">Resume</button>
+    <button id="restartBtn">Restart</button>
+    <button id="quitBtn">Title screen</button>
+    <p class="hint">P / Esc resume · R restart</p>
+  </div>
+</section>
+
+<section id="over" class="overlay">
+  <div class="card">
+    <h2>Gate sealed</h2>
+    <p class="final"><span id="finalScore">0</span></p>
+    <p id="overInfo" class="info"></p>
+    <p id="newBest" class="newbest" hidden>New best!</p>
+    <button id="againBtn" class="primary">Play again</button>
+    <button id="overQuit">Title screen</button>
+  </div>
+</section>
+
+<script type="module" src="./js/game.js"></script>
+</body>
+</html>
