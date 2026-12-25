@@ -1,0 +1,14 @@
+{
+  "slug": "crater-crest",
+  "name": "Crater Crest",
+  "description": "A turn-based artillery duel on crumbling hills: read the wind, pull back to lob glowing shells, carve craters under your rival and climb the CPU ladder or play a friend on one device.",
+  "tags": [
+    "game",
+    "artillery",
+    "strategy",
+    "2-player",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Crater Crest, a turn-based artillery duel with destructible terrain, wind, a CPU ladder and hotseat 2-player mode"
+}

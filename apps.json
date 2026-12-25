@@ -1,5 +1,19 @@
 [
   {
+    "slug": "crater-crest",
+    "name": "Crater Crest",
+    "description": "A turn-based artillery duel on crumbling hills: read the wind, pull back to lob glowing shells, carve craters under your rival and climb the CPU ladder or play a friend on one device.",
+    "tags": [
+      "game",
+      "artillery",
+      "strategy",
+      "2-player",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-25T21:14:24.665Z"
+  },
+  {
     "slug": "sieve-storm",
     "name": "Sieve Storm",
     "description": "A number-crunching arcade game: strike with prime lightning to divide every falling hailstone it fits and break each one down to 1 before it hits the village.",
