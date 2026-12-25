@@ -1,5 +1,18 @@
 [
   {
+    "slug": "letterwing",
+    "name": "Letterwing",
+    "description": "A paper-plane gliding game: hold to pull up, let go to dive for speed, ride chimney smoke to climb and catch letters over a rooftop town before you touch down.",
+    "tags": [
+      "game",
+      "arcade",
+      "one-button",
+      "physics",
+      "canvas"
+    ],
+    "createdAt": "2026-12-25T02:09:14.921Z"
+  },
+  {
     "slug": "pip-peril",
     "name": "Pip & Peril",
     "description": "A dice-tactics dungeon duel: split your roll between Strike, Guard and Mend, read the monster's next move, double up with matching dice and see how many floors deep you can go.",

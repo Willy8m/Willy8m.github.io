@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letterwing — a paper-plane gliding game</title>
+<meta name="description" content="Glide a paper plane over a rooftop town: hold to pull up, let go to dive for speed, ride chimney smoke to climb and catch every letter before you touch down.">
+<meta name="theme-color" content="#1b1d3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1d3a'/%3E%3Cpath d='M8 36 L56 16 L30 46 Z' fill='%23f4efe4'/%3E%3Cpath d='M56 16 L26 38 L30 46 Z' fill='%23c9c0ae'/%3E%3Ccircle cx='48' cy='48' r='5' fill='%23ffb454'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Letterwing game area. Hold Space or touch to pull the nose up, release to dive."></canvas>
+
+<div id="hud" class="hud" hidden>
+  <div class="hud-left">
+    <span class="stat"><span class="label">score</span> <strong id="score">0</strong></span>
+    <span class="stat"><span class="label">best</span> <strong id="hudBest">0</strong></span>
+    <span id="chain" class="chain" aria-live="polite"></span>
+  </div>
+  <div class="hud-right">
+    <span class="speed" aria-hidden="true"><i id="speedBar"></i></span>
+    <button id="pauseBtn" class="icon" type="button" aria-label="Pause">❚❚</button>
+  </div>
+</div>
+<button id="muteBtn" class="icon mute" type="button" aria-label="Mute sound" aria-pressed="false">🔊</button>
+
+<section id="title" class="overlay" aria-labelledby="titleH">
+  <div class="card">
+    <h1 id="titleH">Letter<span>wing</span></h1>
+    <p class="how"><strong>Hold</strong> to pull up, <strong>let go</strong> to dive for speed. Ride chimney smoke to climb, catch the letters, don't touch the roofs.</p>
+    <ul class="legend">
+      <li><i class="dot smoke"></i>smoke lifts you</li>
+      <li><i class="dot mail"></i>letters +25 (chain ×8)</li>
+      <li><i class="dot crow"></i>crows &amp; roofs end the flight</li>
+    </ul>
+    <p class="tip">Climb too long and you'll stall — dive to win your speed back.</p>
+    <button id="playBtn" class="primary" type="button">Take flight</button>
+    <p id="titleBest" class="best"></p>
+    <p class="keys">Space / ↑ / touch · P pause · R restart · M mute</p>
+  </div>
+</section>
+
+<section id="paused" class="overlay" hidden aria-labelledby="pauseH">
+  <div class="card">
+    <h2 id="pauseH">Paused</h2>
+    <button id="resumeBtn" class="primary" type="button">Resume</button>
+    <button id="restartBtn" class="ghost" type="button">Restart</button>
+    <button id="menuBtn" class="ghost" type="button">Title screen</button>
+  </div>
+</section>
+
+<section id="over" class="overlay" hidden aria-labelledby="overH">
+  <div class="card">
+    <h2 id="overH">Touched down</h2>
+    <p id="overWhy" class="why"></p>
+    <dl class="results">
+      <div><dt>distance</dt><dd id="rDist">0 m</dd></div>
+      <div><dt>letters</dt><dd id="rLetters">0</dd></div>
+      <div><dt>best chain</dt><dd id="rChain">0</dd></div>
+      <div class="big"><dt>score</dt><dd id="rScore">0</dd></div>
+    </dl>
+    <p id="rBest" class="best"></p>
+    <button id="againBtn" class="primary" type="button">Fly again</button>
+    <button id="overMenuBtn" class="ghost" type="button">Title screen</button>
+  </div>
+</section>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

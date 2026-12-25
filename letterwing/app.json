@@ -1,0 +1,13 @@
+{
+  "slug": "letterwing",
+  "name": "Letterwing",
+  "description": "A paper-plane gliding game: hold to pull up, let go to dive for speed, ride chimney smoke to climb and catch letters over a rooftop town before you touch down.",
+  "tags": [
+    "game",
+    "arcade",
+    "one-button",
+    "physics",
+    "canvas"
+  ],
+  "changeSummary": "Add Letterwing, a one-button paper-plane gliding game with updrafts, stalls, letter chains and crows"
+}
