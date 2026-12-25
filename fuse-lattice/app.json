@@ -1,13 +1,7 @@
 {
   "slug": "fuse-lattice",
   "name": "Fuse Lattice",
-  "description": "A chain-reaction puzzle: charge fuse nodes until they burst and fire sparks that set off their neighbours, and clear each lattice before your taps run out.",
-  "tags": [
-    "game",
-    "puzzle",
-    "chain-reaction",
-    "canvas",
-    "touch"
-  ],
-  "changeSummary": "Add Fuse Lattice, a chain-reaction puzzle game with procedural levels, a carried-over tap budget, Web Audio effects and node tests"
+  "description": "A chain-reaction puzzle: charge fuse nodes until they burst and fire sparks that set off their neighbours. Clear each lattice before your taps run out, or play the shared daily lattice.",
+  "tags": ["game", "puzzle", "chain-reaction", "daily", "canvas", "touch"],
+  "changeSummary": "Add a date-seeded Daily lattice mode with a daily best and copyable result, a main menu, a pause icon that switches state and a focusable canvas; fix the low-taps blink after game over and case-sensitive keys"
 }

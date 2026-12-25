@@ -219,3 +219,19 @@ export function bestTap(b) {
   }
   return best;
 }
+
+// ---- Daily lattice: everyone gets the same run on the same calendar day ----
+
+/** Local calendar date as YYYY-MM-DD. */
+export function dateKey(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Stable 32-bit seed for a date key (FNV-1a). */
+export function dailySeed(key) {
+  let h = 0x811c9dc5;
+  const s = 'fuse-lattice/' + key;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}

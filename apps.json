@@ -448,16 +448,16 @@
   {
     "slug": "fuse-lattice",
     "name": "Fuse Lattice",
-    "description": "A chain-reaction puzzle: charge fuse nodes until they burst and fire sparks that set off their neighbours, and clear each lattice before your taps run out.",
+    "description": "A chain-reaction puzzle: charge fuse nodes until they burst and fire sparks that set off their neighbours. Clear each lattice before your taps run out, or play the shared daily lattice.",
     "tags": [
       "game",
       "puzzle",
       "chain-reaction",
+      "daily",
       "canvas",
       "touch"
     ],
-    "createdAt": "2026-12-12T21:16:39.272Z",
-    "thumb": "fuse-lattice/thumb.jpg?v=mxkx1eob"
+    "createdAt": "2026-12-12T21:16:39.272Z"
   },
   {
     "slug": "prism-warden",

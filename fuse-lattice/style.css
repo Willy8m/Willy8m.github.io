@@ -134,3 +134,14 @@ h2 { margin: 0 0 12px; font-size: 28px; }
 @media (prefers-reduced-motion: reduce) {
   .bump, .taps.low .value { animation: none; }
 }
+
+.tag {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; vertical-align: middle;
+  background: color-mix(in srgb, var(--c1) 18%, transparent); color: var(--c1);
+}
+.mode-tag { margin: 0 0 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--c1); font-weight: 800; }
+.mode-tag:empty { display: none; }
+#daily-best:empty, #title-best:empty { display: none; }
+canvas:focus { outline: none; }
+canvas:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: -2px; border-radius: 12px; }

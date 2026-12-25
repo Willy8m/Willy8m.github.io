@@ -11,11 +11,13 @@ const els = {
   title: $('screen-title'), pause: $('screen-pause'), over: $('screen-over'),
   overStats: $('over-stats'), overBest: $('over-best'), titleBest: $('title-best'),
   mute: $('btn-mute'), pauseBtn: $('btn-pause'),
+  overMode: $('over-mode'), dailyDate: $('daily-date'), dailyBest: $('daily-best'), levelLabel: $('level-label'), copy: $('btn-copy'),
 };
 
 const TICK = 85; // ms per spark step
 const KEY_BEST = 'fuse-lattice:best';
 const KEY_MUTE = 'fuse-lattice:muted';
+const KEY_DAILY = 'fuse-lattice:daily';
 
 // ---------- storage ----------
 function load(key, fallback) {
@@ -24,6 +26,9 @@ function load(key, fallback) {
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* ignore */ } }
 let best = load(KEY_BEST, { score: 0, level: 0, chain: 0 });
 let muted = !!load(KEY_MUTE, false);
+let daily = load(KEY_DAILY, null); // {date, score, level, chain, runs}
+function todayKey() { return G.dateKey(new Date()); }
+function dailyToday() { return daily && daily.date === todayKey() ? daily : null; }
 
 // ---------- audio ----------
 let ac = null, master = null, noiseBuf = null;
@@ -127,8 +132,13 @@ function layout() {
 new ResizeObserver(resize).observe(stage);
 
 // ---------- flow ----------
-function newRun() {
-  run = G.createRun((Math.random() * 2 ** 32) >>> 0);
+function newRun(isDaily = run ? run.daily : false) {
+  const day = todayKey();
+  run = G.createRun(isDaily ? G.dailySeed(day) : (Math.random() * 2 ** 32) >>> 0);
+  run.daily = isDaily; run.day = day;
+  els.levelLabel.textContent = isDaily ? 'Daily' : 'Level';
+  setPauseIcon(false);
+  hudCache = '';
   startLevel();
   mode = 'play';
   showOverlay(null);
@@ -156,12 +166,33 @@ function showOverlay(which) {
 }
 function pause() {
   if (mode !== 'play' && mode !== 'clear') return;
-  pausedFrom = mode; mode = 'paused'; showOverlay('pause');
+  pausedFrom = mode; mode = 'paused'; showOverlay('pause'); setPauseIcon(true);
 }
 let pausedFrom = 'play';
+function setPauseIcon(p) {
+  els.pauseBtn.textContent = p ? '▶' : '❚❚';
+  els.pauseBtn.setAttribute('aria-label', p ? 'Resume' : 'Pause');
+}
+function toMenu() {
+  mode = 'title'; board = null; run = null; hudCache = ''; P.n = 0;
+  for (const p of POPS) p.t = 0;
+  setPauseIcon(false);
+  els.levelLabel.textContent = 'Level';
+  refreshTitle();
+  showOverlay('title');
+  updateHud();
+}
+function refreshTitle() {
+  els.titleBest.textContent = best.score ? `Best: ${best.score} · level ${best.level} · chain ${best.chain}` : '';
+  els.dailyDate.textContent = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const d = dailyToday();
+  els.dailyBest.textContent = d
+    ? `Today: ${d.score} pts · level ${d.level} · ${d.runs} ${d.runs === 1 ? 'try' : 'tries'}`
+    : 'Daily lattice: the same boards for everyone today, new ones at midnight.';
+}
 function resume() {
   if (mode !== 'paused') return;
-  mode = pausedFrom; showOverlay(null); last = performance.now();
+  mode = pausedFrom; showOverlay(null); setPauseIcon(false); last = performance.now();
 }
 function gameOver() {
   mode = 'over';
@@ -171,8 +202,23 @@ function gameOver() {
   if (run.score > best.score) { best = { score: run.score, level: run.level, chain: Math.max(best.chain, run.bestChain) }; rec = true; }
   else if (run.bestChain > best.chain) best.chain = run.bestChain;
   save(KEY_BEST, best);
+  let dailyNote = '';
+  if (run.daily) {
+    const prev = daily && daily.date === run.day ? daily : null;
+    const runs = (prev ? prev.runs : 0) + 1;
+    if (!prev || run.score > prev.score) {
+      daily = { date: run.day, score: run.score, level: run.level, chain: run.bestChain, runs };
+      dailyNote = prev ? 'New daily best!' : 'First daily run logged.';
+    } else {
+      daily = { ...prev, runs };
+      dailyNote = `Today's best: ${prev.score} (level ${prev.level})`;
+    }
+    save(KEY_DAILY, daily);
+  }
+  els.overMode.textContent = run.daily ? 'Daily lattice · ' + run.day : '';
+  els.copy.textContent = 'Copy result';
   els.overStats.textContent = `Score ${run.score} · reached level ${run.level} · longest chain ${run.bestChain}`;
-  els.overBest.textContent = rec ? 'New best score!' : `Best: ${best.score} (level ${best.level})`;
+  els.overBest.textContent = (dailyNote ? dailyNote + ' · ' : '') + (rec ? 'New best score!' : `Best: ${best.score} (level ${best.level})`);
   setTimeout(() => { if (mode === 'over') showOverlay('over'); }, 650);
   updateHud();
 }
@@ -180,8 +226,12 @@ function gameOver() {
 function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 let hudCache = '';
 function updateHud() {
-  if (!run) { els.best.textContent = best.score; return; }
+  if (!run) {
+    els.level.textContent = 1; els.taps.textContent = G.START_TAPS; els.score.textContent = 0;
+    els.tapsBox.classList.remove('low'); els.best.textContent = best.score; return;
+  }
   const key = run.level + '|' + run.taps + '|' + run.score;
+  els.tapsBox.classList.toggle('low', run.taps <= 2 && mode !== 'over');
   if (key === hudCache) return;
   const [l, t, s] = hudCache.split('|');
   hudCache = key;
@@ -189,7 +239,6 @@ function updateHud() {
   els.taps.textContent = run.taps; if (t !== String(run.taps)) bump(els.taps);
   els.score.textContent = run.score; if (s !== String(run.score)) bump(els.score);
   els.best.textContent = Math.max(best.score, run.score);
-  els.tapsBox.classList.toggle('low', run.taps <= 2 && mode !== 'over');
 }
 
 let bannerTimer = 0;
@@ -305,14 +354,16 @@ canvas.addEventListener('pointerleave', () => { hover = -1; });
 let hover = -1;
 
 window.addEventListener('keydown', (e) => {
-  const k = e.key;
-  if (k === 'm' || k === 'M') { setMuted(!muted); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (k === 'm') { setMuted(!muted); return; }
   if (mode === 'title' || mode === 'over') {
-    if ((k === 'Enter' || k === ' ') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); audio(); newRun(); }
+    if ((k === 'Enter' || k === ' ') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); audio(); newRun(mode === 'over' && run ? run.daily : false); }
+    else if (k === 'd') { audio(); newRun(true); }
     return;
   }
-  if (k === 'p' || k === 'P' || k === 'Escape') { e.preventDefault(); mode === 'paused' ? resume() : pause(); return; }
-  if (k === 'r' || k === 'R') { newRun(); return; }
+  if (k === 'p' || k === 'Escape') { e.preventDefault(); mode === 'paused' ? resume() : pause(); return; }
+  if (k === 'r') { newRun(); return; }
   if (mode !== 'play' || !board) return;
   const w = board.w, h = board.h;
   let x = cursor % w, y = (cursor / w) | 0, moved = true;
@@ -328,7 +379,11 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-$('btn-start').addEventListener('click', () => { audio(); newRun(); });
+$('btn-start').addEventListener('click', () => { audio(); newRun(false); });
+$('btn-daily').addEventListener('click', () => { audio(); newRun(true); });
+$('btn-menu').addEventListener('click', toMenu);
+$('btn-menu2').addEventListener('click', toMenu);
+els.copy.addEventListener('click', copyResult);
 $('btn-again').addEventListener('click', () => { audio(); newRun(); });
 $('btn-resume').addEventListener('click', resume);
 $('btn-restart').addEventListener('click', () => { audio(); newRun(); });
@@ -337,6 +392,24 @@ els.pauseBtn.addEventListener('click', () => (mode === 'paused' ? resume() : pau
 els.mute.addEventListener('click', () => { audio(); setMuted(!muted); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 window.addEventListener('blur', () => pause());
+
+function resultText() {
+  const head = run.daily ? `Fuse Lattice daily ${run.day}` : 'Fuse Lattice';
+  return `${head}: ${run.score} pts · level ${run.level} · longest chain ${run.bestChain}\n${location.href.split('#')[0]}`;
+}
+async function copyResult() {
+  if (!run) return;
+  const text = resultText();
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      ok = document.execCommand('copy'); ta.remove();
+    } catch { ok = false; }
+  }
+  els.copy.textContent = ok ? 'Copied ✓' : 'Copy failed';
+}
 
 // ---------- render ----------
 const TAU = Math.PI * 2;
@@ -505,7 +578,7 @@ function frame(now) {
 
 // ---------- boot ----------
 setMuted(muted);
-els.titleBest.textContent = best.score ? `Best: ${best.score} · level ${best.level} · chain ${best.chain}` : '';
+refreshTitle();
 updateHud();
 resize();
 requestAnimationFrame(frame);

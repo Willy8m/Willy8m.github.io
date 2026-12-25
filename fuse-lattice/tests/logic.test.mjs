@@ -123,4 +123,14 @@ test('greedy bot clears early levels within the starting taps', () => {
   assert.ok(cleared >= 45, `cleared ${cleared}/50`);
 });
 
+test('daily seed is stable per date and differs across dates', () => {
+  assert.equal(G.dateKey(new Date(2026, 11, 5)), '2026-12-05');
+  assert.equal(G.dailySeed('2026-12-25'), G.dailySeed('2026-12-25'));
+  assert.notEqual(G.dailySeed('2026-12-25'), G.dailySeed('2026-12-26'));
+  const s = G.dailySeed('2026-12-25');
+  assert.ok(Number.isInteger(s) && s >= 0 && s < 2 ** 32);
+  const a = G.createRun(s), b = G.createRun(s);
+  assert.deepEqual(G.generateCells(1, G.createRng(G.levelSeed(a))).cells, G.generateCells(1, G.createRng(G.levelSeed(b))).cells);
+});
+
 console.log(`\n${passed} tests passed`);
