@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sieve Storm</title>
+<meta name="description" content="A number-crunching arcade game: hailstones fall on a sleeping village — strike with prime lightning to divide every stone it fits and break each one down to 1 before it lands.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#141a3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141a3a'/%3E%3Cpath d='M32 10l17 10v20L32 50 15 40V20z' fill='%23dcefff'/%3E%3Cpath d='M36 4l-9 24h8l-6 22 16-30h-9l7-16z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Score</span><b id="hScore">0</b></div>
+    <div class="stat"><span class="lbl">Level</span><b id="hLevel">1</b></div>
+    <div class="stat"><span class="lbl">Combo</span><b id="hCombo">×1</b></div>
+    <div class="stat hide-sm"><span class="lbl">Best</span><b id="hBest">0</b></div>
+    <div class="btns">
+      <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button class="icon" id="muteBtn" aria-label="Mute sound" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" class="fill"/><path id="waves" d="M16 8.5a5 5 0 0 1 0 7 M18.5 6a8.5 8.5 0 0 1 0 12" class="stroke"/><path id="cross" d="M16 9l6 6 M22 9l-6 6" class="stroke" hidden/></svg></button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="c" role="img" aria-label="Numbered hailstones falling toward a village"></canvas>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <section class="overlay" id="title">
+      <div class="card">
+        <h1>Sieve <span>Storm</span></h1>
+        <p class="how">Strike with a <b>prime</b> to divide <b>every</b> hailstone it fits — break each one down to <b>1</b> before it lands.</p>
+        <ul class="legend">
+          <li><i class="dot d2"></i><span><b>Keys 2 3 5 7</b> (and 1 for 11) or tap the bolts below</span></li>
+          <li><i class="dot dz"></i><span>A bolt that hits nothing <b>jolts</b> the storm closer and breaks your combo</span></li>
+          <li><i class="dot dh"></i><span>Three houses · bigger primes unlock as the storm grows</span></li>
+        </ul>
+        <button class="primary" id="playBtn">Call the lightning</button>
+        <p class="best" id="bestLine"></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="card">
+        <h2>Paused</h2>
+        <p class="how">The hail hangs in the air.</p>
+        <div class="row">
+          <button class="primary" id="resumeBtn">Resume</button>
+          <button id="restartBtn">Restart</button>
+        </div>
+        <p class="keys">P / Esc resume · R restart</p>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" hidden>
+      <div class="card">
+        <h2 id="overTitle">The village is flooded with hail</h2>
+        <p class="big" id="overScore">0</p>
+        <p class="how" id="overStats"></p>
+        <p class="newbest" id="newBest" hidden>New best!</p>
+        <div class="row">
+          <button class="primary" id="againBtn">Storm again</button>
+          <button id="menuBtn">Title</button>
+        </div>
+        <p class="keys">Enter play again</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bolts" id="bolts" aria-label="Prime lightning bolts"></nav>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

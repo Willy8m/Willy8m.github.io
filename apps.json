@@ -1,5 +1,20 @@
 [
   {
+    "slug": "sieve-storm",
+    "name": "Sieve Storm",
+    "description": "A number-crunching arcade game: strike with prime lightning to divide every falling hailstone it fits and break each one down to 1 before it hits the village.",
+    "tags": [
+      "game",
+      "arcade",
+      "math",
+      "numbers",
+      "canvas",
+      "touch",
+      "keyboard"
+    ],
+    "createdAt": "2026-12-25T13:08:12.597Z"
+  },
+  {
     "slug": "letterwing",
     "name": "Letterwing",
     "description": "A paper-plane gliding game: hold to pull up, let go to dive for speed, ride chimney smoke to climb and catch letters over a rooftop town before you touch down.",
