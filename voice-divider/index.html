@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice / Base Divider — split a song into vocals and backing</title>
+  <meta name="description" content="Drop a song and split it into two downloadable WAV tracks: the lead voice and the instrumental base. Runs entirely in your browser — nothing is uploaded.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1530'/%3E%3Cpath d='M6 32h6l4-12 6 26 6-34 4 20' fill='none' stroke='%23ff7a8a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32 32l4 14 6-26 6 22 4-10h6' fill='none' stroke='%2346d1c4' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1><span class="v">Voice</span> <span class="slash">/</span> <span class="b">Base</span> Divider</h1>
+      <p class="hint">Drop a song below, press <strong>Split</strong>, then download the voice and the base as two separate tracks. Everything stays on your device.</p>
+    </header>
+
+    <section class="card" aria-labelledby="src-h">
+      <h2 id="src-h" class="sr-only">Source file</h2>
+      <label id="drop" class="drop" for="file">
+        <input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm,.mp4">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="34" height="34"><path d="M12 3v12m0-12-4 4m4-4 4 4M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="drop-text"><strong>Choose a music file</strong> or drop it here</span>
+        <span class="small">MP3, WAV, M4A, OGG, FLAC — or a video with sound</span>
+      </label>
+      <p id="file-info" class="file-info" hidden></p>
+      <p id="warn" class="warn" role="status" hidden></p>
+
+      <fieldset class="presets">
+        <legend>Separation strength</legend>
+        <label><input type="radio" name="preset" value="gentle"><span>Gentle<small>fuller voice</small></span></label>
+        <label><input type="radio" name="preset" value="balanced" checked><span>Balanced<small>recommended</small></span></label>
+        <label><input type="radio" name="preset" value="strong"><span>Strong<small>cleaner voice</small></span></label>
+      </fieldset>
+
+      <details class="fine">
+        <summary>Fine-tune</summary>
+        <div class="sliders">
+          <label>Centre focus <output id="focus-out"></output>
+            <input id="focus" type="range" min="1" max="24" step="1">
+          </label>
+          <label>Voice low cut <output id="low-out"></output>
+            <input id="low" type="range" min="40" max="400" step="10">
+          </label>
+          <label>Voice high cut <output id="high-out"></output>
+            <input id="high" type="range" min="3000" max="16000" step="250">
+          </label>
+        </div>
+        <p class="small">Higher focus keeps only sound that is dead-centre in the mix. Everything below the low cut (bass, kick) stays in the base track.</p>
+      </details>
+
+      <div class="actions">
+        <button id="split" class="primary" type="button" disabled>Split</button>
+        <div class="progress" id="progress" hidden>
+          <div class="bar"><span id="bar"></span></div>
+          <span id="pct" aria-live="polite">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-live="polite">
+      <p id="empty" class="empty">Your two tracks will appear here.</p>
+      <article class="track voice" id="voice-card" hidden>
+        <header><h2>Voice</h2><span class="tag">mono · WAV</span></header>
+        <canvas id="voice-wave" height="70" aria-hidden="true"></canvas>
+        <audio id="voice-audio" controls preload="metadata"></audio>
+        <a id="voice-dl" class="btn" download>Download voice</a>
+      </article>
+      <article class="track base" id="base-card" hidden>
+        <header><h2>Base</h2><span class="tag" id="base-tag">stereo · WAV</span></header>
+        <canvas id="base-wave" height="70" aria-hidden="true"></canvas>
+        <audio id="base-audio" controls preload="metadata"></audio>
+        <a id="base-dl" class="btn" download>Download base</a>
+      </article>
+    </section>
+
+    <section class="about card">
+      <h2>How it works</h2>
+      <p>In most studio mixes the lead vocal sits in the centre: it is identical in the left and right speakers, while guitars, keys and effects are spread wider. The divider splits the song into thousands of tiny time–frequency slices and moves every slice that is the same on both sides, inside the vocal range, into the <strong>voice</strong> track. Whatever is left is the <strong>base</strong>, so voice + base always add back up to the original.</p>
+      <p class="small">Works best on stereo studio recordings. Centred instruments (snare, bass, solos) may bleed into the voice, and mono files can only be split by frequency.</p>
+    </section>
+
+    <footer class="foot small">Processing happens locally in your browser · no uploads, no tracking.</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

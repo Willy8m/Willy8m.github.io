@@ -1,5 +1,18 @@
 [
   {
+    "slug": "voice-divider",
+    "name": "Voice / Base Divider",
+    "description": "Drop a song and split it into two downloadable WAV tracks — the centred lead voice and the instrumental base — entirely in your browser.",
+    "tags": [
+      "audio",
+      "music",
+      "vocals",
+      "karaoke",
+      "utility"
+    ],
+    "createdAt": "2026-12-26T21:05:32.470Z"
+  },
+  {
     "slug": "roost-balance",
     "name": "Roost Balance",
     "description": "A balancing arcade game: pick where each bird lands on a branch resting on a single pivot, and keep it level as birds come and go, the wind gusts and heavy owls arrive.",

@@ -1,0 +1,13 @@
+{
+  "slug": "voice-divider",
+  "name": "Voice / Base Divider",
+  "description": "Drop a song and split it into two downloadable WAV tracks — the centred lead voice and the instrumental base — entirely in your browser.",
+  "tags": [
+    "audio",
+    "music",
+    "vocals",
+    "karaoke",
+    "utility"
+  ],
+  "changeSummary": "Add Voice / Base Divider: in-browser STFT centre-channel extraction that splits a song into downloadable voice and base WAV tracks, with presets, fine-tune controls, waveforms and tests."
+}
