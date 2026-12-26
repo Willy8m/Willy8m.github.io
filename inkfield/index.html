@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inkfield — a 45-second ink territory duel</title>
+<meta name="description" content="An arcade territory duel: roll your ink blob across a rocky field, paint more tiles than your rival in 45 seconds, grab splash bombs and bolts — solo CPU ladder or two players on one keyboard.">
+<meta name="theme-color" content="#1b1726">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1726'/%3E%3Crect x='8' y='8' width='22' height='22' rx='5' fill='%23ff5d73'/%3E%3Crect x='34' y='34' width='22' height='22' rx='5' fill='%2331c7b8'/%3E%3Crect x='34' y='8' width='22' height='22' rx='5' fill='%23ff5d73' opacity='.55'/%3E%3Crect x='8' y='34' width='22' height='22' rx='5' fill='%2331c7b8' opacity='.55'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header class="hud" aria-live="off">
+    <div class="side p1"><span class="dot"></span><span id="name1">You</span> <b id="pct1">0%</b></div>
+    <div class="mid">
+      <div id="timer" class="timer">45</div>
+      <div id="level" class="level">Round 1</div>
+    </div>
+    <div class="side p2"><b id="pct2">0%</b> <span id="name2">Ink-bot</span><span class="dot"></span></div>
+    <div class="bar" aria-hidden="true"><i id="bar1"></i><i id="bar2"></i></div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="cv" aria-label="Inkfield game board" role="img"></canvas>
+  </main>
+
+  <footer class="tools">
+    <button id="btnPause" class="icon" aria-label="Pause (P)" title="Pause (P)">❚❚</button>
+    <button id="btnRestart" class="icon" aria-label="Restart round (R)" title="Restart round (R)">↻</button>
+    <button id="btnMute" class="icon" aria-label="Mute sound (M)" title="Mute (M)">♪</button>
+    <p class="hint" id="hint">Arrows / WASD or swipe to steer</p>
+  </footer>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <div class="card">
+      <h1 id="ovTitle">Inkfield</h1>
+      <p id="ovText" class="lead">Roll across the field — every tile you touch turns your colour. Own more of the field than your rival when the 45 seconds run out.</p>
+      <div id="ovStats" class="stats"></div>
+      <div id="ovButtons" class="buttons">
+        <button id="btnSolo" class="primary">Solo vs Ink-bot</button>
+        <button id="btn2p">2 players</button>
+      </div>
+      <ul id="ovKeys" class="keys">
+        <li><span class="sw p1"></span> Solo: arrows or WASD · phone: swipe</li>
+        <li><span class="sw p1"></span> P1 WASD &nbsp; <span class="sw p2"></span> P2 arrows · phone: swipe your half</li>
+        <li>💧 splash bomb paints around you · ⚡ bolt speeds you up</li>
+        <li>P pause · R restart · M mute</li>
+      </ul>
+    </div>
+  </section>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

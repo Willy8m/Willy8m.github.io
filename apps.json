@@ -1,5 +1,19 @@
 [
   {
+    "slug": "inkfield",
+    "name": "Inkfield",
+    "description": "A 45-second ink territory duel: roll your blob across a rocky field, paint more tiles than your rival, grab splash bombs and bolts — solo CPU ladder or two players on one keyboard.",
+    "tags": [
+      "game",
+      "arcade",
+      "territory",
+      "2-player",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-26T02:08:47.812Z"
+  },
+  {
     "slug": "crater-crest",
     "name": "Crater Crest",
     "description": "A turn-based artillery duel on crumbling hills: read the wind, pull back to lob glowing shells, carve craters under your rival and climb the CPU ladder or play a friend on one device.",
