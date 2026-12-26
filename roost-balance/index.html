@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roost Balance</title>
+<meta name="description" content="A balancing arcade game: choose where each bird lands on a branch perched on a single pivot, and keep it level as birds come and go, the wind gusts and the owls arrive.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3c58f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1d3a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f3a65a'/%3E%3Cpath d='M8 40 L56 34' stroke='%235a3a26' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M32 37 L32 60' stroke='%235a3a26' stroke-width='7'/%3E%3Ccircle cx='22' cy='28' r='10' fill='%23e0603f'/%3E%3Ccircle cx='25' cy='25' r='2' fill='%23222'/%3E%3Cpath d='M31 27 l6 2 -6 2z' fill='%23f2c94c'/%3E%3Ccircle cx='45' cy='27' r='7' fill='%23f2c94c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Roost Balance game area"></canvas>
+
+<header class="hud" aria-live="polite">
+  <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+  <div class="stat"><span class="lbl">Level</span><span id="level" class="val">1</span></div>
+  <div class="stat"><span class="lbl">Feathers</span><span id="lives" class="val lives" aria-label="3 lives">🪶🪶🪶</span></div>
+  <div class="stat best"><span class="lbl">Best</span><span id="best" class="val">0</span></div>
+  <div class="btns">
+    <button id="muteBtn" class="icon" type="button" aria-label="Mute sound" title="Mute (M)">🔊</button>
+    <button id="pauseBtn" class="icon" type="button" aria-label="Pause" title="Pause (P)">⏸</button>
+  </div>
+</header>
+
+<section id="title" class="overlay" aria-labelledby="t-h">
+  <div class="card">
+    <h1 id="t-h">Roost Balance</h1>
+    <p class="how">Birds want to perch on a branch that rests on a single pivot. Pick where each one lands so the branch stays level. If it tips too far, birds slide off. Hold it too steep for too long and it snaps.</p>
+    <ul class="keys">
+      <li><b>Aim</b> ← → / A D · move or drag</li>
+      <li><b>Drop</b> Space / ↓ · click or lift your finger</li>
+      <li><b>Pause</b> P / Esc · <b>Mute</b> M</li>
+    </ul>
+    <p class="tip">Heavy birds count more, and so does distance from the pivot. Dither too long and the bird picks its own perch.</p>
+    <button id="playBtn" class="primary" type="button">Play</button>
+    <p class="bestline">Best: <span id="titleBest">0</span></p>
+  </div>
+</section>
+
+<section id="paused" class="overlay hidden" aria-labelledby="p-h">
+  <div class="card">
+    <h2 id="p-h">Paused</h2>
+    <button id="resumeBtn" class="primary" type="button">Resume</button>
+    <button id="restartBtn" class="ghost" type="button">Restart</button>
+  </div>
+</section>
+
+<section id="over" class="overlay hidden" aria-labelledby="o-h">
+  <div class="card">
+    <h2 id="o-h">The branch snapped!</h2>
+    <p class="big"><span id="finalScore">0</span></p>
+    <p id="overInfo" class="how"></p>
+    <p id="newBest" class="newbest hidden">New best!</p>
+    <button id="againBtn" class="primary" type="button">Play again</button>
+  </div>
+</section>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>

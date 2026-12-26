@@ -1,5 +1,19 @@
 [
   {
+    "slug": "roost-balance",
+    "name": "Roost Balance",
+    "description": "A balancing arcade game: pick where each bird lands on a branch resting on a single pivot, and keep it level as birds come and go, the wind gusts and heavy owls arrive.",
+    "tags": [
+      "game",
+      "arcade",
+      "physics",
+      "balance",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-26T13:09:48.061Z"
+  },
+  {
     "slug": "inkfield",
     "name": "Inkfield",
     "description": "A 45-second ink territory duel: roll your blob across a rocky field, paint more tiles than your rival, grab splash bombs and bolts — solo CPU ladder or two players on one keyboard.",

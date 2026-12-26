@@ -1,0 +1,14 @@
+{
+  "slug": "roost-balance",
+  "name": "Roost Balance",
+  "description": "A balancing arcade game: pick where each bird lands on a branch resting on a single pivot, and keep it level as birds come and go, the wind gusts and heavy owls arrive.",
+  "tags": [
+    "game",
+    "arcade",
+    "physics",
+    "balance",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Roost Balance, a bird-perching balance game on a pivoting branch"
+}
