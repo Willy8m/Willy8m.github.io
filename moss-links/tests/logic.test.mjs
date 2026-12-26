@@ -117,6 +117,30 @@ test('scoring helpers', () => {
   assert.ok(!L.isNewBest(2, 0));
 });
 
+test('obstacles never overlap: movers sweep clear, ponds and sand stay apart', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    for (const h of L.generateCourse(seed)) {
+      for (let i = 0; i < h.movers.length; i++) {
+        const track = L.moverTrack(h.movers[i]);
+        assert.ok(track.x >= 0 && track.x + track.w <= L.W, 'mover leaves the course');
+        const rest = { ...h, movers: h.movers.filter((_, j) => j !== i) };
+        assert.ok(L.isClear(rest, track, L.BALL_R * 2, 0.4), `seed ${seed} hole ${h.index} mover hits something`);
+      }
+      for (const s of h.sand) for (const w of h.water) assert.ok(Math.hypot(s.x - w.x, s.y - w.y) > s.r + w.r, 'sand overlaps water');
+    }
+  }
+});
+
+test('course codes round-trip and the daily seed is stable', () => {
+  for (const seed of [0, 1, 7, 123456789, 999999999, 0xffffffff]) assert.equal(L.codeToSeed(L.seedToCode(seed)), seed);
+  assert.equal(L.codeToSeed(' abc '), parseInt('ABC', 36));
+  for (const bad of ['', 'ab-c', 'ZZZZZZZZ', null, 42, 'é']) assert.equal(L.codeToSeed(bad), null);
+  assert.equal(L.dateKey(new Date(2026, 0, 5)), '2026-01-05');
+  assert.equal(L.dailySeed('2026-12-26'), L.dailySeed('2026-12-26'));
+  assert.notEqual(L.dailySeed('2026-12-26'), L.dailySeed('2026-12-27'));
+  assert.ok(L.dailySeed('2026-12-26') < 1e9);
+});
+
 console.log(`\n${n} tests passed`);
 
 // Regression: a slow ball pressed against a wall next to the cup must still come to rest.

@@ -3,6 +3,7 @@ import {
   W, H, BALL_R, CUP_R, HOLES, MAX_STROKES, mulberry32,
   generateCourse, createBall, createEvents, resetEvents, stepBall, shotVelocity,
   moverOffset, scoreName, formatRelative, relativeTotal, isNewBest,
+  dateKey, dailySeed, seedToCode, codeToSeed,
 } from './logic.js';
 import { sfx, unlock, isMuted, setMuted } from './audio.js';
 
@@ -24,6 +25,26 @@ function loadBest() {
 }
 function saveBest(v) { try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) { /* ignore */ } }
 let best = loadBest();
+
+// Today's daily-course best: { date: 'YYYY-MM-DD', score }.
+const DAILY_KEY = 'mosslinks.daily';
+function loadDailyBest(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+    return v && v.date === key && Number.isFinite(v.score) ? v.score : null;
+  } catch (e) { return null; }
+}
+function saveDailyBest(key, score) { try { localStorage.setItem(DAILY_KEY, JSON.stringify({ date: key, score })); } catch (e) { /* ignore */ } }
+
+// A course shared by link: #c=CODE
+function sharedSeedFromHash() {
+  const m = /(?:^#|&)c=([0-9a-z]+)/i.exec(location.hash);
+  return m ? codeToSeed(m[1]) : null;
+}
+function setHash(code) {
+  try { history.replaceState(null, '', code ? '#c=' + code : location.pathname + location.search); } catch (e) { /* ignore */ }
+}
+function shareUrl() { return location.href.split('#')[0] + '#c=' + seedToCode(seed); }
 
 /* ---------------- theme ---------------- */
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -50,6 +71,7 @@ setPalette();
 
 /* ---------------- state ---------------- */
 let seed = 1, course = [], holeIdx = 0, hole = null;
+let roundKind = 'random', roundDay = ''; // random | daily | shared
 let ball = createBall(0, 0);
 const ev = createEvents();
 let mode = 'title'; // title | aim | rolling | splash | sunk | final
@@ -198,8 +220,14 @@ function floatText(str, x, y, size = 8, life = 1.4, color = C.text) {
 }
 
 /* ---------------- game flow ---------------- */
-function startRound(newSeed = true) {
-  if (newSeed) seed = (Math.random() * 1e9) >>> 0;
+function startRound(kind = 'random', fixedSeed = null) {
+  if (kind === 'replay') kind = roundKind;
+  else if (kind === 'daily') { roundDay = dateKey(new Date()); seed = dailySeed(roundDay); }
+  else if (fixedSeed !== null) seed = fixedSeed;
+  else seed = (Math.random() * 1e9) >>> 0;
+  roundKind = kind;
+  setHash(kind === 'shared' ? seedToCode(seed) : '');
+  $('pause-code').textContent = seedToCode(seed) + (kind === 'daily' ? ' · daily' : '');
   course = generateCourse(seed);
   cards = [];
   holeIdx = 0;
@@ -251,10 +279,19 @@ function showFinal() {
   const total = relativeTotal(cards);
   const newBest = isNewBest(total, best);
   if (newBest) { best = total; saveBest(total); }
+  let dailyLine = '';
+  if (roundKind === 'daily') {
+    const prev = loadDailyBest(roundDay);
+    if (isNewBest(total, prev)) saveDailyBest(roundDay, total);
+    dailyLine = ` · today's best ${formatRelative(prev === null ? total : Math.min(prev, total))}`;
+  }
+  $('final-code').textContent = seedToCode(seed) + (roundKind === 'daily' ? ' · daily' : '');
+  $('share-status').textContent = '';
+  $('final-h').textContent = roundKind === 'daily' ? 'Daily course complete' : 'Round complete';
   $('final-total').textContent = formatRelative(total);
   $('final-badge').classList.toggle('hidden', !newBest);
   const sum = cards.reduce((a, c) => a + c.strokes, 0), parSum = cards.reduce((a, c) => a + c.par, 0);
-  $('final-strokes').textContent = `${sum} strokes on a par ${parSum} course · best ${formatRelative(best)}`;
+  $('final-strokes').textContent = `${sum} strokes on a par ${parSum} course · best ${formatRelative(best)}${dailyLine}`;
   let html = '<tr><th scope="row">Hole</th>' + cards.map((_, i) => `<td>${i + 1}</td>`).join('') + '</tr>';
   html += '<tr><th scope="row">Par</th>' + cards.map((c) => `<td>${c.par}</td>`).join('') + '</tr>';
   html += '<tr><th scope="row">You</th>' + cards.map((c) => `<td class="${c.strokes < c.par ? 'under' : c.strokes > c.par ? 'over' : ''}">${c.strokes}</td>`).join('') + '</tr>';
@@ -286,6 +323,14 @@ function toTitle() {
   mode = 'title'; paused = false;
   hide(ui.paused); hide(ui.final); show(ui.title);
   ui.titleBest.textContent = best === null ? '—' : formatRelative(best);
+  const today = dateKey(new Date());
+  const db = loadDailyBest(today);
+  $('title-daily').textContent = db === null ? '—' : formatRelative(db);
+  $('btn-daily').textContent = 'Daily course · ' + new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const shared = sharedSeedFromHash();
+  $('btn-play').textContent = shared === null ? 'Tee off' : 'Play shared course';
+  $('title-shared').textContent = shared === null ? '' : `Someone sent you course ${seedToCode(shared)}.`;
+  $('title-shared').classList.toggle('hidden', shared === null);
   $('btn-play').focus();
 }
 
@@ -604,13 +649,13 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Shift') keys.slow = true;
   if (e.key === 'm' || e.key === 'M') { toggleMute(); return; }
   if (mode === 'title') {
-    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) { e.preventDefault(); unlock(); startRound(); }
+    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) { e.preventDefault(); unlock(); playFromTitle(); }
     return;
   }
   if (mode === 'final') return;
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { e.preventDefault(); setPaused(!paused); return; }
   if (paused) return;
-  if (e.key === 'r' || e.key === 'R') { startRound(false); return; }
+  if (e.key === 'r' || e.key === 'R') { startRound('replay'); return; }
   const k = KEYMAP[e.key];
   if (k) { keys[k] = true; e.preventDefault(); return; }
   if (e.key === ' ' || e.key === 'Enter') {
@@ -640,11 +685,28 @@ function syncMute() {
 
 ui.mute.addEventListener('click', toggleMute);
 ui.pause.addEventListener('click', () => { unlock(); setPaused(!paused); });
-$('btn-play').addEventListener('click', () => { unlock(); sfx.click(); startRound(); });
+function playFromTitle() {
+  const shared = sharedSeedFromHash();
+  if (shared === null) startRound('random'); else startRound('shared', shared);
+}
+async function copyShareLink() {
+  const url = shareUrl();
+  const status = $('share-status');
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent = 'Link copied. Anyone who opens it plays this exact course.';
+  } catch (e) {
+    status.textContent = url;
+  }
+}
+$('btn-play').addEventListener('click', () => { unlock(); sfx.click(); playFromTitle(); });
+$('btn-daily').addEventListener('click', () => { unlock(); sfx.click(); startRound('daily'); });
+$('btn-replay').addEventListener('click', () => { sfx.click(); startRound('replay'); });
+$('btn-share').addEventListener('click', () => { sfx.click(); copyShareLink(); });
 $('btn-resume').addEventListener('click', () => { sfx.click(); setPaused(false); });
-$('btn-restart').addEventListener('click', () => { sfx.click(); startRound(false); });
+$('btn-restart').addEventListener('click', () => { sfx.click(); startRound('replay'); });
 $('btn-menu').addEventListener('click', () => { sfx.click(); toTitle(); });
-$('btn-again').addEventListener('click', () => { sfx.click(); startRound(); });
+$('btn-again').addEventListener('click', () => { sfx.click(); startRound('random'); });
 $('btn-final-menu').addEventListener('click', () => { sfx.click(); toTitle(); });
 
 document.addEventListener('visibilitychange', () => {

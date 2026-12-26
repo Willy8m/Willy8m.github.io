@@ -30,9 +30,11 @@
       <div class="card">
         <div class="logo" aria-hidden="true">⛳</div>
         <h1 id="title-h">Moss Links</h1>
-        <p class="tagline">Drag back from anywhere and let go to putt. Sink nine freshly grown garden holes in as few strokes as you can.</p>
+        <p class="tagline">Drag back from anywhere and let go to putt. Sink nine freshly grown garden holes in as few strokes as you can. Or play today's daily course: everyone gets the same one.</p>
+        <p id="title-shared" class="sub hidden"></p>
         <button id="btn-play" class="primary" type="button">Tee off</button>
-        <p class="best">Best round: <strong id="title-best">—</strong></p>
+        <button id="btn-daily" class="secondary" type="button">Daily course</button>
+        <p class="best">Best round: <strong id="title-best">—</strong> · Today: <strong id="title-daily">—</strong></p>
         <p class="keys">Keys: <kbd>←</kbd><kbd>→</kbd> aim · <kbd>↑</kbd><kbd>↓</kbd> power · <kbd>Space</kbd> putt · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
       </div>
     </section>
@@ -40,6 +42,7 @@
     <section id="screen-pause" class="overlay hidden" aria-labelledby="pause-h">
       <div class="card">
         <h2 id="pause-h">Paused</h2>
+        <p class="sub course-line">Course <strong class="course-code" id="pause-code">—</strong></p>
         <button id="btn-resume" class="primary" type="button">Resume</button>
         <button id="btn-restart" class="secondary" type="button">Restart round</button>
         <button id="btn-menu" class="ghost" type="button">Title screen</button>
@@ -52,7 +55,11 @@
         <p class="big-score"><span id="final-total">E</span><span id="final-badge" class="badge hidden">New best!</span></p>
         <p id="final-strokes" class="sub"></p>
         <div class="scorecard-wrap"><table class="scorecard" id="final-card"></table></div>
+        <p class="sub course-line">Course <strong class="course-code" id="final-code">—</strong>
+          <button id="btn-share" class="link-btn" type="button">Copy link</button></p>
+        <p id="share-status" class="share-status" role="status" aria-live="polite"></p>
         <button id="btn-again" class="primary" type="button">New course</button>
+        <button id="btn-replay" class="secondary" type="button">Replay this course</button>
         <button id="btn-final-menu" class="ghost" type="button">Title screen</button>
       </div>
     </section>

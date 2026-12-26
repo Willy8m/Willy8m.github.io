@@ -1,14 +1,15 @@
 {
   "slug": "moss-links",
   "name": "Moss Links",
-  "description": "Procedural mini golf: drag back and putt through nine freshly grown garden holes of sand traps, ponds, bumpers and sliding stones.",
+  "description": "Procedural mini golf: drag back and putt through nine freshly grown garden holes, play the shared daily course, or send a friend your exact course by link.",
   "tags": [
     "game",
     "mini-golf",
     "physics",
     "procedural",
     "canvas",
-    "touch"
+    "touch",
+    "daily"
   ],
-  "changeSummary": "Add Moss Links, a procedural mini-golf game with nine generated holes, juicy physics, synth sounds and node tests."
+  "changeSummary": "Fix sliding stones sweeping through walls and ponds overlapping sand; add a daily course, replay, and shareable course codes/links."
 }

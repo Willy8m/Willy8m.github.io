@@ -479,17 +479,17 @@
   {
     "slug": "moss-links",
     "name": "Moss Links",
-    "description": "Procedural mini golf: drag back and putt through nine freshly grown garden holes of sand traps, ponds, bumpers and sliding stones.",
+    "description": "Procedural mini golf: drag back and putt through nine freshly grown garden holes, play the shared daily course, or send a friend your exact course by link.",
     "tags": [
       "game",
       "mini-golf",
       "physics",
       "procedural",
       "canvas",
-      "touch"
+      "touch",
+      "daily"
     ],
-    "createdAt": "2026-12-13T02:27:29.736Z",
-    "thumb": "moss-links/thumb.jpg?v=mxl84vf6"
+    "createdAt": "2026-12-13T02:27:29.736Z"
   },
   {
     "slug": "fuse-lattice",

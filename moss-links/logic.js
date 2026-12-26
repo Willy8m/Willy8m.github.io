@@ -106,6 +106,38 @@ function farFromKeyPoints(h, x, y, minD) {
   return Math.hypot(x - h.tee.x, y - h.tee.y) > minD && Math.hypot(x - h.cup.x, y - h.cup.y) > minD;
 }
 
+// Gap between two axis-aligned rectangles (0 when they touch or overlap).
+function rectGap(a, b) {
+  const dx = Math.max(0, a.x - (b.x + b.w), b.x - (a.x + a.w));
+  const dy = Math.max(0, a.y - (b.y + b.h), b.y - (a.y + a.h));
+  return Math.hypot(dx, dy);
+}
+
+// Space needed between two solid obstacles so the ball never gets pinched between them.
+const PINCH = BALL_R * 2 + 1;
+
+/**
+ * Is a new feature clear of everything already on the hole?
+ * shape: { x, y, r } circle or { x, y, w, h } rectangle.
+ * solidGap: gap required from walls and bumpers; floorGap: gap required from sand and water.
+ */
+export function isClear(h, shape, solidGap, floorGap) {
+  const isRect = shape.w !== undefined;
+  const gapToCircle = (c) => (isRect ? distToRect(c.x, c.y, shape) : Math.hypot(c.x - shape.x, c.y - shape.y) - shape.r) - c.r;
+  const gapToRect = (r) => (isRect ? rectGap(shape, r) : distToRect(shape.x, shape.y, r) - shape.r);
+  for (const w of h.walls) if (gapToRect(w) < solidGap) return false;
+  for (const b of h.bumpers) if (gapToCircle(b) < solidGap) return false;
+  for (const m of h.movers) if (gapToRect(moverTrack(m)) < solidGap) return false;
+  for (const s of h.sand) if (gapToCircle(s) < floorGap) return false;
+  for (const p of h.water) if (gapToCircle(p) < floorGap) return false;
+  return true;
+}
+
+/** The full rectangle a moving blocker sweeps through. */
+export function moverTrack(m) {
+  return { x: m.x - m.ax, y: m.y, w: m.w + m.ax * 2, h: m.h };
+}
+
 function addExtras(h, rng, d, index) {
   const n = 1 + Math.round(d * 4 + rng());
   for (let i = 0; i < n; i++) {
@@ -113,29 +145,42 @@ function addExtras(h, rng, d, index) {
     const y = rnd(rng, 40, 128);
     if (!farFromKeyPoints(h, x, y, 15)) continue;
     const roll = rng();
-    if (roll < 0.32) h.bumpers.push({ x, y, r: rnd(rng, 3, 4.5) });
-    else if (roll < 0.58) h.sand.push({ x, y, r: rnd(rng, 7, 11) });
-    else if (roll < 0.78 && index > 1) h.water.push({ x, y, r: rnd(rng, 5, 8) });
+    let item, list, solid;
+    if (roll < 0.32) { item = { x, y, r: rnd(rng, 3, 4.5) }; list = h.bumpers; solid = true; }
+    else if (roll < 0.58) { item = { x, y, r: rnd(rng, 7, 11) }; list = h.sand; }
+    else if (roll < 0.78 && index > 1) { item = { x, y, r: rnd(rng, 5, 8) }; list = h.water; }
     else {
       const horiz = rng() < 0.5;
       const len = rnd(rng, 12, 22);
-      h.walls.push(horiz ? { x: x - len / 2, y: y - 2, w: len, h: 4 } : { x: x - 2, y: y - len / 2, w: 4, h: len });
+      item = horiz ? { x: x - len / 2, y: y - 2, w: len, h: 4 } : { x: x - 2, y: y - len / 2, w: 4, h: len };
+      list = h.walls; solid = true;
     }
+    // Solids keep a ball-wide gap from other solids; floor patches (sand, water) never overlap anything.
+    if (solid ? isClear(h, item, PINCH, 0.5) : isClear(h, item, 0.5, 1)) list.push(item);
   }
   // Sand trap guarding the cup on later holes.
   if (index >= 3 && rng() < 0.6) {
     const a = rnd(rng, 0, Math.PI * 2);
     const sx = h.cup.x + Math.cos(a) * 12, sy = h.cup.y + Math.sin(a) * 12;
-    if (sx > 6 && sx < W - 6 && sy > 6) h.sand.push({ x: sx, y: sy, r: 7 });
+    const trap = { x: sx, y: sy, r: 7 };
+    if (sx > 6 && sx < W - 6 && sy > 6 && isClear(h, trap, 0.5, 1)) h.sand.push(trap);
   }
-  // Moving blockers from hole 5.
+  // Moving blockers from hole 5. Their whole sweep must stay clear of walls, bumpers and ponds.
   if (index >= 4) {
     const count = index >= 7 ? 2 : 1;
     for (let i = 0; i < count; i++) {
-      const y = rnd(rng, 40, 125);
-      if (Math.abs(y - h.tee.y) < 14 || Math.abs(y - h.cup.y) < 14) continue;
       const w = rnd(rng, 12, 16);
-      h.movers.push({ x: W / 2 - w / 2, y, w, h: 4, ax: rnd(rng, 22, 34), period: rnd(rng, 2.6, 4.2) - d * 0.6, phase: rnd(rng, 0, 6.28) });
+      const ax = rnd(rng, 22, 34);
+      const period = rnd(rng, 2.6, 4.2) - d * 0.6;
+      const phase = rnd(rng, 0, 6.28);
+      for (let tries = 0; tries < 8; tries++) {
+        const y = rnd(rng, 40, 125);
+        if (Math.abs(y - h.tee.y) < 14 || Math.abs(y - h.cup.y) < 14) continue;
+        const m = { x: W / 2 - w / 2, y, w, h: 4, ax, period, phase };
+        if (!isClear(h, moverTrack(m), PINCH, 0.5)) continue;
+        h.movers.push(m);
+        break;
+      }
     }
   }
 }
@@ -397,4 +442,36 @@ export function relativeTotal(cards) {
 /** Lower is better. Returns true if `score` should replace `best` (null = no best yet). */
 export function isNewBest(score, best) {
   return best === null || best === undefined || score < best;
+}
+
+/* ------------------------------------------------------------------ */
+/* Course codes and the daily course                                   */
+/* ------------------------------------------------------------------ */
+
+/** Local calendar date as "YYYY-MM-DD". */
+export function dateKey(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+}
+
+/** Everyone gets the same course on the same calendar day. */
+export function dailySeed(key) {
+  let h = 2166136261;
+  const s = 'moss-links:' + key;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % 1e9;
+}
+
+/** Short, shareable code for a seed (base 36, upper case). */
+export function seedToCode(seed) {
+  return (seed >>> 0).toString(36).toUpperCase();
+}
+
+/** Parse a course code back into a seed. Returns null for anything invalid. */
+export function codeToSeed(code) {
+  if (typeof code !== 'string') return null;
+  const c = code.trim().toUpperCase();
+  if (!/^[0-9A-Z]{1,7}$/.test(c)) return null;
+  const n = parseInt(c, 36);
+  return Number.isFinite(n) && n >= 0 && n <= 0xffffffff ? n : null;
 }
