@@ -1,0 +1,13 @@
+{
+  "slug": "fogbeam-harbor",
+  "name": "Fogbeam Harbor",
+  "description": "A lighthouse arcade game: sweep your beam through the night fog to guide merchant ships into harbour, and keep the light off the pirates so they break on the rocks.",
+  "tags": [
+    "game",
+    "arcade",
+    "lighthouse",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Fogbeam Harbor, a lighthouse beam arcade game guiding ships through fog"
+}

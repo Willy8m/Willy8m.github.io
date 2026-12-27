@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fogbeam Harbor</title>
+<meta name="description" content="A lighthouse arcade game: sweep your beam through the night fog to guide merchant ships safely into harbour, and keep the light off the pirates so they break on the rocks.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0d1a2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1a2b'/%3E%3Cpath d='M32 22 L4 2 L22 2Z' fill='%23ffe08a' opacity='.8'/%3E%3Cpath d='M28 24h8l3 32H25z' fill='%23f4efe4'/%3E%3Cpath d='M26.5 38h11l.8 7h-12.6z' fill='%23d9534f'/%3E%3Ccircle cx='32' cy='21' r='5' fill='%23ffd25a'/%3E%3Cpath d='M8 58 Q20 52 32 58 T56 58' stroke='%234fa3c7' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Fogbeam Harbor game area: a night sea with a lighthouse at the bottom"></canvas>
+
+<header class="hud">
+  <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+  <div class="stat"><span class="lbl">Combo</span><span id="combo" class="val">×1</span></div>
+  <div class="stat"><span class="lbl">Harbour</span><span id="lives" class="val lives" aria-label="3 lives left">●●●</span></div>
+  <div class="stat best"><span class="lbl">Best</span><span id="best" class="val">0</span></div>
+  <div class="btns">
+    <button id="muteBtn" class="icon" type="button" aria-label="Mute sound" title="Mute (M)">🔊</button>
+    <button id="pauseBtn" class="icon" type="button" aria-label="Pause" title="Pause (P)">⏸</button>
+  </div>
+</header>
+<p id="hint" class="hint hidden" aria-live="polite"></p>
+
+<button id="flareBtn" class="flare hidden" type="button" aria-label="Fire flare (Space)" title="Flare (Space)">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle id="flareRing" cx="32" cy="32" r="28" pathLength="100" /></svg>
+  <span>FLARE</span>
+</button>
+
+<section id="title" class="overlay" aria-labelledby="t-h">
+  <div class="card">
+    <h1 id="t-h">Fogbeam Harbor</h1>
+    <p class="how">Ships are lost in the fog. Sweep your lighthouse beam over a <b class="m">lantern-yellow merchant</b> and it turns toward the harbour mouth. Keep the light off <b class="p">red-lantern pirates</b> — left in the dark, they break on the rocks.</p>
+    <ul class="keys">
+      <li><b>Aim</b> ← → / A D · move the mouse or drag</li>
+      <li><b>Flare</b> Space · wide beam, faster turns</li>
+      <li><b>Pause</b> P / Esc · <b>Mute</b> M · <b>Restart</b> R</li>
+    </ul>
+    <p class="tip">Dock merchants in a row for a bigger combo. Three wrecks or raids and the harbour falls.</p>
+    <button id="playBtn" class="primary" type="button">Light the lamp</button>
+    <p class="bestline">Best: <span id="titleBest">0</span></p>
+  </div>
+</section>
+
+<section id="pause" class="overlay hidden" aria-labelledby="p-h">
+  <div class="card">
+    <h2 id="p-h">Paused</h2>
+    <p class="tip">The ships wait in the fog.</p>
+    <button id="resumeBtn" class="primary" type="button">Resume</button>
+    <button id="restartBtn" class="ghost" type="button">Restart</button>
+  </div>
+</section>
+
+<section id="over" class="overlay hidden" aria-labelledby="o-h">
+  <div class="card">
+    <h2 id="o-h">The harbour has fallen</h2>
+    <p class="big" id="finalScore">0</p>
+    <p id="newBest" class="newbest hidden">New best!</p>
+    <p id="overStats" class="tip"></p>
+    <button id="againBtn" class="primary" type="button">Light it again</button>
+    <p class="bestline">Best: <span id="overBest">0</span></p>
+  </div>
+</section>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
