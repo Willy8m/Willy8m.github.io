@@ -1,5 +1,18 @@
 [
   {
+    "slug": "froth-jar",
+    "name": "Froth Jar",
+    "description": "An arcade fill game: hold to blow soap bubbles that fill the jar, let go before a bouncing burr pops them, and hit the target fill as the burrs multiply.",
+    "tags": [
+      "game",
+      "arcade",
+      "canvas",
+      "touch",
+      "one-button"
+    ],
+    "createdAt": "2026-12-27T21:09:21.725Z"
+  },
+  {
     "slug": "hexkiln",
     "name": "Hexkiln",
     "description": "A hexagonal merge puzzle: slide every glass gem in six directions, fuse matching pairs into brighter gems and crack the slag before the kiln fills up.",

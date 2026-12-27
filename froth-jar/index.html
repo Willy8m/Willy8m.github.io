@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Froth Jar — blow bubbles, dodge the burrs</title>
+<meta name="description" content="An arcade fill game: hold to blow soap bubbles that fill the jar, let go before a bouncing burr pops them, and reach the target fill as the burrs multiply.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14122b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314122b'/%3E%3Ccircle cx='26' cy='36' r='16' fill='%2390e6ff' fill-opacity='.35' stroke='%23b7f3ff' stroke-width='3'/%3E%3Ccircle cx='44' cy='20' r='9' fill='%23ffb8f0' fill-opacity='.35' stroke='%23ffc9f5' stroke-width='3'/%3E%3Ccircle cx='20' cy='30' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body class="at-title">
+<div id="app">
+  <header class="hud" aria-label="Game status">
+    <div class="stat"><span class="lbl">Level</span><span id="hLevel" class="val">1</span></div>
+    <div class="stat"><span class="lbl">Score</span><span id="hScore" class="val">0</span></div>
+    <div class="fill" aria-label="Jar fill">
+      <div class="fillbar"><div id="hFill" class="fillin"></div><div id="hTarget" class="target"></div></div>
+      <span id="hFillTxt" class="filltxt">0% / 50%</span>
+    </div>
+    <div class="stat"><span class="lbl">Time</span><span id="hTime" class="val">60</span></div>
+    <div class="stat lives"><span class="lbl">Lives</span><span id="hLives" class="val" aria-live="polite"></span></div>
+    <div class="btns">
+      <button id="bMute" class="icon" aria-label="Mute sound" title="Mute (M)">🔊</button>
+      <button id="bPause" class="icon" aria-label="Pause" title="Pause (P)">❚❚</button>
+    </div>
+  </header>
+  <main id="stage">
+    <canvas id="cv" aria-label="Froth Jar play field. Hold to blow a bubble, release to set it."></canvas>
+
+    <section id="sTitle" class="overlay show" aria-labelledby="tTitle">
+      <div class="card">
+        <h1 id="tTitle">Froth&nbsp;Jar</h1>
+        <p class="how">Hold to blow a bubble, let go to set it. Fill the jar — but if a bouncing burr touches a bubble while it grows, <b>pop</b>.</p>
+        <button id="bPlay" class="primary">Play</button>
+        <p class="keys">Mouse / touch: press &amp; hold · Keys: arrows move, <kbd>Space</kbd> blows · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+        <p class="best">Best: <span id="tBest">0</span></p>
+      </div>
+    </section>
+
+    <section id="sPause" class="overlay" aria-labelledby="pTitle">
+      <div class="card">
+        <h2 id="pTitle">Paused</h2>
+        <button id="bResume" class="primary">Resume</button>
+        <button id="bRestart" class="ghost">Restart</button>
+      </div>
+    </section>
+
+    <section id="sOver" class="overlay" aria-labelledby="oTitle">
+      <div class="card">
+        <h2 id="oTitle">The jar went flat</h2>
+        <p id="oWhy" class="how"></p>
+        <p class="big"><span id="oScore">0</span></p>
+        <p class="best" id="oBest"></p>
+        <button id="bAgain" class="primary">Play again</button>
+      </div>
+    </section>
+
+    <div id="banner" class="banner" role="status" aria-live="polite"></div>
+  </main>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

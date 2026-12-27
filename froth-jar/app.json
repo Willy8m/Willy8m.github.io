@@ -1,0 +1,13 @@
+{
+  "slug": "froth-jar",
+  "name": "Froth Jar",
+  "description": "An arcade fill game: hold to blow soap bubbles that fill the jar, let go before a bouncing burr pops them, and hit the target fill as the burrs multiply.",
+  "tags": [
+    "game",
+    "arcade",
+    "canvas",
+    "touch",
+    "one-button"
+  ],
+  "changeSummary": "Add Froth Jar, a bubble-blowing area-fill arcade game with bouncing burrs, juicy canvas effects, Web Audio sound and node-tested rules"
+}
