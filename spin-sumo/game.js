@@ -2,6 +2,8 @@ import { CFG, createMatch, step, cpuInput } from './logic.js';
 import { sfx, unlock, isMuted, setMuted } from './audio.js';
 
 const BEST_KEY = 'spin-sumo:best';
+const RUN_KEY = 'spin-sumo:run';
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (id) => document.getElementById(id);
 const cv = $('c');
 const ctx = cv.getContext('2d');
@@ -11,6 +13,15 @@ const rivalName = (lvl) => RIVALS[(lvl - 1) % RIVALS.length] + (lvl > RIVALS.len
 
 let best = 0;
 try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch { /* ignore */ }
+// The ladder run in progress (rival number), so a refresh or a trip to the menu doesn't cost the run.
+function savedRun() {
+  try { return Math.max(1, parseInt(localStorage.getItem(RUN_KEY), 10) || 1); } catch { return 1; }
+}
+function saveRun(lvl) {
+  try { if (lvl > 1) localStorage.setItem(RUN_KEY, String(lvl)); else localStorage.removeItem(RUN_KEY); } catch { /* ignore */ }
+}
+const announcer = document.getElementById('sr');
+function announce(t) { if (announcer) { announcer.textContent = ''; announcer.textContent = t; } }
 
 // ---------- theme ----------
 const col = {};
@@ -70,6 +81,11 @@ const hud = $('hud'), pauseBtn = $('pauseBtn'), muteBtn = $('muteBtn');
 
 function renderBest() {
   $('best').textContent = best > 0 ? `Best: cleared ${best} rival${best === 1 ? '' : 's'}` : 'Tip: release spins you back — tap to fine-tune your aim.';
+  const run = savedRun();
+  const cont = $('contBtn');
+  cont.hidden = run <= 1;
+  if (run > 1) cont.textContent = `Continue run · rival ${run}`;
+  $('soloBtn').textContent = run > 1 ? 'New solo run' : 'Solo ladder';
 }
 renderBest();
 
@@ -86,6 +102,10 @@ function show(id, on) { $(id).hidden = !on; }
 
 function startMatch() {
   unlock();
+  // drop focus from menu buttons so Space/Enter only ever drive the wrestler
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  if (mode === 'solo') saveRun(level);
+  touchOwner.clear(); touchHeld[0] = touchHeld[1] = 0;
   match = createMatch({ mode, level, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0 });
   screen = 'play';
   show('title', false); show('pause', false); show('result', false);
@@ -98,20 +118,22 @@ function startMatch() {
   $('touchhint').hidden = !matchMedia('(pointer: coarse)').matches;
   for (const p of parts) p.on = false;
   keys[0] = keys[1] = false;
-  setBanner('Round 1');
+  setBanner('Round 1', 0.55);
+  announce(mode === 'solo' ? `Rival ${level}: ${rivalName(level)}. Round 1.` : 'Coral versus Teal. Round 1.');
   sfx.beep(false);
   updateHud();
 }
 
-function setBanner(t) { banner = t; bannerT = 1.1; }
+function setBanner(t, dur = 1.1) { banner = t; bannerT = dur; }
 
 function toTitle() {
-  screen = 'title'; match = null;
+  screen = 'title'; match = null; slowmo = 0; shake = 0; flash = 0;
   show('pause', false); show('result', false); show('title', true);
   hud.hidden = true; pauseBtn.hidden = true; $('touchhint').hidden = true;
   renderBest();
-  $('soloBtn').focus();
+  focusTitle();
 }
+function focusTitle() { ($('contBtn').hidden ? $('soloBtn') : $('contBtn')).focus(); }
 
 function pause() {
   if (screen !== 'play') return;
@@ -121,6 +143,8 @@ function resume() {
   if (screen !== 'paused') return;
   screen = 'play'; show('pause', false); last = performance.now();
   keys[0] = keys[1] = false;
+  touchOwner.clear(); touchHeld[0] = touchHeld[1] = 0;
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 
 function matchOver() {
@@ -135,12 +159,14 @@ function matchOver() {
       text = `${rivalName(level)} is out of the ring ${match.score[0]}–${match.score[1]}. The next one is sharper.`;
       next = `Fight rival ${level + 1}`;
       level++;
+      saveRun(level);
       sfx.win();
     } else {
       title = 'Ring out';
       text = `${rivalName(level)} pushed you out ${match.score[1]}–${match.score[0]}. You cleared ${level - 1} rival${level - 1 === 1 ? '' : 's'} this run · best ${best}.`;
       next = 'New run';
       level = 1;
+      saveRun(1);
       sfx.lose();
     }
   } else {
@@ -154,6 +180,7 @@ function matchOver() {
   $('resText').textContent = text;
   $('nextBtn').textContent = next;
   show('result', true);
+  announce(`${title} ${text}`);
   $('nextBtn').focus();
 }
 
@@ -180,7 +207,7 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   const p = keyPlayer(e.code);
-  if (p >= 0) keys[p] = false;
+  if (p >= 0) { keys[p] = false; if (screen === 'play') e.preventDefault(); }
 });
 cv.addEventListener('pointerdown', (e) => {
   if (screen !== 'play') return;
@@ -212,6 +239,7 @@ muteBtn.setAttribute('aria-label', isMuted() ? 'Unmute sound' : 'Mute sound');
 muteBtn.addEventListener('click', toggleMute);
 pauseBtn.addEventListener('click', pause);
 $('soloBtn').addEventListener('click', () => { mode = 'solo'; level = 1; startMatch(); });
+$('contBtn').addEventListener('click', () => { mode = 'solo'; level = savedRun(); startMatch(); });
 $('duoBtn').addEventListener('click', () => { mode = 'duo'; startMatch(); });
 $('resumeBtn').addEventListener('click', resume);
 $('restartBtn').addEventListener('click', startMatch);
@@ -239,16 +267,15 @@ function handleEvents() {
       case 'hit': {
         const k = Math.min(1, e.s / 180);
         sfx.hit(e.s);
-        shake = Math.max(shake, 3 + 9 * k);
-        flash = 0.12 + 0.2 * k;
+        if (!reduceMotion.matches) { shake = Math.max(shake, 3 + 9 * k); flash = 0.12 + 0.2 * k; }
         burst(e.x, e.y, 10 + (k * 18) | 0, 70 + 140 * k, 3);
         spawn(e.x, e.y, 0, 0, 0.35, 4, 1, 3);
-        if (k > 0.6) slowmo = 0.18;
+        if (k > 0.6 && !reduceMotion.matches) slowmo = 0.18;
         break;
       }
       case 'out': {
         sfx.out();
-        shake = Math.max(shake, 10);
+        if (!reduceMotion.matches) shake = Math.max(shake, 10);
         burst(e.x, e.y, 26, 120, e.p);
         burst(e.x, e.y, 12, 80, 2);
         spawn(e.x, e.y, 0, 0, 0.6, 6, 1, e.p);
@@ -259,6 +286,10 @@ function handleEvents() {
         else if (mode === 'solo') setBanner(e.p === 0 ? 'Point!' : 'Ouch!');
         else setBanner(e.p === 0 ? 'Point Coral' : 'Point Teal');
         updateHud();
+        if (m.matchWinner < 0) {
+          const who = e.p < 0 ? 'Both out, no point.' : `${e.p === 0 ? (mode === 'solo' ? 'You score' : 'Coral scores') : (mode === 'solo' ? rivalName(level) + ' scores' : 'Teal scores')}.`;
+          announce(`${who} ${m.score[0]} to ${m.score[1]}.`);
+        }
         break;
       }
       case 'go': sfx.beep(true); setBanner('Push!'); break;
@@ -293,7 +324,7 @@ function update(dt) {
       if (c !== countdownShown) {
         countdownShown = c;
         if (match.t < CFG.COUNTDOWN - 0.01) sfx.beep(false);
-        if (match.round > 1 && match.t > CFG.COUNTDOWN - 0.05) setBanner('Round ' + match.round);
+        if (match.round > 1 && match.t > CFG.COUNTDOWN - 0.05) setBanner('Round ' + match.round, 0.55);
       }
     } else countdownShown = -1;
     // boosting trail
@@ -464,4 +495,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-$('soloBtn').focus();
+focusTitle();

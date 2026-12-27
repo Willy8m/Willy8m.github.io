@@ -3,10 +3,11 @@
 A one-button sumo duel. Your little wrestler spins on the spot. **Hold** to charge the way it faces, **release** to start spinning back the other way. Shove your rival off a ring that keeps getting smaller. First to 3 rounds wins.
 
 ## How to play
-- **Solo ladder**: beat a series of CPU rivals, each sharper than the last. Hold <kbd>Space</kbd> (or touch and hold anywhere). Your best run, counted in rivals cleared, is saved in your browser.
+- **Solo ladder**: beat a series of CPU rivals, each sharper than the last. Hold <kbd>Space</kbd> (or touch and hold anywhere). Your best run, counted in rivals cleared, is saved in your browser. Your current run is saved too, so after a refresh or a trip to the menu you can pick up with **Continue run**. Losing a match ends the run.
 - **2 players**: Coral uses <kbd>A</kbd> and Teal uses <kbd>L</kbd>. On a phone or tablet, each player holds one half of the screen.
 - Boosting drains the ring around your wrestler. If it runs empty you're winded and can't charge until it refills.
 - Tap quickly to flip your spin and fine-tune your aim. A wrestler that is charging is heavier, so it gets pushed back less in a clash.
+- Honors *reduced motion* (no screen shake, flashes or slow motion) and announces scores and results to screen readers.
 - <kbd>P</kbd>/<kbd>Esc</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute (remembered between visits).
 
 ## How it works
