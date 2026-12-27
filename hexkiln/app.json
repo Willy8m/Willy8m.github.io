@@ -1,0 +1,13 @@
+{
+  "slug": "hexkiln",
+  "name": "Hexkiln",
+  "description": "A hexagonal merge puzzle: slide every glass gem in six directions, fuse matching pairs into brighter gems and crack the slag before the kiln fills up.",
+  "tags": [
+    "game",
+    "puzzle",
+    "merge",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Hexkiln, a six-direction hex merge puzzle with slag blocks, juicy canvas effects, Web Audio sound and node-tested rules"
+}

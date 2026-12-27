@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hexkiln — slide and forge glass gems</title>
+<meta name="description" content="A hexagonal merge puzzle: slide every glass gem in six directions, fuse matching pairs into bigger gems and crack the slag before the kiln fills up.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5' fill='%23ff7a2f'/%3E%3Cpolygon points='32,15 46,23 46,41 32,49 18,41 18,23' fill='%23ffd36b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <h1 class="logo">Hex<span>kiln</span></h1>
+    <div class="stats">
+      <div class="stat"><span class="label">Score</span><span id="score" class="value">0</span></div>
+      <div class="stat"><span class="label">Best</span><span id="best" class="value">0</span></div>
+      <div class="stat wide"><span class="label">Top gem</span><span id="tier" class="value small">–</span></div>
+    </div>
+    <div class="tools">
+      <button id="btn-pause" class="icon" aria-label="Pause (P)" title="Pause (P)">⏸</button>
+      <button id="btn-mute" class="icon" aria-label="Mute sound" title="Sound (M)">🔊</button>
+    </div>
+  </header>
+
+  <section id="stage" class="stage">
+    <canvas id="board" tabindex="0" aria-label="Hexkiln board. Use Q E A D Z C or the arrow keys to slide all gems."></canvas>
+    <div id="banner" class="banner" aria-hidden="true"></div>
+
+    <div id="title" class="overlay" hidden>
+      <div class="card">
+        <h2>Hex<span>kiln</span></h2>
+        <p class="lead">Slide every gem at once in six directions. Two matching gems that meet fuse into the next one. Forging beside grey slag cracks it.</p>
+        <p class="hint">Swipe the board · or keys <kbd>Q</kbd><kbd>E</kbd><kbd>A</kbd><kbd>D</kbd><kbd>Z</kbd><kbd>C</kbd> / arrows</p>
+        <button id="btn-play" class="primary">Fire the kiln</button>
+        <p id="title-best" class="muted"></p>
+      </div>
+    </div>
+    <div id="paused" class="overlay" hidden>
+      <div class="card">
+        <h2>Paused</h2>
+        <button id="btn-resume" class="primary">Resume</button>
+        <div class="row"><button id="btn-restart">Restart</button><button id="btn-menu">Menu</button></div>
+        <p class="muted"><kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> sound</p>
+      </div>
+    </div>
+    <div id="over" class="overlay" hidden>
+      <div class="card">
+        <h2>Kiln full</h2>
+        <p class="big" id="final-score">0</p>
+        <p id="final-note" class="muted"></p>
+        <button id="btn-again" class="primary">Fire again</button>
+        <div class="row"><button id="btn-over-menu">Menu</button></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pad" aria-label="Slide direction">
+    <button data-dir="2" aria-label="Slide up-left (Q)"><span>↖</span><kbd>Q</kbd></button>
+    <button data-dir="1" aria-label="Slide up-right (E)"><span>↗</span><kbd>E</kbd></button>
+    <button data-dir="3" aria-label="Slide left (A)"><span>←</span><kbd>A</kbd></button>
+    <button data-dir="0" aria-label="Slide right (D)"><span>→</span><kbd>D</kbd></button>
+    <button data-dir="4" aria-label="Slide down-left (Z)"><span>↙</span><kbd>Z</kbd></button>
+    <button data-dir="5" aria-label="Slide down-right (C)"><span>↘</span><kbd>C</kbd></button>
+  </nav>
+  <div id="live" class="sr-only" aria-live="polite"></div>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

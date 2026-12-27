@@ -1,5 +1,18 @@
 [
   {
+    "slug": "hexkiln",
+    "name": "Hexkiln",
+    "description": "A hexagonal merge puzzle: slide every glass gem in six directions, fuse matching pairs into brighter gems and crack the slag before the kiln fills up.",
+    "tags": [
+      "game",
+      "puzzle",
+      "merge",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-27T08:09:14.857Z"
+  },
+  {
     "slug": "fogbeam-harbor",
     "name": "Fogbeam Harbor",
     "description": "A lighthouse arcade game: sweep your beam through the night fog to guide merchant ships into harbour, and keep the light off the pirates so they break on the rocks.",
