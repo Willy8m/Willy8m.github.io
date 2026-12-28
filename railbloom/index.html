@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Railbloom — route the seed carts</title>
+<meta name="description" content="A rail-switching puzzle arcade game: flip the junctions so every coloured seed cart rolls into its matching garden, as the tracks branch out and the carts speed up.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#16142e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316142e'/%3E%3Cpath d='M32 10v18M32 28L16 48M32 28l16 20' stroke='%23e8b86a' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='16' cy='50' r='7' fill='%23ff6b6b'/%3E%3Ccircle cx='48' cy='50' r='7' fill='%234fd1a5'/%3E%3Ccircle cx='32' cy='28' r='6' fill='%23f6efe0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
+    <div class="stat"><span class="lbl">Level</span><span class="val" id="level">1</span></div>
+    <div class="stat"><span class="lbl">Lives</span><span class="val lives" id="lives" aria-label="3 lives">♥♥♥</span></div>
+    <div class="stat best"><span class="lbl">Best</span><span class="val" id="best">0</span></div>
+    <div class="btns">
+      <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="icon" id="muteBtn" aria-label="Mute sound" title="Sound (M)" aria-pressed="false">
+        <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="board" aria-label="Railbloom track. Tap a junction or press its number key to flip it." role="img"></canvas>
+
+    <section class="overlay" id="titleScreen">
+      <div class="card">
+        <h1>Rail<span>bloom</span></h1>
+        <p class="lead">Tap a junction (or press its number) to flip it, so every seed cart rolls into the garden of its own colour.</p>
+        <ul class="tips">
+          <li><b>Watch the tunnel:</b> it shows the next cart before it leaves.</li>
+          <li><b>Streaks</b> of 5, 10, 15… multiply your points. A wrong garden costs a life.</li>
+          <li><b>Rainbow carts</b> bloom anywhere for triple points.</li>
+        </ul>
+        <button class="primary" id="playBtn">Play</button>
+        <p class="keys">Keys: <kbd>1</kbd>–<kbd>6</kbd> flip · <kbd>P</kbd> pause · <kbd>M</kbd> sound · <kbd>R</kbd> restart</p>
+      </div>
+    </section>
+
+    <section class="overlay hidden" id="pauseScreen">
+      <div class="card">
+        <h2>Paused</h2>
+        <button class="primary" id="resumeBtn">Resume</button>
+        <button class="ghost" id="restartBtn">Restart</button>
+      </div>
+    </section>
+
+    <section class="overlay hidden" id="overScreen">
+      <div class="card">
+        <h2>The gardens wilt</h2>
+        <p class="big"><span id="finalScore">0</span></p>
+        <p class="sub" id="finalInfo"></p>
+        <p class="newbest hidden" id="newBest">New best!</p>
+        <button class="primary" id="againBtn">Play again</button>
+      </div>
+    </section>
+
+    <div class="banner" id="banner" aria-live="polite"></div>
+  </div>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

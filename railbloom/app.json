@@ -1,0 +1,14 @@
+{
+  "slug": "railbloom",
+  "name": "Railbloom",
+  "description": "A rail-switching puzzle arcade game: flip the junctions so every coloured seed cart rolls into its matching garden as the tracks branch out and the carts speed up.",
+  "tags": [
+    "game",
+    "puzzle",
+    "arcade",
+    "strategy",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Railbloom: a rail-junction routing game with procedurally grown tracks, synthesized sound and node-tested logic"
+}

@@ -1,5 +1,19 @@
 [
   {
+    "slug": "railbloom",
+    "name": "Railbloom",
+    "description": "A rail-switching puzzle arcade game: flip the junctions so every coloured seed cart rolls into its matching garden as the tracks branch out and the carts speed up.",
+    "tags": [
+      "game",
+      "puzzle",
+      "arcade",
+      "strategy",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-28T21:07:58.961Z"
+  },
+  {
     "slug": "coral-carom",
     "name": "Coral Carom",
     "description": "A pocket pinball table on a coral reef: flip the pearl into anemone bumpers, light all five clams to raise the tide, and carom off drifting jellies as the water gets rougher.",
