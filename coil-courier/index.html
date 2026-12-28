@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coil Courier — a first-in, first-out delivery arcade game</title>
+<meta name="description" content="Coil Courier: steer a chain of parcel crates around a tiny town. Every parcel you drive over loads behind your head, but only the oldest crate at your tail can be unloaded — plan your pickups and chain deliveries before your steam runs out.">
+<meta name="theme-color" content="#1b1730">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1730'/%3E%3Crect x='6' y='26' width='14' height='14' rx='4' fill='%23ff6b6b'/%3E%3Crect x='21' y='26' width='14' height='14' rx='4' fill='%23ffc94d'/%3E%3Crect x='36' y='24' width='20' height='18' rx='8' fill='%233dd6c3'/%3E%3Ccircle cx='50' cy='31' r='3' fill='%231b1730'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header class="hud" aria-label="Game status">
+    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Best</span><span id="best" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Route</span><span id="level" class="val">1</span></div>
+    <div class="steam" aria-label="Steam"><span class="lbl">Steam</span><div class="bar"><div id="steam" class="fill"></div></div></div>
+    <div class="btns">
+      <button id="btnMute" class="icon" aria-label="Mute sound" title="Mute (M)">🔊</button>
+      <button id="btnPause" class="icon" aria-label="Pause" title="Pause (P / Esc)">⏸</button>
+    </div>
+  </header>
+
+  <div id="stage" class="stage">
+    <canvas id="cv" aria-label="Game board" role="img"></canvas>
+
+    <section id="overlay" class="overlay" aria-live="polite">
+      <div class="card">
+        <h1 id="ovTitle">Coil Courier</h1>
+        <p id="ovText" class="lead">Drive over parcels to load them. Only your <b>tail</b> crate unloads — at the house of its colour.</p>
+        <div id="ovStats" class="stats" hidden></div>
+        <button id="btnPlay" class="play">Play</button>
+        <p class="keys">Arrows / WASD or swipe · P pause · R restart · M mute</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="pad" aria-label="Touch controls">
+    <button data-dir="0" aria-label="Up">▲</button>
+    <button data-dir="3" aria-label="Left">◀</button>
+    <button data-dir="2" aria-label="Down">▼</button>
+    <button data-dir="1" aria-label="Right">▶</button>
+  </nav>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

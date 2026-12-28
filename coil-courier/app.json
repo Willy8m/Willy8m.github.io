@@ -1,0 +1,13 @@
+{
+  "slug": "coil-courier",
+  "name": "Coil Courier",
+  "description": "A first-in, first-out delivery arcade game: drive a chain of crates around town, load parcels by driving over them, and unload only the oldest one at your tail at the house of its colour — chain deliveries before your steam runs out.",
+  "tags": [
+    "game",
+    "arcade",
+    "puzzle",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Coil Courier, a FIFO delivery snake-style arcade game with chains, routes, touch controls and node tests"
+}
