@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coral Carom</title>
+<meta name="description" content="A pocket pinball table on a coral reef: flip the pearl into anemone bumpers, light all five clams to raise the tide, and dodge-bounce off drifting jellies.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b2233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2233'/%3E%3Ccircle cx='22' cy='24' r='10' fill='%23ff6f7d'/%3E%3Ccircle cx='42' cy='24' r='10' fill='%23ff9f6b'/%3E%3Ccircle cx='33' cy='44' r='7' fill='%23f4f1ea'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="app">
+  <header class="hud">
+    <div class="stat"><span class="lbl">Score</span><span class="val" id="score">0</span></div>
+    <div class="stat"><span class="lbl">Tide</span><span class="val" id="level">1</span></div>
+    <div class="stat"><span class="lbl">Pearls</span><span class="val pearls" id="balls" aria-label="3 pearls left">●●●</span></div>
+    <div class="stat best"><span class="lbl">Best</span><span class="val" id="best">0</span></div>
+    <div class="btns">
+      <button class="icon" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      </button>
+      <button class="icon" id="muteBtn" aria-label="Mute sound" title="Sound (M)" aria-pressed="false">
+        <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="Pinball table" role="img"></canvas>
+    <button class="nudge" id="nudgeBtn" aria-label="Nudge the table" hidden>Nudge</button>
+
+    <section class="overlay" id="title">
+      <div class="card">
+        <h1>Coral <span>Carom</span></h1>
+        <p class="lead">Flip the pearl into the reef. Light all five clams to raise the tide.</p>
+        <p class="keys" id="howKeys"><kbd>←</kbd>/<kbd>Z</kbd> left flipper · <kbd>→</kbd>/<kbd>/</kbd> right flipper · <kbd>Space</kbd> nudge</p>
+        <p class="keys" id="howTouch" hidden>Tap and hold the left or right half of the table to flip.</p>
+        <button class="primary" id="startBtn">Play</button>
+        <p class="small">Best: <b id="bestTitle">0</b></p>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden>
+      <div class="card">
+        <h2>Paused</h2>
+        <button class="primary" id="resumeBtn">Resume</button>
+        <button class="ghost" id="restartBtn">Restart</button>
+        <p class="small">P / Esc to resume · R to restart</p>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" hidden>
+      <div class="card">
+        <h2>Low tide</h2>
+        <p class="big" id="finalScore">0</p>
+        <p class="small" id="finalNote"></p>
+        <button class="primary" id="againBtn">Play again</button>
+      </div>
+    </section>
+  </div>
+  <p class="sr" aria-live="polite" id="live"></p>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

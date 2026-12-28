@@ -1,5 +1,19 @@
 [
   {
+    "slug": "coral-carom",
+    "name": "Coral Carom",
+    "description": "A pocket pinball table on a coral reef: flip the pearl into anemone bumpers, light all five clams to raise the tide, and carom off drifting jellies as the water gets rougher.",
+    "tags": [
+      "game",
+      "arcade",
+      "pinball",
+      "physics",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-28T08:10:44.162Z"
+  },
+  {
     "slug": "coil-courier",
     "name": "Coil Courier",
     "description": "A first-in, first-out delivery arcade game: drive a chain of crates around town, load parcels by driving over them, and unload only the oldest one at your tail at the house of its colour — chain deliveries before your steam runs out.",

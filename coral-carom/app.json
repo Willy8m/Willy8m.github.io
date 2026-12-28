@@ -1,0 +1,14 @@
+{
+  "slug": "coral-carom",
+  "name": "Coral Carom",
+  "description": "A pocket pinball table on a coral reef: flip the pearl into anemone bumpers, light all five clams to raise the tide, and carom off drifting jellies as the water gets rougher.",
+  "tags": [
+    "game",
+    "arcade",
+    "pinball",
+    "physics",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Coral Carom: a reef-themed pocket pinball game with tides, jellies, synthesized sound and node-tested physics"
+}
