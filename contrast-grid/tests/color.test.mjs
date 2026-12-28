@@ -53,3 +53,19 @@ assert.ok(buildReport(['#000000', '#ffffff'], 'all').includes('21.00:1'));
 assert.ok(buildReport(['#777777', '#888888'], 'aaa').includes('No pairs match'));
 
 console.log('all color tests passed');
+
+// vision simulation
+import { simulate, VISION_TYPES } from '../color.js';
+assert.equal(simulate('#2563eb', 'normal'), '#2563eb');
+for (const t of VISION_TYPES) {
+  assert.equal(simulate('#000000', t), '#000000', t + ' keeps black');
+  assert.equal(simulate('#ffffff', t), '#ffffff', t + ' keeps white');
+}
+const gray = simulate('#e11d48', 'achromatopsia');
+assert.ok(gray[1] + gray[2] === gray[3] + gray[4] && gray[3] + gray[4] === gray[5] + gray[6], 'achromatopsia is gray');
+assert.ok(Math.abs(contrast(gray, '#ffffff') - contrast('#e11d48', '#ffffff')) < 0.05, 'gray keeps luminance');
+// red vs green become near-indistinguishable for deuteranopes
+const rg = contrast(simulate('#d32f2f', 'deuteranopia'), simulate('#388e3c', 'deuteranopia'));
+assert.ok(rg < 1.6, 'red/green collapse for deutan: ' + rg);
+assert.equal(simulate('nope', 'protanopia'), null);
+console.log('vision tests passed');

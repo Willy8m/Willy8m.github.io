@@ -700,15 +700,14 @@
   {
     "slug": "contrast-grid",
     "name": "Contrast Grid",
-    "description": "Paste a palette and see the WCAG contrast of every text/background pair at once, with one-click accessible fixes.",
+    "description": "Paste a palette and see the WCAG contrast of every text/background pair at once, with one-click accessible fixes and color-blindness simulation.",
     "tags": [
       "utility",
       "design",
       "accessibility",
       "color"
     ],
-    "createdAt": "2026-12-05T07:07:38.894Z",
-    "thumb": "contrast-grid/thumb.jpg?v=mxlv84cz"
+    "createdAt": "2026-12-05T07:07:38.894Z"
   },
   {
     "slug": "polyrhythm-wheel",

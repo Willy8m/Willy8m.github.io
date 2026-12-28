@@ -44,13 +44,19 @@
     <section class="panel" aria-labelledby="grid-h">
       <div class="panel-head">
         <h2 id="grid-h">Pairs</h2>
-        <div class="filters" role="radiogroup" aria-label="Filter pairs">
-          <label><input type="radio" name="filter" value="all" checked /> All</label>
-          <label><input type="radio" name="filter" value="aa" /> AA+ only</label>
-          <label><input type="radio" name="filter" value="aaa" /> AAA only</label>
+        <div class="grid-tools">
+          <div class="filters" role="radiogroup" aria-label="Filter pairs">
+            <label><input type="radio" name="filter" value="all" checked /> All</label>
+            <label><input type="radio" name="filter" value="aa" /> AA+ only</label>
+            <label><input type="radio" name="filter" value="aaa" /> AAA only</label>
+          </div>
+          <label class="vision"><span>Simulate</span>
+            <select id="vision" title="Draw the grid and preview as seen with a color-vision deficiency"></select>
+          </label>
         </div>
       </div>
       <p class="muted small">Rows are <strong>text</strong> colors, columns are <strong>backgrounds</strong>. AA needs 4.5:1 for body text (3:1 for large text); AAA needs 7:1.</p>
+      <p id="sim-note" class="sim-note small" hidden></p>
       <div id="grid-wrap" class="grid-wrap"></div>
       <div class="stats-row">
         <div id="stats" class="stats" aria-live="polite"></div>
@@ -74,6 +80,7 @@
           <p class="d-pair muted" id="d-pair"></p>
           <p class="big-ratio"><span id="d-ratio"></span><span class="muted">:1</span></p>
           <p class="apca" id="d-apca"></p>
+          <p class="sim small" id="d-sim" hidden></p>
           <ul class="checks" id="d-checks"></ul>
           <div id="d-fixes" class="fixes"></div>
         </div>

@@ -191,3 +191,32 @@ export function buildReport(colors, filter = 'all') {
   if (!rows.length) lines.push('| — | — | — | No pairs match | — |');
   return lines.join('\n') + '\n';
 }
+
+/* ---------- color-vision deficiency simulation ---------- */
+// Matrices act on linear RGB. Protan/deutan: Viénot, Brettel & Mollon (1999);
+// tritan: Machado, Oliveira & Fernandes (2009) at full severity;
+// achromatopsia: plain relative luminance.
+const CVD = {
+  protanopia: [[0.11238, 0.88762, 0], [0.11238, 0.88762, 0], [0.00401, -0.00401, 1]],
+  deuteranopia: [[0.29275, 0.70725, 0], [0.29275, 0.70725, 0], [-0.02234, 0.02234, 1]],
+  tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]],
+  achromatopsia: [[0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722]],
+};
+export const VISION_TYPES = ['normal', ...Object.keys(CVD)];
+
+const toLinear = (v) => channel(v);
+const toSrgb = (v) => {
+  const c = clamp(v, 0, 1);
+  return 255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+};
+
+/** How `color` looks to someone with the given vision type. Returns a #rrggbb hex. */
+export function simulate(color, type) {
+  const c = typeof color === 'string' ? parseColor(color) : color;
+  if (!c) return null;
+  const m = CVD[type];
+  if (!m) return toHex(c);
+  const lin = [toLinear(c.r), toLinear(c.g), toLinear(c.b)];
+  const [r, g, b] = m.map((row) => toSrgb(row[0] * lin[0] + row[1] * lin[1] + row[2] * lin[2]));
+  return toHex({ r, g, b });
+}

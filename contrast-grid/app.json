@@ -1,7 +1,12 @@
 {
   "slug": "contrast-grid",
   "name": "Contrast Grid",
-  "description": "Paste a palette and see the WCAG contrast of every text/background pair at once, with one-click accessible fixes.",
-  "tags": ["utility", "design", "accessibility", "color"],
-  "changeSummary": "Contrast Grid: fix wrapping cell badges and fix-row layout, parse 4-digit hex and percent rgb(), add APCA Lc to pair detail and a Copy report Markdown export"
+  "description": "Paste a palette and see the WCAG contrast of every text/background pair at once, with one-click accessible fixes and color-blindness simulation.",
+  "tags": [
+    "utility",
+    "design",
+    "accessibility",
+    "color"
+  ],
+  "changeSummary": "Contrast Grid: keep keyboard focus on grid cells after selecting or applying a fix, and add a color-vision simulation (protan/deutan/tritan/achromat) for the grid and the pair preview, with a simulated-ratio warning"
 }

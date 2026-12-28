@@ -1,11 +1,15 @@
-import { contrast, rating, formatRatio, normalizeHex, extractColors, suggestFix, apca, apcaUse, buildReport } from './color.js';
+import { contrast, rating, formatRatio, normalizeHex, extractColors, suggestFix, apca, apcaUse, buildReport, simulate, VISION_TYPES } from './color.js';
 
 const STORE = 'contrast-grid:v1';
+const VISION_STORE = 'contrast-grid:vision';
+const VISION_LABELS = { normal: 'Normal vision', protanopia: 'Protanopia (no red cones)', deuteranopia: 'Deuteranopia (no green cones)', tritanopia: 'Tritanopia (no blue cones)', achromatopsia: 'Achromatopsia (no color)' };
 const SAMPLE = ['#111827', '#f8fafc', '#2563eb', '#f59e0b', '#64748b', '#e11d48'];
 const MAX = 16;
 
 const $ = (id) => document.getElementById(id);
-const state = { colors: [], filter: 'all', sel: null };
+const state = { colors: [], filter: 'all', sel: null, vision: 'normal' };
+/** Color as drawn on screen under the current vision simulation. */
+const view = (hex) => (state.vision === 'normal' ? hex : simulate(hex, state.vision));
 
 function load() {
   const hash = new URLSearchParams(location.hash.slice(1)).get('c');
@@ -122,6 +126,9 @@ function renderGrid() {
   const wrap = $('grid-wrap');
   wrap.textContent = '';
   const cols = state.colors;
+  const note = $('sim-note');
+  note.hidden = state.vision === 'normal';
+  if (!note.hidden) note.textContent = `Colors are drawn as seen with ${VISION_LABELS[state.vision].toLowerCase()}. Ratios and badges still score the real colors (that's what WCAG checks).`;
   if (cols.length < 2) {
     const p = document.createElement('p');
     p.className = 'empty';
@@ -142,7 +149,7 @@ function renderGrid() {
   cols.forEach((c) => {
     const th = document.createElement('th');
     th.scope = 'col';
-    th.innerHTML = `${c}<span class="hchip" style="background:${c}"></span>`;
+    th.innerHTML = `${c}<span class="hchip" style="background:${view(c)}"></span>`;
     thead.append(th);
   });
   const tbody = table.createTBody();
@@ -151,15 +158,15 @@ function renderGrid() {
     const tr = tbody.insertRow();
     const th = document.createElement('th');
     th.scope = 'row';
-    th.innerHTML = `${fg}<span class="hchip" style="background:${fg}"></span>`;
+    th.innerHTML = `${fg}<span class="hchip" style="background:${view(fg)}"></span>`;
     tr.append(th);
     cols.forEach((bg, c) => {
       const td = tr.insertCell();
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cell';
-      btn.style.background = bg;
-      btn.style.color = fg;
+      btn.style.background = view(bg);
+      btn.style.color = view(fg);
       if (r === c || fg === bg) {
         btn.classList.add('same');
         btn.disabled = true;
@@ -192,9 +199,10 @@ function renderGrid() {
     <span class="stat"><b class="tag FAIL">Fail</b> ${counts.FAIL}</span>`;
 }
 
-function select(fg, bg) {
+function select(fg, bg, keepFocus = document.activeElement?.closest?.('#grid-wrap')) {
   state.sel = { fg, bg };
   renderGrid();
+  if (keepFocus) document.querySelector(`.cell[data-fg="${fg}"][data-bg="${bg}"]`)?.focus({ preventScroll: true });
   renderDetail();
   const d = $('detail');
   d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
@@ -213,8 +221,14 @@ function renderDetail() {
   const bg = state.colors[sel.bg];
   const ratio = contrast(fg, bg);
   const pv = $('preview');
-  pv.style.background = bg;
-  pv.style.color = fg;
+  pv.style.background = view(bg);
+  pv.style.color = view(fg);
+  const sim = $('d-sim');
+  if (state.vision === 'normal') { sim.hidden = true; } else {
+    const sr = contrast(view(fg), view(bg));
+    sim.hidden = false;
+    sim.innerHTML = `Preview simulates <b>${VISION_LABELS[state.vision].split(' (')[0].toLowerCase()}</b>: <code>${view(fg)}</code> on <code>${view(bg)}</code> ≈ ${formatRatio(sr)}:1${sr < 3 && ratio >= 3 ? ' <span class="no">— much weaker for these readers</span>' : ''}`;
+  }
   $('d-ratio').textContent = formatRatio(ratio);
   $('d-pair').innerHTML = `<code>${fg}</code> text on <code>${bg}</code>`;
   const lc = apca(fg, bg);
@@ -257,6 +271,7 @@ function renderDetail() {
         if (state.colors.includes(s.hex)) { toast(`${s.hex} is already in the palette`); return; }
         state.colors[idx] = s.hex;
         commit();
+        $('swap').focus();
         toast(`Replaced ${old} with ${s.hex}`);
       });
       const copy = document.createElement('button');
@@ -310,6 +325,16 @@ $('paste-form').addEventListener('submit', (e) => {
   const n = addColors(found);
   $('paste').value = '';
   toast(n ? `Imported ${n} color${n === 1 ? '' : 's'}` : (state.colors.length >= MAX ? `Palette is full (${MAX} max)` : 'Those colors are already in the palette'));
+});
+const visionSel = $('vision');
+visionSel.innerHTML = VISION_TYPES.map((t) => `<option value="${t}">${VISION_LABELS[t]}</option>`).join('');
+try { const v = localStorage.getItem(VISION_STORE); if (VISION_TYPES.includes(v)) state.vision = v; } catch { /* ignore */ }
+visionSel.value = state.vision;
+visionSel.addEventListener('change', () => {
+  state.vision = visionSel.value;
+  try { localStorage.setItem(VISION_STORE, state.vision); } catch { /* ignore */ }
+  renderGrid();
+  renderDetail();
 });
 document.querySelectorAll('input[name=filter]').forEach((r) => r.addEventListener('change', () => { state.filter = r.value; renderGrid(); }));
 window.addEventListener('hashchange', () => { state.colors = load(); state.sel = null; renderSwatches(); renderGrid(); renderDetail(); });
