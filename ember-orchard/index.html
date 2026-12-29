@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ember Orchard — keep the night orchard warm</title>
+<meta name="description" content="An original roguelite-lite arena survival game: steer an ember spirit that fires on its own, melt waves of frost creatures, gather sap and pick a new boon at every level.">
+<meta name="theme-color" content="#070a14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101a2c'/%3E%3Cpath d='M32 8C40 22 48 28 48 40a16 16 0 0 1-32 0C16 28 24 22 32 8z' fill='%23ff8a3d'/%3E%3Ccircle cx='32' cy='41' r='10' fill='%23ffd27a'/%3E%3Ccircle cx='32' cy='42' r='5' fill='%23fff6e0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Ember Orchard playfield" role="img"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="hud" id="hud" hidden>
+  <div class="xp" aria-hidden="true"><div class="xp-fill" id="xpFill"></div></div>
+  <div class="hud-row">
+    <div class="hud-left">
+      <span class="hearts" id="hearts" role="img"></span>
+      <span class="lvl" id="lvl">Lv 1</span>
+    </div>
+    <div class="hud-mid"><span class="score" id="score">0</span><span class="time" id="time">0:00</span></div>
+    <div class="hud-right">
+      <button class="icon-btn" data-mute="icon" aria-label="Toggle sound" title="Sound (M)">🔊</button>
+      <button class="icon-btn" id="pauseBtn" aria-label="Pause" title="Pause (P / Esc)">❚❚</button>
+    </div>
+  </div>
+</div>
+
+<p class="hint" id="hint" hidden>Move with <kbd>WASD</kbd> / arrows or drag anywhere — your embers fire by themselves.</p>
+
+<section class="overlay" id="title" aria-labelledby="titleH">
+  <div class="panel">
+    <div class="logo" aria-hidden="true"></div>
+    <h1 id="titleH">Ember Orchard</h1>
+    <p class="howto">Frost creeps into the orchard. <b>Move</b> your ember spirit — it fires on its own — gather <b>sap</b> and pick a boon each level. How long can you keep the night warm?</p>
+    <ul class="keys">
+      <li class="kbd-only"><kbd>WASD</kbd>/<kbd>Arrows</kbd> move · <kbd>P</kbd> pause · <kbd>M</kbd> sound</li>
+      <li class="touch-only">Drag anywhere on the screen to move</li>
+    </ul>
+    <button class="btn primary" id="playBtn" data-autofocus>Light the ember</button>
+    <p class="best" id="bestTitle"></p>
+    <button class="btn ghost small" data-mute="label" aria-label="Toggle sound">Sound: on</button>
+  </div>
+</section>
+
+<section class="overlay" id="pause" hidden aria-labelledby="pauseH">
+  <div class="panel">
+    <h2 id="pauseH">Paused</h2>
+    <button class="btn primary" id="resumeBtn" data-autofocus>Resume</button>
+    <button class="btn" id="restartBtn">Restart</button>
+    <button class="btn ghost" id="quitBtn">Title screen</button>
+    <button class="btn ghost small" data-mute="label" aria-label="Toggle sound">Sound: on</button>
+  </div>
+</section>
+
+<section class="overlay" id="choose" hidden aria-labelledby="chooseH">
+  <div class="panel wide">
+    <h2 id="chooseH">Level <span id="chooseLvl">2</span> — choose a boon</h2>
+    <div class="choices" id="choices"></div>
+  </div>
+</section>
+
+<section class="overlay" id="over" hidden aria-labelledby="overH">
+  <div class="panel">
+    <h2 id="overH">The ember fades</h2>
+    <p class="final" id="finalScore">0</p>
+    <p class="best" id="finalBest"></p>
+    <p class="stats" id="finalStats"></p>
+    <button class="btn primary" id="againBtn" data-autofocus>Play again</button>
+    <button class="btn ghost" id="menuBtn">Title screen</button>
+  </div>
+</section>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

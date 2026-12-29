@@ -1,0 +1,13 @@
+{
+  "slug": "ember-orchard",
+  "name": "Ember Orchard",
+  "description": "A roguelite-lite arena survival game: steer an ember spirit that fires on its own, melt waves of frost creatures, gather sap and pick a new boon at every level.",
+  "tags": [
+    "game",
+    "arcade",
+    "roguelite",
+    "survival",
+    "canvas"
+  ],
+  "changeSummary": "Add Ember Orchard, a roguelite-lite arena survival game with auto-firing embers, frost foes and level-up boons"
+}

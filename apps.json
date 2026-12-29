@@ -1,5 +1,18 @@
 [
   {
+    "slug": "ember-orchard",
+    "name": "Ember Orchard",
+    "description": "A roguelite-lite arena survival game: steer an ember spirit that fires on its own, melt waves of frost creatures, gather sap and pick a new boon at every level.",
+    "tags": [
+      "game",
+      "arcade",
+      "roguelite",
+      "survival",
+      "canvas"
+    ],
+    "createdAt": "2026-12-29T02:10:21.215Z"
+  },
+  {
     "slug": "railbloom",
     "name": "Railbloom",
     "description": "A rail-switching puzzle arcade game: flip the junctions so every coloured seed cart rolls into its matching garden as the tracks branch out and the carts speed up.",
