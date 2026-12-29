@@ -1,0 +1,14 @@
+{
+  "slug": "skipline",
+  "name": "Skipline",
+  "description": "A one-button jump-rope rhythm game: hop the turning rope on the beat, hold to float for fireflies, and survive double-dutch rounds as the rope speeds up.",
+  "tags": [
+    "game",
+    "rhythm",
+    "one-button",
+    "arcade",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Skipline, a one-button jump-rope rhythm game with perfect timing combos, fireflies and double-dutch rounds."
+}
