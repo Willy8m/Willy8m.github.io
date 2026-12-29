@@ -1,0 +1,13 @@
+{
+  "slug": "hushfoot",
+  "name": "Hushfoot",
+  "description": "A bite-sized stealth heist: sneak a masked thief past lantern-bearing wardens, hide in tall grass, toss pebbles to distract them and grab every gem before you slip out.",
+  "tags": [
+    "game",
+    "stealth",
+    "arcade",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Hushfoot, a stealth arcade game with vision cones, hiding grass, pebble distractions and procedurally generated floors."
+}

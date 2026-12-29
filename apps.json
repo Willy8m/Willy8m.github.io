@@ -1,5 +1,18 @@
 [
   {
+    "slug": "hushfoot",
+    "name": "Hushfoot",
+    "description": "A bite-sized stealth heist: sneak a masked thief past lantern-bearing wardens, hide in tall grass, toss pebbles to distract them and grab every gem before you slip out.",
+    "tags": [
+      "game",
+      "stealth",
+      "arcade",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-29T21:09:10.383Z"
+  },
+  {
     "slug": "skipline",
     "name": "Skipline",
     "description": "A one-button jump-rope rhythm game: hop the turning rope on the beat, hold to float for fireflies, and survive double-dutch rounds as the rope speeds up.",
