@@ -1,6 +1,7 @@
 import {
   COLS, ROWS, N, mulberry32, targetForLevel, clearsForLevel, tideRate, tideRelief, scoreFor,
   colOf, rowOf, idx, pathSum, stepKind, judge, isValidClear, findPath, ensureSolvable, createGrid, collapse,
+  dateKey, seedFrom, COMBO_WINDOW, shareText,
 } from './logic.js';
 import { unlockAudio, isMuted, setMuted, sfx } from './audio.js';
 
@@ -9,6 +10,10 @@ const canvas = $('game');
 const ctx = canvas.getContext('2d');
 const stage = $('stage');
 const BEST_KEY = 'tally-tide:best';
+const DAILY_KEY = 'tally-tide:daily:';
+const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+function readNum(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
+function writeNum(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* ignore */ } }
 
 // ---------- theme ----------
 const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
@@ -44,9 +49,11 @@ darkMQ.addEventListener?.('change', buildTheme);
 const S = {
   mode: 'title', grid: new Uint8Array(N), target: 10, level: 1, cleared: 0, score: 0,
   best: 0, combo: 0, lastClearT: -10, tide: 0, path: [], cursor: idx(2, 3), dragging: false,
+  daily: false, date: '', bannerText: '', comboShown: -1,
   time: 0, idleT: 0, hint: null, shake: 0, flash: 0, levelBanner: 0, warnT: 0,
 };
-try { S.best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { /* ignore */ }
+S.best = readNum(BEST_KEY);
+const bestKey = () => (S.daily ? DAILY_KEY + S.date : BEST_KEY);
 let rng = mulberry32(Date.now());
 
 // per-cell animation
@@ -119,26 +126,39 @@ function show(name) {
   const btn = name && screens[name] ? screens[name].querySelector('.btn.primary') : null;
   if (btn) btn.focus(); else canvas.focus();
 }
-function refreshTitleBest() { $('title-best').textContent = S.best ? `Best score: ${S.best}` : 'Tip: chains of 4+ pebbles are worth far more.'; }
+function refreshTitleBest() {
+  const best = readNum(BEST_KEY), today = readNum(DAILY_KEY + dateKey());
+  $('title-best').textContent = best ? `Best score: ${best}` : 'Tip: chains of 4+ pebbles are worth far more.';
+  $('daily-note').textContent = today ? `Today's daily best: ${today}` : 'Same board for everyone today.';
+}
 refreshTitleBest();
 
-function newGame() {
-  rng = mulberry32((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+function newGame(daily = S.daily) {
+  S.daily = daily; S.date = dateKey();
+  rng = mulberry32(daily ? seedFrom('tally-tide:' + S.date) : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
+  S.best = readNum(bestKey());
+  $('mode-tag').classList.toggle('hidden', !daily);
+  $('pause-mode').textContent = daily ? `Daily tide · ${S.date}` : '';
+  setBanner();
   S.level = 1; S.target = targetForLevel(1); S.cleared = 0; S.score = 0; S.combo = 0; S.tide = 0;
   S.path.length = 0; S.dragging = false; S.idleT = 0; S.hint = null; S.lastClearT = -10; S.levelBanner = 1.6;
   S.grid = createGrid(rng, S.target);
   for (let i = 0; i < N; i++) { yOff[i] = -ROWS - 1 + rowOf(i) * 0.3 - Math.random(); vel[i] = 0; squash[i] = 0; pop[i] = 0; }
   S.mode = 'play'; show(null); updateHud();
-  hud.hint.textContent = 'Drag through touching pebbles to make the target.';
+  hud.hint.textContent = daily ? `Daily tide for ${S.date}: same board for everyone.` : 'Drag through touching pebbles to make the target.';
 }
+function setBanner() { S.bannerText = `Level ${S.level} · make ${S.target}`; }
+function toTitle() { cancelPath(); S.mode = 'title'; S.tide = 0; S.daily = false; $('mode-tag').classList.add('hidden'); refreshTitleBest(); show('title'); hud.hint.textContent = 'Chain pebbles that add up to the target.'; }
 function pause() { if (S.mode !== 'play') return; cancelPath(); S.mode = 'paused'; show('paused'); }
 function resume() { if (S.mode !== 'paused') return; S.mode = 'play'; show(null); }
 function gameOver() {
   S.mode = 'over'; cancelPath(); sfx.over(); S.shake = 14;
   const isBest = S.score > S.best;
-  if (isBest) { S.best = S.score; try { localStorage.setItem(BEST_KEY, String(S.best)); } catch (e) { /* ignore */ } }
+  if (isBest) { S.best = S.score; writeNum(bestKey(), S.best); }
+  if (S.daily && S.score > readNum(BEST_KEY)) writeNum(BEST_KEY, S.score);
   $('final-score').textContent = S.score;
-  $('final-note').textContent = isBest && S.score > 0 ? 'New best score!' : `Best: ${S.best} · reached level ${S.level}`;
+  $('final-note').textContent = isBest && S.score > 0 ? 'New best score!' : `${S.daily ? 'Today\'s best' : 'Best'}: ${S.best} · reached level ${S.level}`;
+  $('share-btn').textContent = 'Copy result';
   refreshTitleBest(); updateHud();
   setTimeout(() => { if (S.mode === 'over') show('over'); }, 700);
 }
@@ -171,7 +191,7 @@ function commit() {
     cancelPath(); return;
   }
   const len = path.length;
-  S.combo = S.time - S.lastClearT < 3.5 ? S.combo + 1 : 0;
+  S.combo = S.time - S.lastClearT < COMBO_WINDOW ? S.combo + 1 : 0;
   S.lastClearT = S.time;
   const pts = scoreFor(len, S.combo, S.level);
   S.score += pts;
@@ -190,7 +210,7 @@ function commit() {
   let levelUp = false;
   if (S.cleared >= clearsForLevel(S.level)) {
     S.level++; S.cleared = 0; S.target = targetForLevel(S.level); levelUp = true;
-    S.tide = Math.max(0, S.tide - 0.15); S.levelBanner = 1.8; sfx.level();
+    S.tide = Math.max(0, S.tide - 0.15); S.levelBanner = 1.8; setBanner(); sfx.level();
     hud.hint.textContent = `Level ${S.level}: make ${S.target}.`;
   }
   ensureSolvable(S.grid, rng, S.target, levelUp ? null : res.fresh);
@@ -242,10 +262,11 @@ const DIRS = {
 window.addEventListener('keydown', (e) => {
   unlockAudio();
   if (e.code === 'KeyM') { toggleMute(); return; }
-  if (S.mode === 'title') { if (e.code === 'Enter' || e.code === 'Space') { if (document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); newGame(); } } return; }
+  if (S.mode === 'title') { if (e.code === 'Enter' || e.code === 'Space') { if (document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); newGame(false); } } return; }
   if (S.mode === 'paused') {
     if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); resume(); }
     else if (e.code === 'KeyR') newGame();
+    else if (e.code === 'KeyQ') toTitle();
     return;
   }
   if (S.mode === 'over') { if (e.code === 'KeyR') newGame(); return; }
@@ -280,10 +301,19 @@ function syncMute() { const b = $('mute-btn'); b.textContent = isMuted() ? '🔇
 syncMute();
 $('mute-btn').addEventListener('click', () => { unlockAudio(); toggleMute(); });
 $('pause-btn').addEventListener('click', () => { unlockAudio(); if (S.mode === 'play') pause(); else if (S.mode === 'paused') resume(); });
-$('play-btn').addEventListener('click', () => { unlockAudio(); newGame(); });
+$('play-btn').addEventListener('click', () => { unlockAudio(); newGame(false); });
+$('daily-btn').addEventListener('click', () => { unlockAudio(); newGame(true); });
+$('menu-btn').addEventListener('click', toTitle);
+$('pmenu-btn').addEventListener('click', toTitle);
+$('share-btn').addEventListener('click', async () => {
+  const text = shareText({ daily: S.daily, date: S.date, score: S.score, level: S.level });
+  const b = $('share-btn');
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied!'; }
+  catch (e) { b.textContent = 'Copy failed'; window.prompt('Copy your result:', text); }
+});
 $('again-btn').addEventListener('click', () => { unlockAudio(); newGame(); });
 $('resume-btn').addEventListener('click', resume);
-$('restart-btn').addEventListener('click', newGame);
+$('restart-btn').addEventListener('click', () => newGame());
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 window.addEventListener('blur', () => { if (S.mode === 'play' && !S.dragging) pause(); });
 
@@ -331,7 +361,7 @@ function inHint(i) { return S.hint !== null && S.hint.indexOf(i) !== -1; }
 function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  const sh = S.shake > 0.3 ? S.shake : 0;
+  const sh = S.shake > 0.3 && !reduceMQ.matches ? S.shake : 0;
   ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
 
   // sand bed
@@ -449,20 +479,31 @@ function render() {
     ctx.globalAlpha = Math.min(1, S.levelBanner * 2);
     ctx.font = bannerFont;
     ctx.lineWidth = 6; ctx.strokeStyle = T.dark ? '#0a1f26' : '#ffffff';
-    ctx.strokeText(LEVEL_TEXT[Math.min(S.level, LEVEL_TEXT.length - 1)], W / 2, by + bh * 0.42);
-    ctx.fillStyle = T.under; ctx.fillText(LEVEL_TEXT[Math.min(S.level, LEVEL_TEXT.length - 1)], W / 2, by + bh * 0.42);
+    ctx.strokeText(S.bannerText, W / 2, by + bh * 0.42);
+    ctx.fillStyle = T.under; ctx.fillText(S.bannerText, W / 2, by + bh * 0.42);
     ctx.globalAlpha = 1;
   }
-  if (S.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${(S.flash * 0.4).toFixed(3)})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
+  if (S.flash > 0 && !reduceMQ.matches) { ctx.fillStyle = `rgba(255,255,255,${(S.flash * 0.4).toFixed(3)})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
 }
 const NUMS = Array.from({ length: 100 }, (_, k) => String(k));
-const LEVEL_TEXT = Array.from({ length: 40 }, (_, k) => `Level ${k} · make ${targetForLevel(k || 1)}`);
 
+const comboEl = $('combo'), comboX = $('combo-x');
+function updateCombo() {
+  const left = COMBO_WINDOW - (S.time - S.lastClearT);
+  const on = S.mode === 'play' && left > 0;
+  if (!on) { if (S.comboShown !== -1) { comboEl.classList.add('hidden'); S.comboShown = -1; } return; }
+  if (S.comboShown === -1) comboEl.classList.remove('hidden');
+  const t = Math.round((left / COMBO_WINDOW) * 60) / 60;
+  if (t !== S.comboShown) { comboEl.style.setProperty('--t', t); S.comboShown = t; }
+  const x = `×${S.combo + 2}`;
+  if (comboX.textContent !== x) comboX.textContent = x;
+}
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (S.mode !== 'paused') update(dt);
   render();
+  updateCombo();
   requestAnimationFrame(frame);
 }
 resize();

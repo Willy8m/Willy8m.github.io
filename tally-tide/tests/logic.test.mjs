@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {
   COLS, ROWS, N, mulberry32, targetForLevel, clearsForLevel, tideRate, tideRelief, scoreFor,
   idx, isAdjacent, pathSum, stepKind, judge, isValidClear, findPath, ensureSolvable, createGrid, collapse,
+  dateKey, seedFrom, shareText,
 } from '../js/logic.js';
 
 let passed = 0;
@@ -87,6 +88,28 @@ t('progression is monotonic and bounded', () => {
   assert.ok(scoreFor(4, 0, 1) > scoreFor(2, 0, 1));
   assert.ok(scoreFor(3, 2, 1) > scoreFor(3, 0, 1));
   assert.equal(scoreFor(2, 0, 1), 40);
+});
+
+t('daily seed is stable and date-based', () => {
+  assert.equal(dateKey(new Date(2026, 0, 5)), '2026-01-05');
+  assert.equal(seedFrom('2026-01-05'), seedFrom('2026-01-05'));
+  assert.notEqual(seedFrom('2026-01-05'), seedFrom('2026-01-06'));
+  const a = createGrid(mulberry32(seedFrom('x')), 10), b = createGrid(mulberry32(seedFrom('x')), 10);
+  assert.deepEqual([...a], [...b]);
+  assert.match(shareText({ daily: true, date: '2026-01-05', score: 120, level: 2 }), /daily 2026-01-05: 120 points, level 2/);
+  assert.ok(!shareText({ daily: false, score: 5, level: 1 }).includes('daily'));
+});
+
+t('daily seed is stable and date-based', () => {
+  assert.equal(dateKey(new Date(2026, 0, 5)), '2026-01-05');
+  assert.equal(seedFrom('2026-01-05'), seedFrom('2026-01-05'));
+  assert.notEqual(seedFrom('2026-01-05'), seedFrom('2026-01-06'));
+  const a = createGrid(mulberry32(seedFrom('x')), 10), b = createGrid(mulberry32(seedFrom('x')), 10);
+  assert.deepEqual([...a], [...b]);
+  const g = new Uint8Array(a); const ra = mulberry32(7), rb = mulberry32(7);
+  assert.deepEqual([...collapse(g, [0, 1], ra).grid], [...collapse(g, [0, 1], rb).grid]);
+  assert.match(shareText({ daily: true, date: '2026-01-05', score: 120, level: 2 }), /daily 2026-01-05: 120 points, level 2/);
+  assert.ok(!shareText({ daily: false, score: 5, level: 1 }).includes('daily'));
 });
 
 console.log(`\n${passed} tests passed`);

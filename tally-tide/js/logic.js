@@ -155,3 +155,22 @@ export function collapse(grid, removed, rng) {
   }
   return { grid: out, from, fresh };
 }
+
+/** Local calendar date as YYYY-MM-DD. */
+export function dateKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+/** Stable 32-bit seed from a string (FNV-1a), so everyone gets the same daily board. */
+export function seedFrom(str) {
+  let h = 0x811c9dc5;
+  for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+/** Combo window in seconds: clear again within this time to keep the multiplier. */
+export const COMBO_WINDOW = 3.5;
+/** Plain-text result line for sharing. */
+export function shareText({ daily, date, score, level }) {
+  const waves = '🌊'.repeat(Math.max(1, Math.min(level, 8)));
+  return `Tally Tide${daily ? ` daily ${date}` : ''}: ${score} points, level ${level} ${waves}`;
+}

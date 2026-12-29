@@ -593,17 +593,17 @@
   {
     "slug": "tally-tide",
     "name": "Tally Tide",
-    "description": "A number-path puzzle against the rising sea: drag through touching pebbles that add up to the target, and use long chains to push the tide back before it covers the board.",
+    "description": "A number-path puzzle against the rising sea: drag through touching pebbles that add up to the target, and use long chains to push the tide back. Includes a daily board that's the same for everyone.",
     "tags": [
       "game",
       "puzzle",
       "numbers",
       "canvas",
       "touch",
-      "keyboard"
+      "keyboard",
+      "daily"
     ],
-    "createdAt": "2026-12-13T21:17:25.794Z",
-    "thumb": "tally-tide/thumb.jpg?v=mxmchz8c"
+    "createdAt": "2026-12-13T21:17:25.794Z"
   },
   {
     "slug": "spin-sumo",

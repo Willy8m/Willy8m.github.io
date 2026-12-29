@@ -1,14 +1,15 @@
 {
   "slug": "tally-tide",
   "name": "Tally Tide",
-  "description": "A number-path puzzle against the rising sea: drag through touching pebbles that add up to the target, and use long chains to push the tide back before it covers the board.",
+  "description": "A number-path puzzle against the rising sea: drag through touching pebbles that add up to the target, and use long chains to push the tide back. Includes a daily board that's the same for everyone.",
   "tags": [
     "game",
     "puzzle",
     "numbers",
     "canvas",
     "touch",
-    "keyboard"
+    "keyboard",
+    "daily"
   ],
-  "changeSummary": "Add Tally Tide, a number-chain puzzle where exact-sum paths push back a rising tide"
+  "changeSummary": "Tally Tide: add a seeded Daily tide mode with its own daily best and a copy-result button, a combo timer ring, a way back to the menu, reduced-motion support, and an uncapped level banner"
 }

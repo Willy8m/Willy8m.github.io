@@ -55,3 +55,16 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--line); border-bott
 .icon { font: inherit; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
   color: var(--ink); cursor: pointer; font-size: 16px; }
 .hint { margin: 0; font-size: 13px; color: var(--muted); text-align: center; flex: 1; }
+.btn.link { border-color: transparent; font-size: 15px; padding: 6px 16px; min-width: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.mode-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: #fff; background: var(--sea); border-radius: 999px; padding: 1px 8px; margin-left: 4px; vertical-align: 1px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.combo { position: relative; width: 34px; height: 34px; flex: none; border-radius: 50%; pointer-events: none;
+  display: grid; place-items: center; font-weight: 800; font-size: 12px; color: var(--ink);
+  background: conic-gradient(var(--accent) calc(var(--t, 1) * 360deg), var(--line) 0); }
+.combo::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--bg); }
+.combo span { position: relative; }
+.combo.hidden { display: none; }
+@media (max-height: 560px) { .overlay { gap: 8px; padding: 12px; } .btn { padding: 8px 24px; font-size: 16px; } .keys { display: none; } }
+@media (prefers-reduced-motion: reduce) { .overlay { animation: none; } #prog { transition: none; } }
+.mode-tag.hidden { display: none; }

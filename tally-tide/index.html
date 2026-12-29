@@ -12,7 +12,7 @@
 <body>
 <main class="app">
   <header class="hud" aria-live="polite">
-    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Score<span id="mode-tag" class="mode-tag hidden">Daily</span></span><span class="row"><span id="score" class="val">0</span><span class="combo hidden" id="combo" title="Combo multiplier: clear again before the ring empties"><span id="combo-x">×2</span></span></span></div>
     <div class="target"><span class="lbl">Make</span><span id="target" class="val big">10</span><span id="sum" class="sum">&nbsp;</span></div>
     <div class="stat right"><span class="lbl">Level <b id="level">1</b></span><span class="best">Best <b id="best">0</b></span></div>
   </header>
@@ -24,14 +24,18 @@
       <h1>Tally <span>Tide</span></h1>
       <p class="how">Drag through touching pebbles that <b>add up to the target</b>. Longer chains push the tide back — don't let it cover the board.</p>
       <button class="btn primary" id="play-btn">Play</button>
+      <button class="btn" id="daily-btn">Daily tide</button>
+      <p class="small" id="daily-note">Same board for everyone today.</p>
       <p class="keys">Keys: arrows move · <kbd>Space</kbd> start/finish a chain · <kbd>Q E Z C</kbd> diagonals · <kbd>⌫</kbd> undo · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
       <p class="small" id="title-best"></p>
     </section>
 
     <section class="overlay hidden" id="pause-screen">
       <h2>Paused</h2>
+      <p class="small" id="pause-mode"></p>
       <button class="btn primary" id="resume-btn">Resume</button>
       <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn link" id="pmenu-btn">Menu</button>
     </section>
 
     <section class="overlay hidden" id="over-screen">
@@ -39,6 +43,8 @@
       <p class="final">Score <b id="final-score">0</b></p>
       <p class="small" id="final-note"></p>
       <button class="btn primary" id="again-btn">Play again</button>
+      <button class="btn" id="share-btn">Copy result</button>
+      <button class="btn link" id="menu-btn">Menu</button>
     </section>
   </div>
   <footer class="bar">
