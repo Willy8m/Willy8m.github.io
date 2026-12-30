@@ -1,0 +1,14 @@
+{
+  "slug": "rune-rain",
+  "name": "Rune Rain",
+  "description": "A spell-typing arcade game: type the glowing runes falling on an old bell tower before they crack its wall, chain combos and catch gold, frost and nova runes.",
+  "tags": [
+    "game",
+    "typing",
+    "word",
+    "arcade",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Rune Rain, a spell-typing arcade game with combos, special runes, rising levels and an on-screen keyboard for phones."
+}

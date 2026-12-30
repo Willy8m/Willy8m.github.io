@@ -1,5 +1,19 @@
 [
   {
+    "slug": "rune-rain",
+    "name": "Rune Rain",
+    "description": "A spell-typing arcade game: type the glowing runes falling on an old bell tower before they crack its wall, chain combos and catch gold, frost and nova runes.",
+    "tags": [
+      "game",
+      "typing",
+      "word",
+      "arcade",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-30T08:06:26.457Z"
+  },
+  {
     "slug": "snarlvine",
     "name": "Snarlvine",
     "description": "An untangling puzzle against the sundial: drag flower buds until no vines cross, and race through ever bigger thickets before time runs out.",

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rune Rain — a spell-typing arcade game</title>
+<meta name="description" content="Rune Rain: type the glowing runes falling on the old bell tower before they crack its walls. Chain combos, catch golden, frost and nova runes, and beat your best score.">
+<meta name="theme-color" content="#14112a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314112a'/%3E%3Cpath d='M32 10 L44 30 L32 54 L20 30 Z' fill='none' stroke='%23ffc96b' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M24 30 H40' stroke='%2388e1ff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <div id="hud" aria-live="off">
+    <div class="stat"><span class="lbl">Score</span><b id="score">0</b></div>
+    <div class="stat"><span class="lbl">Combo</span><b id="combo">0</b></div>
+    <div class="stat"><span class="lbl">Level</span><b id="level">1</b></div>
+    <div class="stat lives" aria-label="Bell tower strength"><span class="lbl">Wall</span><b id="lives">♦♦♦</b></div>
+    <div class="btns">
+      <button id="muteBtn" class="icon" aria-label="Mute sound" title="Sound (M)">🔊</button>
+      <button id="pauseBtn" class="icon" aria-label="Pause" title="Pause (Esc)">❚❚</button>
+    </div>
+  </div>
+  <div id="stage"><canvas id="cv" aria-label="Rune Rain playfield" role="img"></canvas></div>
+  <div id="kbd" aria-label="On-screen keyboard"></div>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <div class="card">
+      <h1 id="ovTitle">Rune Rain</h1>
+      <p id="ovText" class="lead">Type the falling runes before they crack the bell tower.</p>
+      <ul id="ovLegend" class="legend">
+        <li><i class="sw gold"></i>Gold rune — triple points</li>
+        <li><i class="sw frost"></i>Frost rune — slows the storm</li>
+        <li><i class="sw nova"></i>Nova rune — shatters every rune</li>
+      </ul>
+      <div id="ovStats" class="stats" hidden></div>
+      <p class="best">Best: <b id="best">0</b></p>
+      <div class="row">
+        <button id="playBtn" class="primary">Play</button>
+        <button id="restartBtn" hidden>Restart</button>
+      </div>
+      <p class="hint">Start a word by typing its first letter · <kbd>Backspace</kbd> lets go · <kbd>Esc</kbd> pauses</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
