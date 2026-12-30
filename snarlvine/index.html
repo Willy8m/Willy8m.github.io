@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snarlvine — untangle the garden against the clock</title>
+<meta name="description" content="An original untangling puzzle game: drag the buds of a snarled vine until no stems cross, then race on to bigger thickets before the sundial runs out.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317261c'/%3E%3Cpath d='M14 46 L32 18 L50 46 Z' fill='none' stroke='%237fd28a' stroke-width='4'/%3E%3Ccircle cx='14' cy='46' r='7' fill='%23f2a7c3'/%3E%3Ccircle cx='32' cy='18' r='7' fill='%23f7d36b'/%3E%3Ccircle cx='50' cy='46' r='7' fill='%23f2a7c3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header class="hud" aria-label="Game status">
+    <div class="stat"><span class="lbl">Thicket</span><span id="hudLevel" class="val">1</span></div>
+    <div class="stat"><span class="lbl">Score</span><span id="hudScore" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Snags</span><span id="hudSnags" class="val">0</span></div>
+    <div class="timer" aria-label="Time left"><div id="timeBar" class="bar"></div><span id="hudTime" class="tval">60</span></div>
+    <div class="btns">
+      <button id="btnMute" class="icon" type="button" aria-label="Mute sound" title="Mute (M)">♪</button>
+      <button id="btnPause" class="icon" type="button" aria-label="Pause" title="Pause (P / Esc)">❚❚</button>
+    </div>
+  </header>
+  <canvas id="board" tabindex="0" aria-label="Game board: drag buds so no vines cross. Keyboard: Tab or N selects a bud, arrow keys move it."></canvas>
+
+  <section id="title" class="overlay" aria-labelledby="titleH">
+    <div class="card">
+      <h1 id="titleH">Snarl<span>vine</span></h1>
+      <p class="how">Drag the buds until <b>no vines cross</b> — every untangled thicket buys more time.</p>
+      <p class="keys">Mouse or touch to drag · Keyboard: <kbd>Tab</kbd> pick a bud, arrows move it (<kbd>Shift</kbd> = faster)</p>
+      <button id="btnPlay" class="primary" type="button">Play</button>
+      <p class="best">Best: <span id="bestTitle">0</span></p>
+    </div>
+  </section>
+
+  <section id="paused" class="overlay hidden" aria-labelledby="pauseH">
+    <div class="card">
+      <h2 id="pauseH">Paused</h2>
+      <p class="how">The vines will wait for you.</p>
+      <div class="row">
+        <button id="btnResume" class="primary" type="button">Resume</button>
+        <button id="btnRestart" type="button">Restart</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="over" class="overlay hidden" aria-labelledby="overH">
+    <div class="card">
+      <h2 id="overH">The sun has set</h2>
+      <p class="big"><span id="overScore">0</span> pts</p>
+      <p class="how" id="overInfo"></p>
+      <p class="best" id="overBest"></p>
+      <button id="btnAgain" class="primary" type="button">Play again</button>
+    </div>
+  </section>
+  <div id="live" class="sr" aria-live="polite"></div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

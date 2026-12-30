@@ -1,0 +1,13 @@
+{
+  "slug": "snarlvine",
+  "name": "Snarlvine",
+  "description": "An untangling puzzle against the sundial: drag flower buds until no vines cross, and race through ever bigger thickets before time runs out.",
+  "tags": [
+    "game",
+    "puzzle",
+    "untangle",
+    "graph",
+    "touch"
+  ],
+  "changeSummary": "Add Snarlvine, a timed vine-untangling puzzle game with procedurally generated planar thickets"
+}

@@ -1,5 +1,18 @@
 [
   {
+    "slug": "snarlvine",
+    "name": "Snarlvine",
+    "description": "An untangling puzzle against the sundial: drag flower buds until no vines cross, and race through ever bigger thickets before time runs out.",
+    "tags": [
+      "game",
+      "puzzle",
+      "untangle",
+      "graph",
+      "touch"
+    ],
+    "createdAt": "2026-12-30T02:06:55.173Z"
+  },
+  {
     "slug": "hushfoot",
     "name": "Hushfoot",
     "description": "A bite-sized stealth heist: sneak a masked thief past lantern-bearing wardens, hide in tall grass, toss pebbles to distract them and grab every gem before you slip out.",
