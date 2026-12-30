@@ -1,5 +1,18 @@
 [
   {
+    "slug": "spore-hop",
+    "name": "Spore Hop",
+    "description": "A bouncy arcade climb: hop a little sprout up a glowing mushroom forest, slam down for super bounces, stomp thistle wasps and stay above the rising spore fog.",
+    "tags": [
+      "game",
+      "arcade",
+      "platformer",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-30T21:08:18.569Z"
+  },
+  {
     "slug": "rune-rain",
     "name": "Rune Rain",
     "description": "A spell-typing arcade game: type the glowing runes falling on an old bell tower before they crack its wall, chain combos and catch gold, frost and nova runes.",

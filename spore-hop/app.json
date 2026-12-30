@@ -1,0 +1,13 @@
+{
+  "slug": "spore-hop",
+  "name": "Spore Hop",
+  "description": "A bouncy arcade climb: hop a little sprout up a glowing mushroom forest, slam down for super bounces, stomp thistle wasps and stay above the rising spore fog.",
+  "tags": [
+    "game",
+    "arcade",
+    "platformer",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Spore Hop, a bouncy vertical climbing arcade game with slams, puffballs, rotten caps, wasps and rising fog."
+}

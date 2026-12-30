@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Spore Hop — bounce up a glowing mushroom forest</title>
+<meta name="description" content="A bouncy arcade climb: hop a little sprout up a glowing mushroom forest, slam down for super bounces, stomp thistle wasps and stay above the rising spore fog.">
+<meta name="theme-color" content="#171331">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171331'/%3E%3Cpath d='M8 44a24 18 0 0 1 48 0z' fill='%23f2a65a'/%3E%3Ccircle cx='22' cy='36' r='4' fill='%23ffe9c7'/%3E%3Ccircle cx='40' cy='33' r='3' fill='%23ffe9c7'/%3E%3Ccircle cx='32' cy='18' r='9' fill='%23b7f36b'/%3E%3Cpath d='M32 9q4-8 10-6-2 7-10 6' fill='%2379d65a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="game" aria-label="Spore Hop game field" role="img"></canvas>
+
+  <header class="hud" aria-live="off">
+    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Best</span><span id="best" class="val">0</span></div>
+    <div class="btns">
+      <button id="pauseBtn" class="icon" aria-label="Pause (P)" title="Pause (P)">❚❚</button>
+      <button id="muteBtn" class="icon" aria-label="Mute sound (M)" title="Mute (M)">🔊</button>
+    </div>
+  </header>
+
+  <div id="touch" class="touch" aria-hidden="true">
+    <div class="zone left"><span>◀</span></div>
+    <div class="zone mid"><span>⤓ slam</span></div>
+    <div class="zone right"><span>▶</span></div>
+  </div>
+
+  <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <div class="panel">
+      <h1 id="ovTitle">Spore Hop</h1>
+      <p id="ovText" class="lead">Steer your sprout up the mushroom forest — it bounces on its own. Slam down for a super bounce and stay above the fog.</p>
+      <div id="ovStats" class="stats" hidden></div>
+      <button id="ovBtn" class="primary">Play</button>
+      <ul class="keys" id="ovKeys">
+        <li><kbd>←</kbd><kbd>→</kbd> steer &nbsp;·&nbsp; <kbd>↓</kbd>/<kbd>Space</kbd> slam</li>
+        <li><kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>R</kbd> restart &nbsp;·&nbsp; <kbd>M</kbd> mute</li>
+        <li class="touch-hint">Touch: hold left/right side to steer, tap the middle or swipe down to slam.</li>
+      </ul>
+      <ul class="legend">
+        <li><i class="sw amber"></i>cap</li>
+        <li><i class="sw teal"></i>drifting</li>
+        <li><i class="sw pink"></i>puffball ×1.5</li>
+        <li><i class="sw grey"></i>rotten — breaks</li>
+        <li><i class="sw dew"></i>dew +25</li>
+        <li><i class="sw wasp"></i>wasp — stomp +50</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
