@@ -13,13 +13,19 @@ and the run is over. Let the gem's timer ring run out and the run is over too.
   each near miss. The timer shrinks from 8 s to 4.5 s, and at most 12 echoes haunt the
   arena (the oldest fades when a 13th is born). Your best score is saved locally.
 
+- **Daily run:** one shared seed per calendar day, so everyone starts with the same gems.
+  It keeps its own best score and try count for today; the Endless mode keeps the all-time best.
+- When an echo catches you, its whole route lights up and the game-over card tells you which gem
+  run it came from, alongside your score, gems, close calls and best.
+
 Tip: short, tidy routes make small echoes. Long detours fill the arena with your past.
 
 ## How it works
 - `logic.js` holds all the rules as pure, deterministic code (seeded RNG, fixed 60 Hz step):
   movement, wall clamping, path recording into preallocated `Float32Array`s, echo looping
   with harmless edge frames, collisions, near misses, scoring and gem placement that
-  prefers open space away from existing echo paths.
+  prefers open space away from existing echo paths. It also records which echo ended the run and
+  derives the daily seed from the local date.
 - `main.js` renders to a canvas (squash-and-stretch player, trails, particles from a pooled
   buffer, shockwaves, screen shake), handles keyboard/touch input, and pauses when the tab
   is hidden. `audio.js` synthesises every sound with the Web Audio API.

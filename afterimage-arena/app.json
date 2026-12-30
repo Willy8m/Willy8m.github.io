@@ -8,7 +8,8 @@
     "action",
     "canvas",
     "touch",
-    "keyboard"
+    "keyboard",
+    "daily"
   ],
-  "changeSummary": "Add Afterimage Arena, an arcade dodger where your past routes replay as echo hazards"
+  "changeSummary": "Add a Daily run mode with its own best, highlight the echo that caught you, show close calls on game over, and fix light-mode button contrast"
 }

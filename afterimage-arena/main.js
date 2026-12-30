@@ -1,5 +1,5 @@
 // Afterimage Arena — rendering, input and game flow. Rules live in logic.js.
-import { createGame, step, echoState, activeEchoCount, ARENA, CFG, DT } from './logic.js';
+import { createGame, step, echoState, activeEchoCount, dailySeed, dayKey, ARENA, CFG, DT } from './logic.js';
 import { sfx, unlock, isMuted, setMuted } from './audio.js';
 
 const BEST_KEY = 'afterimage-arena:best';
@@ -12,10 +12,31 @@ const ui = {
   overlay: $('overlay'), title: $('ovTitle'), text: $('ovText'), stats: $('ovStats'),
   play: $('playBtn'), restart: $('restartBtn'), keys: $('ovKeys'),
   pause: $('pauseBtn'), mute: $('muteBtn'),
+  daily: $('dailyBtn'), dailyNote: $('dailyNote'), bestLabel: $('bestLabel'),
 };
 
 let best = 0;
 try { best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch { /* ignore */ }
+
+// Daily run: one shared seed per calendar day, with its own best score.
+const DAILY_KEY = 'afterimage-arena:daily';
+let daily = false;
+let dailyDay = dayKey();
+let dailyBest = 0;
+let dailyTries = 0;
+function loadDaily() {
+  dailyDay = dayKey();
+  dailyBest = 0; dailyTries = 0;
+  try {
+    const d = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null');
+    if (d && d.day === dailyDay) { dailyBest = d.best | 0; dailyTries = d.tries | 0; }
+  } catch { /* ignore */ }
+}
+function saveDaily() {
+  try { localStorage.setItem(DAILY_KEY, JSON.stringify({ day: dailyDay, best: dailyBest, tries: dailyTries })); } catch { /* ignore */ }
+}
+loadDaily();
+const modeBest = () => (daily ? dailyBest : best);
 
 // ---------- state ----------
 let game = createGame((Math.random() * 1e9) | 0);
@@ -181,34 +202,62 @@ function readInput() {
 }
 
 // ---------- flow ----------
+function fmtDay(key) {
+  const [y, mo, d] = key.split('-').map(Number);
+  return new Date(y, mo - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
 function setOverlay(kind) {
   const o = ui.overlay;
-  if (kind === null) { o.hidden = true; canvas.focus?.(); return; }
+  if (kind === null) { o.hidden = true; return; }
   o.hidden = false;
   ui.stats.hidden = kind !== 'over';
   ui.restart.hidden = kind !== 'paused';
+  ui.daily.hidden = kind === 'paused';
+  ui.dailyNote.hidden = kind === 'paused';
+  if (dayKey() !== dailyDay) loadDaily();
+  const dailyInfo = `Daily run · ${fmtDay(dailyDay)} — same gems for everyone today. ` +
+    (dailyTries ? `Your best: ${dailyBest} in ${dailyTries} ${dailyTries === 1 ? 'try' : 'tries'}.` : 'Not played yet.');
+  ui.dailyNote.textContent = dailyInfo;
+  ui.daily.textContent = 'Daily run';
   if (kind === 'title') {
     ui.title.textContent = 'Afterimage Arena';
     ui.text.textContent = "Grab each gem — but the path you took comes back as an echo. Don't touch your past.";
     ui.play.textContent = 'Play';
   } else if (kind === 'paused') {
     ui.title.textContent = 'Paused';
-    ui.text.textContent = `${game.gems} gems so far. Your echoes are waiting.`;
+    ui.text.textContent = `${game.gems} ${game.gems === 1 ? 'gem' : 'gems'} so far${daily ? ' in the daily run' : ''}. Your echoes are waiting.`;
     ui.play.textContent = 'Resume';
   } else {
-    ui.title.textContent = newBest ? 'New best!' : (game.cause === 'time' ? 'Out of time' : 'Caught by an echo');
-    ui.text.textContent = game.cause === 'time'
-      ? 'The gem faded before you reached it. Shorter paths leave smaller echoes.'
-      : 'You ran into your own past. Every route you take becomes a hazard — plan it.';
-    ui.stats.innerHTML = `<div><b>${game.score}</b><span>Score</span></div><div><b>${game.gems}</b><span>Gems</span></div><div><b>${best}</b><span>Best</span></div>`;
-    ui.play.textContent = 'Play again';
+    ui.title.textContent = newBest ? (daily ? 'New daily best!' : 'New best!') : (game.cause === 'time' ? 'Out of time' : 'Caught by an echo');
+    let why;
+    if (game.cause === 'time') {
+      why = 'The gem faded before you reached it. Shorter paths leave smaller echoes.';
+    } else {
+      const k = game.echoes[game.killer];
+      const ago = k ? game.round - k.born : 0;
+      why = ago === 1
+        ? 'Your very last route caught you — the highlighted path. Every route becomes a hazard: plan it.'
+        : `The route you took to gem #${k ? k.born + 1 : '?'} (${ago} gems ago) caught you — it's highlighted. Plan around your past.`;
+    }
+    ui.text.textContent = why;
+    const cell = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+    ui.stats.innerHTML = cell(game.score, 'Score') + cell(game.gems, 'Gems') + cell(game.nearMisses, 'Close calls') + cell(modeBest(), daily ? 'Daily best' : 'Best');
+    ui.play.textContent = daily ? 'Retry daily' : 'Play again';
+    if (daily) ui.daily.textContent = 'Endless';
   }
   ui.play.focus();
 }
 
-function startGame() {
+function startGame(asDaily = daily) {
   unlock();
-  game = createGame((Math.random() * 1e9) | 0);
+  daily = asDaily;
+  if (daily) {
+    if (dayKey() !== dailyDay) loadDaily();
+    dailyTries++;
+    saveDaily();
+  }
+  game = createGame(daily ? dailySeed() : (Math.random() * 1e9) | 0);
+  ui.bestLabel.textContent = daily ? 'Daily best' : 'Best';
   syncEchoPaths();
   newBest = false;
   mode = 'play';
@@ -235,8 +284,9 @@ function toggleMute() {
 ui.mute.setAttribute('aria-pressed', String(isMuted()));
 ui.mute.addEventListener('click', toggleMute);
 ui.pause.addEventListener('click', () => { if (mode === 'play' || mode === 'paused') togglePause(); });
-ui.play.addEventListener('click', () => { if (mode === 'paused') togglePause(); else startGame(); });
-ui.restart.addEventListener('click', startGame);
+ui.play.addEventListener('click', () => { if (mode === 'paused') togglePause(); else startGame(mode === 'over' ? daily : false); });
+ui.restart.addEventListener('click', () => startGame());
+ui.daily.addEventListener('click', () => startGame(!(mode === 'over' && daily)));
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') togglePause(); });
 
 let shownScore = -1, shownEchoes = -1, shownBest = -1;
@@ -244,7 +294,8 @@ function updateHud(force) {
   if (force || shownScore !== game.score) { shownScore = game.score; ui.score.textContent = game.score; }
   const n = activeEchoCount(game);
   if (force || shownEchoes !== n) { shownEchoes = n; ui.echoes.textContent = n; }
-  if (force || shownBest !== best) { shownBest = best; ui.best.textContent = best; }
+  const b = modeBest();
+  if (force || shownBest !== b) { shownBest = b; ui.best.textContent = b; }
 }
 
 function handleEvents() {
@@ -282,12 +333,14 @@ function handleEvents() {
       burst(ev.x, ev.y, 40, 1, 420, 8, 1.1);
       ring(ev.x, ev.y, 'player');
       if (game.cause === 'time') sfx.timeout(); else sfx.death();
-      if (game.score > best) {
+      if (daily) {
+        if (game.score > dailyBest) { dailyBest = game.score; newBest = game.score > 0; saveDaily(); }
+      } else if (game.score > best) {
         best = game.score; newBest = true;
         try { localStorage.setItem(BEST_KEY, String(best)); } catch { /* ignore */ }
       }
       mode = 'dying';
-      dyingT = 1.0;
+      dyingT = game.cause === 'echo' ? 1.7 : 1.0; // time to see the highlighted route
       stick.on = false;
     }
   }
@@ -328,6 +381,22 @@ function render(dt) {
     ctx.stroke(p);
   }
   ctx.globalAlpha = 1;
+
+  // after a fatal hit, light up the whole route of the echo that caught you
+  if ((mode === 'dying' || mode === 'over') && g.cause === 'echo' && echoPaths[g.killer]) {
+    const ke = g.echoes[g.killer];
+    ctx.strokeStyle = col.gem;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 6;
+    ctx.setLineDash([2, 12]);
+    ctx.lineDashOffset = -time * 40;
+    ctx.stroke(echoPaths[g.killer]);
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+    ctx.fillStyle = col.gem;
+    ctx.beginPath(); ctx.arc(ke.xs[0], ke.ys[0], 9, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
 
   // current route (what will become the next echo)
   const rec = g.rec;

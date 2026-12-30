@@ -15,7 +15,7 @@
     <header class="hud" aria-label="Game status">
       <div class="stat"><span class="label">Score</span><span class="value" id="score">0</span></div>
       <div class="stat"><span class="label">Echoes</span><span class="value" id="echoes">0</span></div>
-      <div class="stat"><span class="label">Best</span><span class="value" id="best">0</span></div>
+      <div class="stat"><span class="label" id="bestLabel">Best</span><span class="value" id="best">0</span></div>
       <div class="buttons">
         <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause (P)" title="Pause (P)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
@@ -35,8 +35,10 @@
           <div id="ovStats" class="ov-stats" hidden></div>
           <div class="actions">
             <button id="playBtn" class="btn primary" type="button">Play</button>
+            <button id="dailyBtn" class="btn daily" type="button">Daily run</button>
             <button id="restartBtn" class="btn" type="button" hidden>Restart</button>
           </div>
+          <p class="daily-note" id="dailyNote"></p>
           <p class="keys" id="ovKeys">Move: arrows / WASD, or drag anywhere on touch · P pause · R restart · M mute</p>
         </div>
       </div>

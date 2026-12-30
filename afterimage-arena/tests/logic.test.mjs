@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   createGame, step, echoState, roundTimeFor, gemPoints, placeGem, clearance,
-  activeEchoCount, CFG, ARENA, MAX_SAMPLES, mulberry32,
+  activeEchoCount, CFG, ARENA, MAX_SAMPLES, mulberry32, dailySeed, dayKey,
 } from '../logic.js';
 
 let passed = 0;
@@ -193,6 +193,29 @@ test('gem placement prefers open space away from echoes', () => {
   let placed = 0;
   for (let i = 0; i < 40; i++) { placeGem(g); placed += clearance(g, g.gx, g.gy); }
   assert.ok(placed / 40 > avgRandom, `${placed / 40} vs ${avgRandom}`);
+});
+
+test('daily seed is stable within a day and differs across days', () => {
+  const a = new Date(2026, 11, 30, 1, 0), b = new Date(2026, 11, 30, 23, 0), c = new Date(2026, 11, 31, 9, 0);
+  assert.equal(dailySeed(a), dailySeed(b));
+  assert.notEqual(dailySeed(a), dailySeed(c));
+  assert.equal(dayKey(a), '2026-12-30');
+  const g1 = createGame(dailySeed(a)), g2 = createGame(dailySeed(b));
+  assert.equal(g1.gx, g2.gx);
+  assert.equal(g1.gy, g2.gy);
+});
+
+test('death by echo records which echo slot was responsible', () => {
+  const g = createGame(9);
+  assert.equal(g.killer, -1);
+  assert.ok(chaseGem(g) > 0);
+  // walk back along the echo path by standing still at its mid point
+  const e = g.echoes.find((x) => x.active);
+  const mid = e.len >> 1;
+  g.px = e.xs[mid]; g.py = e.ys[mid]; g.vx = g.vy = 0; g.invuln = 0;
+  for (let i = 0; i < 2000 && !g.over; i++) { g.events.length = 0; g.timeLeft = 5; step(g, 0, 0); }
+  assert.equal(g.cause, 'echo');
+  assert.equal(g.echoes[g.killer], e);
 });
 
 console.log(`\n${passed} tests passed`);

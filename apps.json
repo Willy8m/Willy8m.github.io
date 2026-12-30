@@ -628,10 +628,10 @@
       "action",
       "canvas",
       "touch",
-      "keyboard"
+      "keyboard",
+      "daily"
     ],
-    "createdAt": "2026-12-14T02:17:27.779Z",
-    "thumb": "afterimage-arena/thumb.jpg?v=mxmn7q8r"
+    "createdAt": "2026-12-14T02:17:27.779Z"
   },
   {
     "slug": "tally-tide",

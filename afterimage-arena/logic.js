@@ -74,6 +74,7 @@ export function createGame(seed = 1) {
     rng: mulberry32(seed),
     over: false,
     cause: '',
+    killer: -1, // echo slot that ended the run
     px: ARENA / 2,
     py: ARENA / 2,
     vx: 0,
@@ -228,6 +229,7 @@ export function step(g, ix, iy) {
     if (g.invuln <= 0 && d2 < hit2) {
       g.over = true;
       g.cause = 'echo';
+      g.killer = i;
       emit(g, 'death', g.px, g.py, i);
       return g;
     }
@@ -269,4 +271,19 @@ export function step(g, ix, iy) {
     emit(g, 'death', g.px, g.py, -1);
   }
   return g;
+}
+
+/** Stable seed for a calendar day (local date), so everyone gets the same daily run. */
+export function dailySeed(date = new Date()) {
+  const key = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  let h = 2166136261 ^ key;
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+  h = Math.imul(h ^ (h >>> 13), 0x45d9f3b);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+/** YYYY-MM-DD for the local date. */
+export function dayKey(date = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
