@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Updraft Post — a hot-air balloon delivery game</title>
+<meta name="description" content="An arcade delivery game where you can only go up or down: ride the wind layers at each altitude to steer a hot-air balloon, grab floating parcels and drop them at the lit house before your fuel runs out.">
+<meta name="theme-color" content="#1d2147">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d2147'/%3E%3Cellipse cx='32' cy='25' rx='16' ry='18' fill='%23ff7a59'/%3E%3Cpath d='M24 25a8 18 0 0 0 16 0' fill='%23ffd166'/%3E%3Cpath d='M22 38l6 10h8l6-10' stroke='%23fff3d6' stroke-width='2' fill='none'/%3E%3Crect x='27' y='47' width='10' height='8' rx='2' fill='%23c98a4b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" aria-label="Updraft Post game field" role="img"></canvas>
+
+  <div class="topbar">
+    <button id="pauseBtn" class="icon-btn" aria-label="Pause (P)" title="Pause (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+    <button id="muteBtn" class="icon-btn" aria-label="Toggle sound (M)" title="Sound (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="muteWaves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="muteX" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <button id="ventBtn" class="vent-btn" aria-label="Vent (sink faster)">VENT<br><span>▼</span></button>
+
+  <section id="titleScreen" class="overlay" aria-labelledby="titleH">
+    <div class="card">
+      <p class="kicker">a wind-layer delivery game</p>
+      <h1 id="titleH">Updraft Post</h1>
+      <p class="how">Your balloon only goes <b>up</b> and <b>down</b> — each altitude has its own wind. Rise or sink into the right breeze, grab the parcel and drop it on the <span class="glow">lit house</span>.</p>
+      <ul class="keys">
+        <li><kbd>Space</kbd>/<kbd>↑</kbd> or <b>hold the screen</b>: fire the burner</li>
+        <li><kbd>↓</kbd> or <b>VENT</b>: sink faster</li>
+        <li>Dodge birds · grab sparks · deliveries refill fuel</li>
+      </ul>
+      <button id="playBtn" class="play">Take off</button>
+      <p class="best" id="bestTitle"></p>
+    </div>
+  </section>
+
+  <section id="pauseScreen" class="overlay hidden" aria-labelledby="pauseH">
+    <div class="card">
+      <h2 id="pauseH">Paused</h2>
+      <button id="resumeBtn" class="play">Resume</button>
+      <button id="restartBtn" class="ghost">Restart</button>
+      <p class="hint">P or Esc to resume</p>
+    </div>
+  </section>
+
+  <section id="overScreen" class="overlay hidden" aria-labelledby="overH">
+    <div class="card">
+      <h2 id="overH">Out of fuel</h2>
+      <p class="big" id="finalScore">0</p>
+      <p id="finalStats" class="stats"></p>
+      <p id="newBest" class="newbest hidden">New best!</p>
+      <button id="againBtn" class="play">Fly again</button>
+      <p class="hint">Space or Enter to fly again</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

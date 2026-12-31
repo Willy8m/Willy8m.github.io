@@ -1,0 +1,14 @@
+{
+  "slug": "updraft-post",
+  "name": "Updraft Post",
+  "description": "A hot-air balloon delivery game: you can only rise or sink, so ride the wind at each altitude to grab floating parcels and drop them on the lit house before your fuel runs out.",
+  "tags": [
+    "game",
+    "arcade",
+    "physics",
+    "one-button",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Updraft Post, a wind-layer hot-air balloon delivery arcade game with streaks, birds, rising levels and node-tested logic."
+}
