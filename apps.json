@@ -1,5 +1,18 @@
 [
   {
+    "slug": "lockstep-lanterns",
+    "name": "Lockstep Lanterns",
+    "description": "A twin-move puzzle race: every move steers two lantern spirits at once, so bump hedges to knock them out of step, dodge the ponds and light both lamps before your oil runs dry.",
+    "tags": [
+      "game",
+      "puzzle",
+      "procedural",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-31T21:10:09.446Z"
+  },
+  {
     "slug": "updraft-post",
     "name": "Updraft Post",
     "description": "A hot-air balloon delivery game: you can only rise or sink, so ride the wind at each altitude to grab floating parcels and drop them on the lit house before your fuel runs out.",

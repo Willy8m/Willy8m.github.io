@@ -1,0 +1,13 @@
+{
+  "slug": "lockstep-lanterns",
+  "name": "Lockstep Lanterns",
+  "description": "A twin-move puzzle race: every move steers two lantern spirits at once, so bump hedges to knock them out of step, dodge the ponds and light both lamps before your oil runs dry.",
+  "tags": [
+    "game",
+    "puzzle",
+    "procedural",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Lockstep Lanterns, a twin-move puzzle race with solver-verified procedural gardens and a daily mode"
+}
