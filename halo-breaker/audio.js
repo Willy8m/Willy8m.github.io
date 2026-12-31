@@ -64,5 +64,10 @@ export const sfx = {
   launch() { tone(300, 0.12, 'sine', 0.2, 600); },
   lost() { tone(330, 0.5, 'triangle', 0.3, 80); },
   clear() { [0, 4, 7, 12].forEach((s, i) => tone(523 * Math.pow(2, s / 12), 0.25, 'triangle', 0.22, 0, i * 0.09)); },
+  drop() { tone(660, 0.07, 'sine', 0.06, 880); },
+  power(kind) {
+    const base = [523, 392, 330, 440][kind] || 440;
+    [0, 7, 12].forEach((s, i) => tone(base * Math.pow(2, s / 12), 0.14, 'triangle', 0.2, 0, i * 0.05));
+  },
   over() { [7, 3, 0, -5].forEach((s, i) => tone(330 * Math.pow(2, s / 12), 0.35, 'triangle', 0.22, 0, i * 0.14)); },
 };

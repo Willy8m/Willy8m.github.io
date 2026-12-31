@@ -85,7 +85,14 @@ let shake = 0, flash = 0, banner = 0, bannerText = '';
 // ---------- game flow ----------
 let state = L.createState(seedNow());
 let phase = 'title'; // title | playing | paused | over
-let lastScore = -1, lastLevel = -1, lastLives = -1;
+let lastScore = -1, lastLevel = -1, lastLives = -1, prevLivesShown = 3;
+// Display info for each power in L.POWERS order.
+const POWER_UI = [
+  { label: 'OVERCHARGE', glyph: '\u26A1\uFE0E', col: 'gold' },
+  { label: 'WIDE FIELD', glyph: '◎', col: 'teal' },
+  { label: 'WALL FROZEN', glyph: '\u2744\uFE0E', col: 'violet' },
+  { label: '+1 LIFE', glyph: '\u2665\uFE0E', col: 'coral' },
+];
 function seedNow() { return (Date.now() ^ (Math.random() * 1e9)) >>> 0; }
 
 function newGame() {
@@ -93,6 +100,8 @@ function newGame() {
   thead = 0;
   for (let i = 0; i < TRAIL; i++) { tx[i] = state.ball.x; ty[i] = state.ball.y; }
   phase = 'playing';
+  ui.pause.textContent = '❚❚'; ui.pause.setAttribute('aria-label', 'Pause');
+  launchReq = false; mousePulse = false; prevLivesShown = 3;
   hideOverlay();
   banner = 1.6; bannerText = 'Level 1';
 }
@@ -137,7 +146,7 @@ syncMute();
 
 // ---------- input ----------
 const keys = { left: false, right: false, pulse: false };
-let launchReq = false, spaceLaunchHeld = false, pointerX = null, touchPulse = false;
+let launchReq = false, spaceLaunchHeld = false, pointerX = null, touchPulse = false, mousePulse = false;
 cv.tabIndex = 0;
 addEventListener('keydown', (e) => {
   const k = e.key;
@@ -173,8 +182,12 @@ cv.addEventListener('pointerdown', (e) => {
   unlock();
   pointerX = toWorldX(e.clientX);
   if (phase === 'playing' && state.mode === 'serve') launchReq = true;
+  else if (phase === 'playing' && e.pointerType === 'mouse') mousePulse = true; // hold the mouse button to pulse
   cv.setPointerCapture?.(e.pointerId);
 });
+const endMousePulse = () => { mousePulse = false; };
+cv.addEventListener('pointerup', endMousePulse);
+cv.addEventListener('pointercancel', endMousePulse);
 cv.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) pointerX = toWorldX(e.clientX);
 });
@@ -184,7 +197,10 @@ ui.pulse.addEventListener('pointerup', setTouchPulse(false));
 ui.pulse.addEventListener('pointercancel', setTouchPulse(false));
 ui.pulse.addEventListener('pointerleave', setTouchPulse(false));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-addEventListener('blur', () => { keys.left = keys.right = keys.pulse = false; });
+addEventListener('blur', () => {
+  keys.left = keys.right = keys.pulse = false; spaceLaunchHeld = false; mousePulse = false;
+  touchPulse = false; ui.pulse.classList.remove('on');
+});
 
 const input = { move: 0, targetX: null, pulse: false, launch: false };
 
@@ -207,6 +223,15 @@ function handleEvents() {
       }
       case 'boom': sfx.boom(); spawn(e.x, e.y, 34, theme.coral, 320, 4, 0.8); shake = Math.max(shake, 9); flash = 0.35; break;
       case 'pulse': sfx.pulse(); break;
+      case 'drop': sfx.drop(); break;
+      case 'catch': {
+        const p = POWER_UI[e.a];
+        sfx.power(e.a);
+        spawn(e.x, e.y, 22, theme[p.col], 240, 3, 0.6);
+        floatText(e.x, L.HALO_Y - 52, p.label, theme[p.col]);
+        flash = Math.max(flash, 0.12);
+        break;
+      }
       case 'launch': sfx.launch(); spawn(e.x, e.y, 8, theme.gold, 140, 2.5, 0.4); break;
       case 'lost': sfx.lost(); shake = 10; flash = 0.5; spawn(e.x, L.H - 4, 24, theme.coral, 260, 3, 0.7);
         if (e.a > 0) { banner = 1.3; bannerText = e.a === 1 ? 'Last life!' : e.a + ' lives left'; }
@@ -228,7 +253,7 @@ function frame(now) {
   if (phase === 'playing') {
     input.move = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     input.targetX = pointerX;
-    input.pulse = keys.pulse || touchPulse;
+    input.pulse = keys.pulse || touchPulse || mousePulse;
     acc += dt;
     while (acc >= STEP) {
       input.launch = launchReq;
@@ -270,6 +295,8 @@ function updateHud() {
   if (state.lives !== lastLives) {
     lastLives = state.lives;
     ui.lives.textContent = '●'.repeat(Math.max(0, state.lives)) + '○'.repeat(Math.max(0, 3 - state.lives));
+    if (lastLives !== -1 && state.lives > prevLivesShown) { ui.lives.classList.remove('gain'); void ui.lives.offsetWidth; ui.lives.classList.add('gain'); }
+    prevLivesShown = state.lives;
     ui.lives.setAttribute('aria-label', state.lives + ' lives');
   }
 }
@@ -334,12 +361,13 @@ function draw(t) {
 
   // halo field
   const hx = s.haloX, hy = L.HALO_Y;
-  const fr = L.FIELD_R * (s.pulsing ? 1.08 + Math.sin(t * 40) * 0.03 : 1);
+  const FR = L.fieldRadius(s);
+  const fr = FR * (s.pulsing ? 1.08 + Math.sin(t * 40) * 0.03 : 1);
   g.drawImage(s.pulsing ? pulseGlow : fieldGlow, hx - fr, hy - fr, fr * 2, fr * 2);
   g.strokeStyle = s.pulsing ? theme.coral : theme.gold;
   g.globalAlpha = s.pulsing ? 0.55 : 0.18;
   g.lineWidth = 1.5;
-  g.beginPath(); g.arc(hx, hy, L.FIELD_R, Math.PI, 0); g.stroke();
+  g.beginPath(); g.arc(hx, hy, FR, Math.PI, 0); g.stroke();
   g.globalAlpha = 1;
   // core with squash
   const sq = s.squash * Math.sin(s.squash * 12) * 0.25;
@@ -352,7 +380,7 @@ function draw(t) {
   g.lineWidth = 5; g.lineCap = 'round';
   g.beginPath(); g.arc(0, 0, L.CORE_R - 2, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
   // energy arc
-  g.strokeStyle = s.energy > 0.25 ? theme.teal : theme.coral;
+  g.strokeStyle = s.power.charge > 0 ? theme.gold : s.energy > 0.25 ? theme.teal : theme.coral;
   g.lineWidth = 3;
   g.beginPath(); g.arc(0, 0, L.CORE_R - 9, Math.PI * 0.15, Math.PI * (0.15 + 0.7 * s.energy)); g.stroke();
   g.restore();
@@ -372,6 +400,40 @@ function draw(t) {
   g.drawImage(ballGlow, bx - 26, by - 26, 52, 52);
   g.fillStyle = theme.dark ? '#fff3d1' : theme.gold;
   g.beginPath(); g.arc(bx, by, L.BALL_R, 0, 6.283); g.fill();
+
+  // capsules
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '800 11px ui-rounded, system-ui, sans-serif';
+  for (let i = 0; i < s.drops.length; i++) {
+    const d = s.drops[i];
+    if (!d.active) continue;
+    const p = POWER_UI[d.kind], col = theme[p.col];
+    const wob = Math.sin(t * 6 + i) * 0.12;
+    g.save(); g.translate(d.x, d.y); g.rotate(wob);
+    g.globalAlpha = 0.35; g.drawImage(ballGlow, -18, -18, 36, 36); g.globalAlpha = 1;
+    g.fillStyle = col; roundRect(-13, -8, 26, 16, 8); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.3)'; g.fillRect(-8, -6, 16, 2.5);
+    g.fillStyle = theme.bg; g.fillText(p.glyph, 0, 1);
+    g.restore();
+  }
+  // active power timers (top-left chips)
+  {
+    let cx = 14;
+    for (let i = 0; i < 3; i++) {
+      const left = s.power[L.POWERS[i].kind];
+      if (!(left > 0)) continue;
+      const p = POWER_UI[i], col = theme[p.col], frac = left / L.POWERS[i].dur;
+      const blink = left < 2 ? 0.5 + 0.5 * Math.sin(t * 18) : 1;
+      g.globalAlpha = 0.9 * blink;
+      g.fillStyle = theme.bg2; g.beginPath(); g.arc(cx + 8, 20, 11, 0, 6.283); g.fill();
+      g.strokeStyle = col; g.lineWidth = 3;
+      g.beginPath(); g.arc(cx + 8, 20, 11, -Math.PI / 2, -Math.PI / 2 + 6.283 * frac); g.stroke();
+      g.fillStyle = col; g.font = '800 11px ui-rounded, system-ui, sans-serif';
+      g.fillText(p.glyph, cx + 8, 21);
+      g.globalAlpha = 1;
+      cx += 30;
+    }
+  }
 
   // particles
   for (let i = 0; i < MAXP; i++) {
@@ -399,7 +461,7 @@ function draw(t) {
     g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 5);
     g.fillStyle = theme.ink;
     g.font = '700 13px ui-rounded, system-ui, sans-serif';
-    g.fillText(matchMedia('(pointer: coarse)').matches ? 'Tap to launch' : 'Space to launch', L.W / 2, L.HALO_Y + 44);
+    g.fillText(coarse.matches ? 'Tap to launch' : 'Space or click to launch', L.W / 2, L.HALO_Y + 44);
     g.globalAlpha = 1;
   }
   if (banner > 0) {
@@ -421,6 +483,7 @@ function draw(t) {
 }
 
 // ---------- boot ----------
+const coarse = matchMedia('(pointer: coarse)');
 readTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readTheme);
 resize();
@@ -428,7 +491,7 @@ addEventListener('resize', resize);
 new ResizeObserver(resize).observe(stage);
 ui.best.textContent = best;
 showOverlay('Halo Breaker',
-  'Steer the halo under the orb. Its force field bends the orb\'s path, so hold <b>Pulse</b> to push harder. Clear the wall before it reaches you.',
+  'Steer the halo under the orb. Its force field bends the orb\'s path, so hold <b>Pulse</b> to push harder. Clear the wall before it reaches you, and catch falling capsules for power-ups.',
   best ? `Best score ${best}` : '', 'Play');
 for (let i = 0; i < TRAIL; i++) { tx[i] = state.ball.x; ty[i] = state.ball.y; }
 requestAnimationFrame(frame);

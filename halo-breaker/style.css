@@ -25,7 +25,9 @@ body {
 .stat { display: flex; flex-direction: column; min-width: 0; }
 .lbl { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .val { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
-#lives { color: var(--coral); letter-spacing: 2px; }
+#lives { color: var(--coral); letter-spacing: 2px; display: inline-block; }
+#lives.gain { animation: gain .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes gain { 0% { transform: scale(1.6); } 100% { transform: none; } }
 .btns { margin-left: auto; display: flex; gap: 6px; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .icon { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 17px; }
@@ -59,5 +61,5 @@ kbd { display: inline-block; padding: 0 6px; margin: 0 1px; border: 1px solid va
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } }
 @media (max-width: 380px) { .hud { gap: 7px; } .val { font-size: 16px; } .icon { width: 36px; height: 36px; } }
-@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card, #lives.gain { animation: none; } }
 canvas:focus { outline: none; }

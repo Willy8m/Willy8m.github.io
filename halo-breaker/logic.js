@@ -13,6 +13,30 @@ export const FIELD_R = 112;
 export const BALL_R = 7;
 export const BREACH_Y = HALO_Y - 46;
 export const MAX_EVENTS = 64;
+export const MAX_DROPS = 6;
+export const MAX_LIVES = 5;
+export const DROP_SPEED = 120;
+export const DROP_CHANCE = 0.11;
+/** Power-up capsules: kind, weight (relative odds), duration in seconds (0 = instant). */
+export const POWERS = [
+  { kind: 'charge', weight: 34, dur: 7 },  // pulse never drains
+  { kind: 'wide', weight: 30, dur: 10 },   // bigger repulsor field
+  { kind: 'freeze', weight: 26, dur: 8 },  // the wall stops creeping
+  { kind: 'life', weight: 10, dur: 0 },    // +1 life (max MAX_LIVES)
+];
+const POWER_TOTAL = POWERS.reduce((a, p) => a + p.weight, 0);
+
+/** Pick a power index from a uniform roll in [0,1). */
+export function pickPower(roll) {
+  let r = roll * POWER_TOTAL;
+  for (let i = 0; i < POWERS.length; i++) { r -= POWERS[i].weight; if (r < 0) return i; }
+  return POWERS.length - 1;
+}
+
+/** Current repulsor radius (grows while the Wide power is active). */
+export function fieldRadius(s) {
+  return s.power.wide > 0 ? FIELD_R * 1.35 : FIELD_R;
+}
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -80,7 +104,10 @@ export function createState(seed = 1) {
     ball: { x: W / 2, y: 0, vx: 0, vy: 0 },
     bricks: makeLevel(1, seed), alive: 0, timer: 0, overReason: '',
     events, eventCount: 0,
+    rng: mulberry32((seed * 7919 + 17) >>> 0),
+    drops: [], power: { charge: 0, wide: 0, freeze: 0 },
   };
+  for (let i = 0; i < MAX_DROPS; i++) s.drops.push({ active: false, x: 0, y: 0, kind: 0 });
   s.alive = s.bricks.length;
   placeOnHalo(s);
   return s;
@@ -91,6 +118,38 @@ function placeOnHalo(s) {
   s.ball.y = HALO_Y - CORE_R - BALL_R - 2;
   s.ball.vx = 0;
   s.ball.vy = 0;
+}
+
+function clearDrops(s) {
+  for (let i = 0; i < s.drops.length; i++) s.drops[i].active = false;
+}
+
+function resetPowers(s) {
+  s.power.charge = 0; s.power.wide = 0; s.power.freeze = 0;
+}
+
+/** Spawn a capsule at (x, y) if a slot is free. Returns true if spawned. */
+export function spawnDrop(s, x, y, kind) {
+  for (let i = 0; i < s.drops.length; i++) {
+    const d = s.drops[i];
+    if (d.active) continue;
+    d.active = true; d.x = x; d.y = y; d.kind = kind;
+    emit(s, 'drop', x, y, kind);
+    return true;
+  }
+  return false;
+}
+
+/** Apply a caught power-up. */
+export function applyPower(s, kind) {
+  const p = POWERS[kind];
+  if (p.kind === 'life') {
+    if (s.lives < MAX_LIVES) s.lives++;
+    else s.score += 250;
+  } else {
+    s.power[p.kind] = p.dur;
+    if (p.kind === 'charge') s.energy = 1;
+  }
 }
 
 function emit(s, type, x, y, a = 0) {
@@ -146,6 +205,7 @@ export function damageBrick(s, b, depth = 0) {
   if (s.combo > s.bestCombo) s.bestCombo = s.combo;
   s.score += 10 * b.maxHp * mult;
   emit(s, 'break', b.x + b.w / 2, b.y + b.h / 2, b.kind === 'armor' ? 2 : b.kind === 'bomb' ? 3 : 1);
+  if (s.alive > 0 && s.rng() < DROP_CHANCE) spawnDrop(s, b.x + b.w / 2, b.y + b.h / 2, pickPower(s.rng()));
   if (b.kind === 'bomb' && depth < 6) {
     emit(s, 'boom', b.x + b.w / 2, b.y + b.h / 2, depth);
     const bx = b.x + b.w / 2, by = b.y + b.h / 2;
@@ -177,6 +237,8 @@ export function step(s, input, dt) {
       s.alive = s.bricks.length;
       s.mode = 'serve';
       s.combo = 0;
+      clearDrops(s);
+      resetPowers(s);
       placeOnHalo(s);
       emit(s, 'level', W / 2, H / 2, s.level);
     }
@@ -199,7 +261,8 @@ export function step(s, input, dt) {
   // Pulse energy
   const wasPulsing = s.pulsing;
   s.pulsing = !!input.pulse && s.energy > 0.02 && s.mode === 'play';
-  if (s.pulsing) s.energy = Math.max(0, s.energy - 0.85 * dt);
+  if (s.pulsing && s.power.charge > 0) s.energy = 1;
+  else if (s.pulsing) s.energy = Math.max(0, s.energy - 0.85 * dt);
   else s.energy = Math.min(1, s.energy + 0.3 * dt);
   if (s.pulsing && !wasPulsing) emit(s, 'pulse', s.haloX, HALO_Y, 0);
 
@@ -215,8 +278,26 @@ export function step(s, input, dt) {
     return s;
   }
 
+  // Power-up timers
+  if (s.power.charge > 0) s.power.charge = Math.max(0, s.power.charge - dt);
+  if (s.power.wide > 0) s.power.wide = Math.max(0, s.power.wide - dt);
+  if (s.power.freeze > 0) s.power.freeze = Math.max(0, s.power.freeze - dt);
+
+  // Falling capsules: caught by the halo core, lost off the bottom.
+  for (let i = 0; i < s.drops.length; i++) {
+    const d = s.drops[i];
+    if (!d.active) continue;
+    d.y += DROP_SPEED * dt;
+    const dx = d.x - s.haloX, dy = d.y - HALO_Y;
+    if (Math.abs(dx) < CORE_R + 14 && Math.abs(dy) < CORE_R + 6) {
+      d.active = false;
+      applyPower(s, d.kind);
+      emit(s, 'catch', d.x, d.y, d.kind);
+    } else if (d.y > H + 12) d.active = false;
+  }
+
   // Brick descent
-  const rate = descentRate(s.level) * dt;
+  const rate = s.power.freeze > 0 ? 0 : descentRate(s.level) * dt;
   let lowest = 0;
   for (let i = 0; i < s.bricks.length; i++) {
     const b = s.bricks[i];
@@ -233,14 +314,15 @@ export function step(s, input, dt) {
   const ball = s.ball;
   const sp0 = baseSpeed(s.level);
   const speedNow = Math.hypot(ball.vx, ball.vy);
+  const fieldR = fieldRadius(s);
   const n = Math.max(1, Math.ceil((speedNow * dt) / 3));
   const h = dt / n;
   for (let k = 0; k < n; k++) {
     // Repulsor field
     const dx = ball.x - s.haloX, dy = ball.y - HALO_Y;
     const d = Math.sqrt(dx * dx + dy * dy);
-    if (d < FIELD_R && d > 0.001) {
-      const strength = (s.pulsing ? 3200 : 900) * (1 - d / FIELD_R);
+    if (d < fieldR && d > 0.001) {
+      const strength = (s.pulsing ? 3200 : 900) * (1 - d / fieldR);
       ball.vx += (dx / d) * strength * h;
       ball.vy += (dy / d) * strength * h;
     }
@@ -315,6 +397,8 @@ export function step(s, input, dt) {
         emit(s, 'over', ball.x, H, 0);
       } else {
         s.mode = 'serve';
+        clearDrops(s);
+        resetPowers(s);
         placeOnHalo(s);
       }
       return s;

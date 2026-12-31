@@ -649,7 +649,7 @@
   {
     "slug": "halo-breaker",
     "name": "Halo Breaker",
-    "description": "A paddle-less brick breaker: steer a repulsor halo whose force field bends the orb, pulse to push harder, and shatter the creeping wall before it reaches you.",
+    "description": "A paddle-less brick breaker: steer a repulsor halo whose force field bends the orb, pulse to push harder, catch power-up capsules and shatter the creeping wall before it reaches you.",
     "tags": [
       "game",
       "arcade",
@@ -658,8 +658,7 @@
       "touch",
       "keyboard"
     ],
-    "createdAt": "2026-12-14T08:16:50.365Z",
-    "thumb": "halo-breaker/thumb.jpg?v=mxn021f9"
+    "createdAt": "2026-12-14T08:16:50.365Z"
   },
   {
     "slug": "afterimage-arena",

@@ -136,4 +136,76 @@ test('long simulation stays stable (no NaN, ball stays in arena or is lost)', ()
   }
 });
 
+test('pickPower covers every power and respects weights', () => {
+  const seen = new Array(L.POWERS.length).fill(0);
+  for (let i = 0; i < 1000; i++) seen[L.pickPower(i / 1000)]++;
+  assert.ok(seen.every(n => n > 0));
+  assert.equal(L.pickPower(0), 0);
+  assert.equal(L.pickPower(0.99999), L.POWERS.length - 1);
+  const life = L.POWERS.findIndex(p => p.kind === 'life');
+  assert.ok(seen[life] < seen[0]);
+});
+
+test('capsules fall, get caught by the halo and apply their power', () => {
+  const s = L.createState(5);
+  s.mode = 'play';
+  s.ball.x = 20; s.ball.y = 300; s.ball.vx = 0; s.ball.vy = -300;
+  const wide = L.POWERS.findIndex(p => p.kind === 'wide');
+  assert.ok(L.spawnDrop(s, s.haloX, L.HALO_Y - 100, wide));
+  let caught = false;
+  for (let i = 0; i < 240 && !caught; i++) {
+    L.step(s, { move: 0, targetX: null, pulse: false, launch: false }, 1 / 120);
+    for (let k = 0; k < s.eventCount; k++) if (s.events[k].type === 'catch') caught = true;
+  }
+  assert.ok(caught, 'capsule caught');
+  assert.ok(s.power.wide > 0);
+  assert.ok(L.fieldRadius(s) > L.FIELD_R);
+  assert.ok(s.drops.every(d => !d.active));
+});
+
+test('missed capsules disappear, slots are bounded', () => {
+  const s = L.createState(6);
+  s.mode = 'play';
+  s.ball.x = 20; s.ball.y = 300; s.ball.vy = -300;
+  let n = 0;
+  while (L.spawnDrop(s, 10, L.H - 20, 0)) n++;
+  assert.equal(n, L.MAX_DROPS);
+  for (let i = 0; i < 60; i++) L.step(s, { move: 0, targetX: L.W - 30, pulse: false, launch: false }, 1 / 120);
+  assert.ok(s.drops.every(d => !d.active));
+  assert.equal(s.power.charge, 0);
+});
+
+test('life capsule caps lives, freeze halts the wall, charge keeps energy full', () => {
+  const s = L.createState(7);
+  const life = L.POWERS.findIndex(p => p.kind === 'life');
+  for (let i = 0; i < 4; i++) L.applyPower(s, life);
+  assert.equal(s.lives, L.MAX_LIVES);
+  const before = s.score;
+  L.applyPower(s, life);
+  assert.equal(s.lives, L.MAX_LIVES);
+  assert.ok(s.score > before, 'overflow life pays points');
+
+  s.mode = 'play';
+  s.ball.x = 20; s.ball.y = 300; s.ball.vy = -300;
+  L.applyPower(s, L.POWERS.findIndex(p => p.kind === 'freeze'));
+  L.applyPower(s, L.POWERS.findIndex(p => p.kind === 'charge'));
+  const y0 = s.bricks[0].y;
+  for (let i = 0; i < 120; i++) L.step(s, { move: 0, targetX: null, pulse: true, launch: false }, 1 / 120);
+  assert.equal(s.bricks[0].y, y0, 'wall frozen');
+  assert.equal(s.energy, 1, 'charge keeps energy full');
+  assert.ok(s.power.freeze > 0 && s.power.freeze < 8);
+});
+
+test('losing a life clears capsules and powers', () => {
+  const s = L.createState(8);
+  s.mode = 'play';
+  L.applyPower(s, 1);
+  L.spawnDrop(s, 100, 100, 0);
+  s.ball.x = 20; s.ball.y = L.H + 30; s.ball.vy = 300;
+  L.step(s, { move: 0, targetX: null, pulse: false, launch: false }, 1 / 120);
+  assert.equal(s.mode, 'serve');
+  assert.equal(s.power.wide, 0);
+  assert.ok(s.drops.every(d => !d.active));
+});
+
 console.log(`\n${passed} tests passed`);
