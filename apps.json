@@ -1,5 +1,18 @@
 [
   {
+    "slug": "lure-line",
+    "name": "Lure Line",
+    "description": "A one-minute night-fishing arcade game: drop your glowing lure, hook a fish, snag more on the way up to multiply the haul and keep your line clear of the jellyfish.",
+    "tags": [
+      "game",
+      "arcade",
+      "fishing",
+      "canvas",
+      "touch"
+    ],
+    "createdAt": "2026-12-31T02:07:04.176Z"
+  },
+  {
     "slug": "spore-hop",
     "name": "Spore Hop",
     "description": "A bouncy arcade climb: hop a little sprout up a glowing mushroom forest, slam down for super bounces, stomp thistle wasps and stay above the rising spore fog.",

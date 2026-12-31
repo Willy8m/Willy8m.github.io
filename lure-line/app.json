@@ -1,0 +1,13 @@
+{
+  "slug": "lure-line",
+  "name": "Lure Line",
+  "description": "A one-minute night-fishing arcade game: drop your glowing lure, hook a fish, snag more on the way up to multiply the haul and keep your line clear of the jellyfish.",
+  "tags": [
+    "game",
+    "arcade",
+    "fishing",
+    "canvas",
+    "touch"
+  ],
+  "changeSummary": "Add Lure Line, a night-fishing chain arcade game with depth-valued fish, haul multipliers, jellyfish snaps and clockfish time bonuses."
+}
