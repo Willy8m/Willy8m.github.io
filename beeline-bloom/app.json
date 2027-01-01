@@ -1,0 +1,14 @@
+{
+  "slug": "beeline-bloom",
+  "name": "Beeline Bloom",
+  "description": "An arcade path-drawing game: trace a flight path for every bee to the flower of its colour, chain combos and keep the busy meadow free of mid-air bumps as the swarm grows.",
+  "tags": [
+    "game",
+    "arcade",
+    "path-drawing",
+    "canvas",
+    "web-audio",
+    "touch"
+  ],
+  "changeSummary": "Add Beeline Bloom: a path-drawing arcade game guiding colour-coded bees to matching flowers, with combos, rising difficulty, keyboard routing, sound and node tests"
+}

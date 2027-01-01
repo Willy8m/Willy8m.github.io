@@ -1,5 +1,19 @@
 [
   {
+    "slug": "beeline-bloom",
+    "name": "Beeline Bloom",
+    "description": "An arcade path-drawing game: trace a flight path for every bee to the flower of its colour, chain combos and keep the busy meadow free of mid-air bumps as the swarm grows.",
+    "tags": [
+      "game",
+      "arcade",
+      "path-drawing",
+      "canvas",
+      "web-audio",
+      "touch"
+    ],
+    "createdAt": "2027-01-01T08:07:17.755Z"
+  },
+  {
     "slug": "dusk-lens",
     "name": "Dusk Lens",
     "description": "A snapshot arcade game: steer your camera lens over a twilight meadow and frame exactly the creatures each request asks for before the light fades.",
