@@ -2,9 +2,11 @@ import {
   createBody, computeAccelerations, step, recenter, orbiter, heaviest,
   predictPath, makePreset, PRESETS, centerOfMass, DEFAULT_SOFTENING,
 } from './physics.js';
+import { encodeGarden, decodeGarden, edgeMarker } from './garden.js';
 
 const DT = 0.1;
-const STEPS_PER_FRAME = 5;           // at speed 1
+const STEPS_PER_FRAME = 5;           // per 60 Hz frame at speed 1
+const FRAME_MS = 1000 / 60;
 const YEAR = (2 * Math.PI * 200) / 10; // period of a 200px orbit around a 20000 star
 const TRAIL_MAX = 140;
 const MAX_BODIES = 150;
@@ -25,7 +27,7 @@ const state = {
   paused: false, trails: true, speed: 1, mass: 150, preset: 'solar',
   zoom: 1, camX: 0, camY: 0, colorCursor: 0, launched: 0,
 };
-const history = [];   // ids of bodies the user added, newest last (for undo)
+const history = [];   // undo stack, newest last: a body id, or { scene } snapshot before Clear / scene change
 const pointers = new Map(); // active pointers: id -> { x, y }
 let pinch = null;     // { mx, my, d } while two fingers are down
 let pan = null;       // { id, x, y } while panning with mouse
@@ -33,7 +35,7 @@ let drag = null;      // { sx, sy, x, y, cx, cy, id }
 let theme = {};
 let W = 0, H = 0, DPR = 1;
 let stars = [];
-let acc = 0;
+let acc = 0, trailAcc = 0, lastT = 0;
 
 // ---------- theme ----------
 function readTheme() {
@@ -101,13 +103,33 @@ function load() {
 }
 
 // ---------- scene ops ----------
-function loadPreset(name) {
+function snapshot() {
+  return {
+    bodies: state.bodies.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, m: b.m, color: b.color, trail: b.trail.slice() })),
+    time: state.time, merges: state.merges, preset: state.preset,
+  };
+}
+function loadPreset(name, undoable = false) {
+  const snap = undoable && state.bodies.length ? snapshot() : null;
   state.preset = name;
   state.bodies = makePreset(name, PALETTE_IDX);
   state.time = 0; state.merges = 0; history.length = 0;
+  if (snap) {
+    history.push({ scene: snap });
+    setHint(`Loaded “${PRESETS[name]}”. Changed your mind? Undo (Z) brings your old garden back.`);
+  }
   computeAccelerations(state.bodies, DEFAULT_SOFTENING);
   presetEl.value = name;
   save();
+}
+function loadBodies(list, preset = 'empty') {
+  state.bodies = list.map(o => {
+    const b = createBody(o);
+    if (o.trail) b.trail = o.trail;
+    return b;
+  });
+  state.preset = preset; presetEl.value = preset;
+  computeAccelerations(state.bodies, DEFAULT_SOFTENING);
 }
 function addBody(b) {
   if (state.bodies.length >= MAX_BODIES) {
@@ -148,6 +170,14 @@ function undo() {
   // Remove the most recent body you added that still exists (merged-away bodies are skipped).
   while (history.length) {
     const id = history.pop();
+    if (typeof id === 'object') {
+      const s = id.scene;
+      loadBodies(s.bodies, s.preset);
+      state.time = s.time; state.merges = s.merges;
+      setHint('Your previous garden is back.');
+      save();
+      return;
+    }
     const i = state.bodies.findIndex(b => b.id === id);
     if (i >= 0) {
       state.bodies.splice(i, 1);
@@ -157,13 +187,13 @@ function undo() {
       return;
     }
   }
-  setHint('Nothing to undo: bodies you add show up here until they merge.');
+  setHint('Nothing to undo. Bodies you add can be undone until they merge, and so can Clear or a scene change.');
 }
 
 // ---------- simulation ----------
-function update() {
+function update(frames) {
   if (state.paused) return;
-  acc += STEPS_PER_FRAME * state.speed;
+  acc += STEPS_PER_FRAME * state.speed * frames;
   while (acc >= 1) {
     state.merges += step(state.bodies, DT, { eps: DEFAULT_SOFTENING, merge: true });
     state.time += DT;
@@ -173,10 +203,15 @@ function update() {
   const before = state.bodies.length;
   state.bodies = state.bodies.filter(b => (b.x - c.x) ** 2 + (b.y - c.y) ** 2 < 8000 * 8000);
   if (state.bodies.length !== before) computeAccelerations(state.bodies, DEFAULT_SOFTENING);
+  trailAcc += frames;
+  const pushTrail = trailAcc >= 1;
+  if (pushTrail) trailAcc %= 1;
   for (const b of state.bodies) {
-    b.trail.push([b.x, b.y]);
-    if (b.trail.length > TRAIL_MAX) b.trail.shift();
-    if (b.flash) b.flash = Math.max(0, b.flash - 0.03);
+    if (pushTrail) {
+      b.trail.push([b.x, b.y]);
+      if (b.trail.length > TRAIL_MAX) b.trail.shift();
+    }
+    if (b.flash) b.flash = Math.max(0, b.flash - 0.03 * frames);
   }
 }
 
@@ -274,12 +309,31 @@ function drawDrag() {
   ctx.strokeStyle = theme.accent; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(x0, y0, Math.max(r, 2.5), 0, Math.PI * 2); ctx.stroke();
 }
+function drawOffscreen() {
+  // Little arrows at the edge point to bodies that have wandered out of view.
+  let n = 0;
+  for (const b of state.bodies) {
+    const [sx, sy] = toScreen(b.x, b.y);
+    const r = b.r * scale();
+    if (sx > -r && sx < W + r && sy > -r && sy < H + r) continue;
+    const mk = edgeMarker(sx, sy, W, H, 12);
+    if (!mk || ++n > 60) continue;
+    const size = b.m >= 4000 ? 8 : b.m >= 1000 ? 6.5 : 5;
+    ctx.save();
+    ctx.translate(mk.x, mk.y); ctx.rotate(mk.angle);
+    ctx.fillStyle = colorOf(b); ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.moveTo(size, 0); ctx.lineTo(-size, -size * 0.75); ctx.lineTo(-size * 0.5, 0); ctx.lineTo(-size, size * 0.75);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+}
 function draw() {
   ctx.clearRect(0, 0, W, H);
   drawStars();
   if (state.trails) for (const b of state.bodies) drawTrail(b, colorOf(b));
   const sorted = [...state.bodies].sort((a, b) => a.m - b.m);
   for (const b of sorted) drawBody(b);
+  drawOffscreen();
   drawDrag();
 }
 
@@ -293,8 +347,11 @@ function updateStats() {
   statTime.textContent = Math.floor(state.time / YEAR);
 }
 
-function frame() {
-  update();
+function frame(t) {
+  // Advance by real elapsed time so 120 Hz screens don't run the sky twice as fast.
+  const frames = lastT ? Math.min(Math.max(t - lastT, 0), 100) / FRAME_MS : 1;
+  lastT = t;
+  update(frames);
   draw();
   updateStats();
   requestAnimationFrame(frame);
@@ -394,6 +451,36 @@ function setMass(m) {
   const r = document.querySelector(`input[name=mass][value="${m}"]`);
   if (r) r.checked = true;
 }
+async function share() {
+  if (!state.bodies.length) { setHint('Add something to the garden before sharing it.'); return; }
+  const url = location.href.split('#')[0] + '#g=' + encodeGarden(state.bodies);
+  try {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      await navigator.share({ title: 'My Orbit Garden', url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    setHint('Link copied! Anyone who opens it sees your garden exactly as it is now.');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    window.history.replaceState(null, '', url);
+    setHint('Couldn’t copy automatically. The link is now in the address bar: copy it from there.');
+  }
+}
+function loadFromHash() {
+  const m = /[#&]g=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (!m) return false;
+  const list = decodeGarden(m[1]);
+  window.history.replaceState(null, '', location.href.split('#')[0]);
+  if (!list) { setHint('That shared link looks broken, so here is your own garden instead.'); return false; }
+  if (state.bodies.length) history.push({ scene: snapshot() });
+  loadBodies(list, 'empty');
+  state.time = 0; state.merges = 0;
+  state.zoom = 1; state.camX = 0; state.camY = 0;
+  setHint('You’re viewing a shared garden. Fling away! Undo (Z) brings back your own.');
+  save();
+  return true;
+}
 function doRecenter() {
   recenter(state.bodies);
   state.zoom = 1; state.camX = 0; state.camY = 0;
@@ -405,7 +492,8 @@ $('#btn-add').addEventListener('click', addOrbiter);
 $('#btn-undo').addEventListener('click', undo);
 btnTrails.addEventListener('click', () => { setTrails(!state.trails); save(); });
 $('#btn-center').addEventListener('click', doRecenter);
-$('#btn-clear').addEventListener('click', () => loadPreset('empty'));
+$('#btn-clear').addEventListener('click', () => loadPreset('empty', true));
+$('#btn-share').addEventListener('click', share);
 document.querySelectorAll('input[name=mass]').forEach(r =>
   r.addEventListener('change', () => { state.mass = +r.value; save(); }));
 speedEl.addEventListener('input', () => { state.speed = +speedEl.value; });
@@ -413,7 +501,7 @@ speedEl.addEventListener('change', save);
 for (const [k, label] of Object.entries(PRESETS)) {
   const o = document.createElement('option'); o.value = k; o.textContent = label; presetEl.append(o);
 }
-presetEl.addEventListener('change', () => loadPreset(presetEl.value));
+presetEl.addEventListener('change', () => loadPreset(presetEl.value, true));
 
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -427,7 +515,8 @@ window.addEventListener('keydown', e => {
   else if (k === 'a') addOrbiter();
   else if (k === 't') { setTrails(!state.trails); save(); }
   else if (k === 'f') doRecenter();
-  else if (k === 'c') loadPreset('empty');
+  else if (k === 'c') loadPreset('empty', true);
+  else if (k === 's') share();
   else if (k === 'z' || k === 'backspace') { e.preventDefault(); undo(); }
   else if (k === '+' || k === '=') zoomAt(state.zoom * 1.2);
   else if (k === '-' || k === '_') zoomAt(state.zoom / 1.2);
@@ -460,5 +549,7 @@ speedEl.value = state.speed;
 setMass(state.mass);
 setTrails(state.trails);
 setPaused(false);
-if (state.launched > 0) setHint('Welcome back — your garden kept its orbits. Drag to fling, tap for a circular orbit.');
+const fromLink = loadFromHash();
+window.addEventListener('hashchange', loadFromHash);
+if (!fromLink && state.launched > 0) setHint('Welcome back — your garden kept its orbits. Drag to fling, tap for a circular orbit.');
 requestAnimationFrame(frame);

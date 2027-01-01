@@ -1,7 +1,7 @@
 {
   "slug": "orbit-garden",
   "name": "Orbit Garden",
-  "description": "A gravity sandbox: fling planets around stars, see their predicted paths before you let go, and watch orbits, slingshots and collisions unfold.",
+  "description": "A gravity sandbox: fling planets around stars, see their predicted paths before you let go, and share your system as a link.",
   "tags": ["physics", "simulation", "toy", "science", "canvas", "education"],
-  "changeSummary": "Orbit Garden: add a pannable camera (wheel zooms to cursor, right-drag/arrow-key pan), pinch-zoom and two-finger pan on touch, and Undo (Z) for the last added body"
+  "changeSummary": "Orbit Garden: run the simulation by elapsed time so 120 Hz screens no longer run it too fast; make Clear and scene changes undoable; add edge arrows for off-screen bodies; add Share links that encode the whole garden"
 }

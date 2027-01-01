@@ -860,7 +860,7 @@
   {
     "slug": "orbit-garden",
     "name": "Orbit Garden",
-    "description": "A gravity sandbox: fling planets around stars, see their predicted paths before you let go, and watch orbits, slingshots and collisions unfold.",
+    "description": "A gravity sandbox: fling planets around stars, see their predicted paths before you let go, and share your system as a link.",
     "tags": [
       "physics",
       "simulation",
@@ -869,8 +869,7 @@
       "canvas",
       "education"
     ],
-    "createdAt": "2026-12-07T19:09:55.737Z",
-    "thumb": "orbit-garden/thumb.jpg?v=mxnao3np"
+    "createdAt": "2026-12-07T19:09:55.737Z"
   },
   {
     "slug": "contrast-grid",
