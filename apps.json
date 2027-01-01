@@ -1,5 +1,18 @@
 [
   {
+    "slug": "dusk-lens",
+    "name": "Dusk Lens",
+    "description": "A snapshot arcade game: steer your camera lens over a twilight meadow and frame exactly the creatures each request asks for before the light fades.",
+    "tags": [
+      "game",
+      "arcade",
+      "canvas",
+      "web-audio",
+      "touch"
+    ],
+    "createdAt": "2027-01-01T02:08:05.978Z"
+  },
+  {
     "slug": "lockstep-lanterns",
     "name": "Lockstep Lanterns",
     "description": "A twin-move puzzle race: every move steers two lantern spirits at once, so bump hedges to knock them out of step, dodge the ponds and light both lamps before your oil runs dry.",

@@ -1,0 +1,13 @@
+{
+  "slug": "dusk-lens",
+  "name": "Dusk Lens",
+  "description": "A snapshot arcade game: steer your camera lens over a twilight meadow and frame exactly the creatures each request asks for before the light fades.",
+  "tags": [
+    "game",
+    "arcade",
+    "canvas",
+    "web-audio",
+    "touch"
+  ],
+  "changeSummary": "Add Dusk Lens: a wildlife snapshot arcade game with code-drawn creatures, rising difficulty, film economy, Web Audio SFX and node-tested logic"
+}
