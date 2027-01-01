@@ -1,0 +1,14 @@
+{
+  "slug": "silk-snare",
+  "name": "Silk Snare",
+  "description": "An arcade web-spinning game: drag silk between twigs to snare passing bugs, chain catches for combos and keep your spider fed while wasps slice your web.",
+  "tags": [
+    "game",
+    "arcade",
+    "drawing",
+    "canvas",
+    "web-audio",
+    "touch"
+  ],
+  "changeSummary": "Add Silk Snare: an arcade web-spinning game with silk economy, combos, wasps that cut threads, rising levels, sound, keyboard/touch input and node tests"
+}

@@ -1,0 +1,56 @@
+:root {
+  --bg: #14122a; --panel: rgba(28, 25, 56, .86); --ink: #ece9ff; --mute: #a9a3d6;
+  --accent: #ffb454; --silk: #e8e4ff; --hunger: #ff7a6b; --line: rgba(255,255,255,.12);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f4ead8; --panel: rgba(255, 250, 240, .9); --ink: #2b2540; --mute: #6b6284;
+    --accent: #d9771c; --silk: #7a6fb0; --hunger: #d9483a; --line: rgba(0,0,0,.12); color-scheme: light; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font: 16px/1.4 ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+canvas { flex: 1; width: 100%; min-height: 0; display: block; touch-action: none; outline: none; cursor: crosshair; }
+.hud { display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--line); user-select: none; }
+.stat { display: flex; flex-direction: column; min-width: 44px; }
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+.val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bars { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.bar { position: relative; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.bar i { position: absolute; inset: 0; transform-origin: left; border-radius: 6px; transition: background .2s; }
+.hunger i { background: var(--hunger); }
+.hunger.low i { animation: pulse .5s infinite alternate; }
+.silk i { background: var(--silk); }
+.bar-lbl { position: absolute; z-index: 1; left: 6px; top: -1px; font-size: 10px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--bg); mix-blend-mode: normal; }
+@keyframes pulse { to { opacity: .45; } }
+button { font: inherit; color: var(--ink); background: var(--line); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 18px; cursor: pointer; }
+button:hover { filter: brightness(1.15); }
+button:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.icon { width: 40px; height: 40px; padding: 0; font-size: 15px; flex: none; }
+button.primary { background: var(--accent); color: #1c1430; border: none; font-weight: 800; font-size: 18px; padding: 12px 34px; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(3px); }
+.hidden { display: none !important; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 24px 22px; max-width: 420px;
+  width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); animation: rise .35s cubic-bezier(.2,1.4,.4,1); }
+.card button + button { margin-left: 8px; }
+@keyframes rise { from { transform: translateY(18px) scale(.96); opacity: 0; } }
+h1 { margin: 0 0 6px; font-size: clamp(36px, 10vw, 52px); letter-spacing: -.02em; line-height: 1;
+  background: linear-gradient(120deg, var(--silk), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { margin: 0 0 12px; }
+.how { margin: 8px 0 12px; }
+.legend { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center;
+  font-size: 13px; color: var(--mute); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.gnat { background: #9be38a; } .moth { background: #d7b8ff; } .beetle { background: #6fb3ff; }
+.firefly { background: #ffe066; box-shadow: 0 0 8px #ffe066; } .wasp { background: repeating-linear-gradient(90deg,#ffcc33 0 3px,#222 3px 5px); }
+.keys, .best, .stats { font-size: 13px; color: var(--mute); margin: 12px 0 0; }
+.final { font-size: 54px; font-weight: 900; margin: 0; line-height: 1; color: var(--accent); }
+.final small { display: block; font-size: 13px; font-weight: 600; color: var(--mute); }
+.newbest { font-weight: 800; color: var(--accent); margin: 8px 0 0; animation: pulse .6s infinite alternate; }
+@media (max-width: 420px) { .hud { gap: 6px; padding: 6px 8px; } .val { font-size: 17px; } button.icon { width: 36px; height: 36px; } }
+.card .primary { margin-top: 16px; }
