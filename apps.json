@@ -1,5 +1,18 @@
 [
   {
+    "slug": "grainfall",
+    "name": "Grainfall",
+    "description": "A falling-sand sorting game: slide and tip a plank under a wandering spout and pour every colour of sand into its matching jar before the grains turn muddy.",
+    "tags": [
+      "game",
+      "arcade",
+      "falling-sand",
+      "physics",
+      "sorting"
+    ],
+    "createdAt": "2027-01-02T02:10:32.006Z"
+  },
+  {
     "slug": "silk-snare",
     "name": "Silk Snare",
     "description": "An arcade web-spinning game: drag silk between twigs to snare passing bugs, chain catches for combos and keep your spider fed while wasps slice your web.",

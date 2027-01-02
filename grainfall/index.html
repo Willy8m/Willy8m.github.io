@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grainfall — a falling-sand sorting game</title>
+<meta name="description" content="Grainfall: tilt and slide a plank under a wandering sand spout and pour every colour of grain into its matching jar before the sand turns muddy.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1433'/%3E%3Cpath d='M14 26 L50 36' stroke='%23fff3d6' stroke-width='5' stroke-linecap='round'/%3E%3Cg fill='%23f2b24a'%3E%3Crect x='20' y='8' width='5' height='5'/%3E%3Crect x='25' y='14' width='5' height='5'/%3E%3Crect x='20' y='19' width='5' height='5'/%3E%3C/g%3E%3Cg fill='%233fc1b0'%3E%3Crect x='44' y='44' width='6' height='6'/%3E%3Crect x='38' y='50' width='6' height='6'/%3E%3Crect x='50' y='50' width='6' height='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header class="hud" aria-label="Game status">
+    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Level</span><span id="level" class="val">1</span></div>
+    <div class="stat purity"><span class="lbl">Purity <b id="mult">×1</b></span><span class="bar"><i id="purity"></i></span></div>
+    <div class="btns">
+      <button id="btnPause" class="icon" aria-label="Pause (P)" title="Pause (P)">❚❚</button>
+      <button id="btnMute" class="icon" aria-label="Mute sound (M)" title="Mute (M)">♪</button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="cv" aria-label="Grainfall playfield" role="img"></canvas>
+    <p id="hint" class="hint">Drag or ←/→ to slide · tap or Space to flip</p>
+  </div>
+
+  <section id="ovTitle" class="overlay" aria-labelledby="ttl">
+    <div class="card">
+      <h1 id="ttl">Grain<span>fall</span></h1>
+      <p class="tag">Catch the falling sand on your plank and pour each colour into its matching jar.</p>
+      <ul class="how">
+        <li><kbd>←</kbd><kbd>→</kbd> or drag — slide the plank</li>
+        <li><kbd>Space</kbd> or tap — flip which way it tips</li>
+        <li>Wrong colours muddy the sand. Keep purity above zero.</li>
+      </ul>
+      <button id="btnPlay" class="primary">Play</button>
+      <p class="best">Best: <b id="bestTitle">0</b></p>
+    </div>
+  </section>
+
+  <section id="ovPause" class="overlay hidden" aria-labelledby="pttl">
+    <div class="card">
+      <h2 id="pttl">Paused</h2>
+      <button id="btnResume" class="primary">Resume</button>
+      <button id="btnRestart">Restart</button>
+      <p class="small"><kbd>P</kbd> resume · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+    </div>
+  </section>
+
+  <section id="ovOver" class="overlay hidden" aria-labelledby="ottl">
+    <div class="card">
+      <h2 id="ottl">The sand ran muddy</h2>
+      <p class="final"><span id="finalScore">0</span><small>points</small></p>
+      <p id="finalInfo" class="small"></p>
+      <p id="newBest" class="newbest hidden">New best!</p>
+      <button id="btnAgain" class="primary">Play again</button>
+      <p class="best">Best: <b id="bestOver">0</b></p>
+    </div>
+  </section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

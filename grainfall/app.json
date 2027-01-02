@@ -1,0 +1,13 @@
+{
+  "slug": "grainfall",
+  "name": "Grainfall",
+  "description": "A falling-sand sorting game: slide and tip a plank under a wandering spout and pour every colour of sand into its matching jar before the grains turn muddy.",
+  "tags": [
+    "game",
+    "arcade",
+    "falling-sand",
+    "physics",
+    "sorting"
+  ],
+  "changeSummary": "Add Grainfall, a falling-sand colour-sorting arcade game with a tilting plank, sealing jars and rising levels"
+}
