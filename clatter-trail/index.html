@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clatter Trail — a one-tap domino race</title>
+<meta name="description" content="A one-tap arcade game: set each domino at just the right gap ahead of the toppling chain, leap the cracks, grab gems and never let the clatter catch you.">
+<meta name="theme-color" content="#143b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23143b3a'/%3E%3Crect x='12' y='14' width='14' height='36' rx='3' fill='%23f6ead2' transform='rotate(-18 19 32)'/%3E%3Crect x='34' y='14' width='14' height='36' rx='3' fill='%23f6ead2'/%3E%3Ccircle cx='41' cy='24' r='2.6' fill='%23e5674f'/%3E%3Ccircle cx='41' cy='40' r='2.6' fill='%23e5674f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="stage" aria-label="Game board: a winding trail of dominoes"></canvas>
+
+  <header class="hud" aria-live="off">
+    <div class="stat"><span class="lbl">Score</span><span id="score" class="val">0</span></div>
+    <div class="stat"><span class="lbl">Combo</span><span id="combo" class="val">0</span></div>
+    <div class="stat lives" aria-label="Lives"><span id="lives"></span></div>
+    <div class="btns">
+      <button id="muteBtn" class="icon" aria-label="Mute sound" title="Mute (M)">🔊</button>
+      <button id="pauseBtn" class="icon" aria-label="Pause" title="Pause (P / Esc)">❚❚</button>
+    </div>
+  </header>
+
+  <section id="title" class="overlay show" aria-labelledby="t1">
+    <div class="card">
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h1 id="t1">Clatter Trail</h1>
+      <p class="how">Tap (or press Space) to set the next domino — land it in the <b class="g">green</b> gap, leap the cracks, and stay ahead of the falling chain.</p>
+      <button id="playBtn" class="primary">Play</button>
+      <p class="best">Best: <span id="bestTitle">0</span></p>
+      <p class="keys">Space / tap: place · P: pause · R: restart · M: mute</p>
+    </div>
+  </section>
+
+  <section id="paused" class="overlay" aria-labelledby="t2">
+    <div class="card">
+      <h2 id="t2">Paused</h2>
+      <button id="resumeBtn" class="primary">Resume</button>
+      <button id="restartBtn2">Restart</button>
+    </div>
+  </section>
+
+  <section id="over" class="overlay" aria-labelledby="t3">
+    <div class="card">
+      <h2 id="t3">Chain stopped</h2>
+      <p id="overReason" class="how"></p>
+      <div class="results">
+        <div><span class="lbl">Score</span><b id="finalScore">0</b></div>
+        <div><span class="lbl">Best</span><b id="finalBest">0</b></div>
+        <div><span class="lbl">Tiles</span><b id="finalTiles">0</b></div>
+        <div><span class="lbl">Top combo</span><b id="finalCombo">0</b></div>
+      </div>
+      <p id="newBest" class="newbest" hidden>New best!</p>
+      <button id="againBtn" class="primary">Play again</button>
+    </div>
+  </section>
+
+  <p id="hint" class="hint">Tap when the ghost tile glows green</p>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

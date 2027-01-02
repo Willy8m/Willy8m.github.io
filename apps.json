@@ -1,5 +1,18 @@
 [
   {
+    "slug": "clatter-trail",
+    "name": "Clatter Trail",
+    "description": "A one-tap domino race: set each tile at just the right gap ahead of the toppling chain, leap the cracks, grab gems and never let the clatter catch you.",
+    "tags": [
+      "game",
+      "arcade",
+      "one-button",
+      "timing",
+      "canvas"
+    ],
+    "createdAt": "2027-01-02T08:10:37.736Z"
+  },
+  {
     "slug": "grainfall",
     "name": "Grainfall",
     "description": "A falling-sand sorting game: slide and tip a plank under a wandering spout and pour every colour of sand into its matching jar before the grains turn muddy.",

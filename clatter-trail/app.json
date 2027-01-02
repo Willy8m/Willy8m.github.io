@@ -1,0 +1,13 @@
+{
+  "slug": "clatter-trail",
+  "name": "Clatter Trail",
+  "description": "A one-tap domino race: set each tile at just the right gap ahead of the toppling chain, leap the cracks, grab gems and never let the clatter catch you.",
+  "tags": [
+    "game",
+    "arcade",
+    "one-button",
+    "timing",
+    "canvas"
+  ],
+  "changeSummary": "Add Clatter Trail, a one-tap domino-chain timing arcade game with procedural trails, combos, cracks, gems and tests"
+}
