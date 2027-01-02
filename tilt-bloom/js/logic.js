@@ -236,3 +236,20 @@ export function tilt(state, dir) {
   state.over = emptyCount(board) === 0;
   return { steps, points, chain, level, levelUp: level > prevLevel, over: state.over };
 }
+
+/** Local calendar date as YYYY-MM-DD (for the daily challenge). */
+export function dateKey(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Stable 32-bit seed for a date key (FNV-1a), so everyone gets the same daily tray. */
+export function seedForDate(key) {
+  let h = 0x811c9dc5;
+  const s = `tilt-bloom:${key}`;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}

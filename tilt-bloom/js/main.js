@@ -1,10 +1,12 @@
 // Tilt Bloom — rendering, input and game flow. Rules live in logic.js.
 import {
-  SIZE, CELLS, STONE, newGame, tilt, levelFor, colorsFor, emptyCount,
+  SIZE, CELLS, STONE, newGame, tilt, levelFor, colorsFor, emptyCount, dateKey, seedForDate,
 } from './logic.js';
 import { sfx, unlockAudio, isMuted, setMuted } from './audio.js';
 
 const BEST_KEY = 'tilt-bloom:best';
+const DAILY_PREFIX = 'tilt-bloom:daily:';
+const DEFAULT_HINT = 'Seeds drop in on the high side. Stones crack when seeds bloom beside them.';
 const DX = [0, 1, 0, -1];
 const DY = [-1, 0, 1, 0];
 
@@ -17,6 +19,7 @@ const ui = {
   title: $('title-screen'), pause: $('pause-screen'), over: $('over-screen'),
   titleBest: $('title-best'), finalScore: $('final-score'), finalNote: $('final-note'),
   mute: $('mute-btn'), pauseBtn: $('pause-btn'), hint: $('hint'),
+  dailyNote: $('daily-note'), overTag: $('over-tag'), share: $('share-btn'), modeTag: $('mode-tag'),
 };
 
 // ---------- palette ----------
@@ -44,6 +47,23 @@ darkQuery.addEventListener?.('change', () => { setPalette(); renderNext(); });
 let best = 0;
 try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { /* ignore */ }
 function saveBest() { try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
+// Daily challenge: one seeded tray per local date, with its own best.
+let daily = null; // date key of the daily game in progress, or null for a free game
+function dailyBest(key) {
+  try { return parseInt(localStorage.getItem(DAILY_PREFIX + key), 10) || 0; } catch (e) { return 0; }
+}
+function saveDailyBest(key, v) {
+  try {
+    localStorage.setItem(DAILY_PREFIX + key, String(v));
+    // keep storage tidy: drop daily entries older than the last two weeks
+    const cutoff = dateKey(new Date(Date.now() - 14 * 864e5));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(DAILY_PREFIX) && k.slice(DAILY_PREFIX.length) < cutoff) localStorage.removeItem(k);
+    }
+  } catch (e) { /* ignore */ }
+}
+const modeBest = () => (daily ? dailyBest(daily) : best);
 
 // ---------- sprites (pooled) ----------
 const POOL = CELLS + 16;
@@ -115,19 +135,53 @@ function resetSprites() {
   }
 }
 
-function start() {
+function start(isDaily = daily !== null) {
   unlockAudio();
-  state = newGame();
+  daily = isDaily ? dateKey() : null;
+  state = daily ? newGame(seedForDate(daily)) : newGame();
+  ui.hint.textContent = daily ? `Daily tray ${daily}: everyone gets the same seeds today.` : DEFAULT_HINT;
+  ui.modeTag.classList.toggle('hidden', !daily);
   shownScore = 0;
   queue = []; step = null; pending = -1; lastResult = null;
   for (const p of parts) p.life = 0;
   for (const t of texts) t.life = 0;
   resetSprites();
   mode = 'play';
+  syncPauseBtn();
   showOverlay(null);
   updateHud(false);
   sfx.click();
   canvas.focus?.();
+}
+
+function showTitle() {
+  mode = 'title';
+  daily = null;
+  ui.modeTag.classList.add('hidden');
+  ui.hint.textContent = DEFAULT_HINT;
+  ui.titleBest.textContent = best ? `Your best: ${best}` : 'Tip: plan for the seeds that drop in on the high side.';
+  const db = dailyBest(dateKey());
+  ui.dailyNote.textContent = db ? `Today's daily tray best: ${db}` : 'Daily tray: the same seeds for everyone, new each day.';
+  state = newGame(7);
+  shownScore = 0;
+  queue = []; step = null; pending = -1; lastResult = null;
+  resetSprites();
+  ui.score.textContent = '0';
+  ui.best.textContent = best;
+  ui.level.textContent = '1';
+  ui.fill.style.width = '0';
+  ui.next.textContent = '';
+  ui.next.setAttribute('aria-label', 'Next seeds');
+  syncPauseBtn();
+  showOverlay(ui.title);
+}
+
+function syncPauseBtn() {
+  const p = mode === 'pause';
+  ui.pauseBtn.textContent = p ? '▶' : '❚❚';
+  ui.pauseBtn.setAttribute('aria-label', p ? 'Resume' : 'Pause');
+  ui.pauseBtn.title = p ? 'Resume (P)' : 'Pause (P)';
+  ui.pauseBtn.disabled = mode === 'title' || mode === 'over';
 }
 
 function showOverlay(el) {
@@ -139,21 +193,32 @@ function showOverlay(el) {
 function pause() {
   if (mode !== 'play') return;
   mode = 'pause';
+  syncPauseBtn();
   showOverlay(ui.pause);
 }
 function resume() {
   if (mode !== 'pause') return;
   mode = 'play';
+  syncPauseBtn();
   showOverlay(null);
   last = performance.now();
 }
 
 function gameOver() {
   mode = 'over';
+  syncPauseBtn();
+  const prevDaily = daily ? dailyBest(daily) : 0;
   const isBest = state.score > best;
   if (isBest) { best = state.score; saveBest(); }
+  if (daily && state.score > prevDaily) saveDailyBest(daily, state.score);
+  const isModeBest = daily ? state.score > prevDaily : isBest;
+  const shown = daily ? Math.max(prevDaily, state.score) : best;
+  ui.overTag.textContent = daily ? `Daily tray · ${daily}` : '';
+  ui.overTag.classList.toggle('hidden', !daily);
+  ui.share.classList.toggle('hidden', !daily);
+  ui.share.textContent = 'Copy result';
   ui.finalScore.textContent = state.score;
-  ui.finalNote.textContent = (isBest && state.score > 0 ? 'New best! · ' : `Best ${best} · `) +
+  ui.finalNote.textContent = (isModeBest && state.score > 0 ? (daily ? 'Best today! · ' : 'New best! · ') : `${daily ? 'Today\'s best' : 'Best'} ${shown} · `) +
     `level ${levelFor(state.turn)} · ${state.blooms} blooms · longest cascade ×${Math.max(1, state.bestChain)}`;
   updateHud(false);
   sfx.over();
@@ -165,14 +230,14 @@ function gameOver() {
 function updateHud(bump) {
   ui.score.textContent = shownScore;
   if (bump) { ui.score.classList.remove('pop'); void ui.score.offsetWidth; ui.score.classList.add('pop'); }
-  ui.best.textContent = Math.max(best, shownScore);
+  ui.best.textContent = Math.max(modeBest(), shownScore);
   const lvl = state ? levelFor(state.turn) : 1;
   ui.level.textContent = lvl;
   ui.fill.style.width = state ? `${((state.turn % 14) / 14) * 100}%` : '0';
   renderNext();
 }
 function renderNext() {
-  if (!state) { ui.next.textContent = ''; return; }
+  if (!state || mode === 'title') { ui.next.textContent = ''; return; }
   let html = '';
   for (const v of state.next) {
     html += v === STONE
@@ -543,6 +608,8 @@ window.addEventListener('keydown', (e) => {
     if (mode === 'play') pause(); else if (mode === 'pause') resume();
   } else if (e.code === 'KeyR') {
     if (mode !== 'title') start();
+  } else if (e.code === 'KeyT') {
+    if (mode === 'title' || mode === 'over') start(true);
   } else if (e.code === 'KeyM') {
     toggleMute();
   } else if ((e.code === 'Enter' || e.code === 'Space') && (mode === 'title' || mode === 'over')) {
@@ -588,10 +655,26 @@ function syncMute() {
   ui.mute.setAttribute('aria-pressed', String(isMuted()));
 }
 
-$('play-btn').addEventListener('click', start);
-$('again-btn').addEventListener('click', start);
+$('play-btn').addEventListener('click', () => start(false));
+$('daily-btn').addEventListener('click', () => start(true));
+$('again-btn').addEventListener('click', () => start());
 $('resume-btn').addEventListener('click', resume);
-$('restart-btn').addEventListener('click', start);
+$('restart-btn').addEventListener('click', () => start());
+$('quit-btn').addEventListener('click', showTitle);
+$('menu-btn').addEventListener('click', showTitle);
+ui.share.addEventListener('click', async () => {
+  const text = `Tilt Bloom daily tray ${daily}: ${state.score} points, level ${levelFor(state.turn)}, ` +
+    `${state.blooms} blooms, best cascade ×${Math.max(1, state.bestChain)}\n${location.href.split('#')[0]}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (e2) { ok = false; }
+  }
+  ui.share.textContent = ok ? 'Copied!' : 'Copy failed';
+});
 ui.mute.addEventListener('click', toggleMute);
 ui.pauseBtn.addEventListener('click', () => { if (mode === 'play') pause(); else if (mode === 'pause') resume(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -599,10 +682,6 @@ window.addEventListener('blur', pause);
 
 // ---------- boot ----------
 syncMute();
-ui.best.textContent = best;
-ui.titleBest.textContent = best ? `Your best: ${best}` : 'Tip: plan for the seeds that drop in on the high side.';
-// A decorative demo tray behind the title screen.
-state = newGame(7);
-resetSprites();
-renderNext();
+// A decorative demo tray sits behind the title screen.
+showTitle();
 requestAnimationFrame((t) => { last = t; frame(t); });

@@ -13,7 +13,7 @@
 <main class="app">
   <header class="hud">
     <div class="stat"><span class="lbl">Score</span><span id="score" class="val" aria-live="polite">0</span></div>
-    <div class="stat mid"><span class="lbl">Next</span><span id="next" class="next" aria-label="Next seeds"></span></div>
+    <div class="stat mid"><span class="lbl">Next<span id="mode-tag" class="mode hidden"> · Daily</span></span><span id="next" class="next" aria-label="Next seeds"></span></div>
     <div class="stat right"><span class="lbl">Level <b id="level">1</b></span><span class="best">Best <b id="best">0</b></span></div>
     <div class="tools">
       <button class="icon" id="mute-btn" aria-label="Mute sound" title="Mute (M)">♪</button>
@@ -28,8 +28,10 @@
     <section class="overlay" id="title-screen">
       <h1>Tilt <span>Bloom</span></h1>
       <p class="how">Tilt the tray and <b>every seed slides</b>. Touch three of a colour to make them bloom — don't let the tray fill up.</p>
-      <button class="btn primary" id="play-btn">Play</button>
-      <p class="keys">Swipe, or use <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>WASD</kbd> · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
+      <div class="row"><button class="btn primary" id="play-btn">Play</button>
+      <button class="btn" id="daily-btn">Daily tray</button></div>
+      <p class="small" id="daily-note"></p>
+      <p class="keys">Swipe, or use <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> / <kbd>WASD</kbd> · <kbd>T</kbd> daily tray · <kbd>P</kbd> pause · <kbd>R</kbd> restart · <kbd>M</kbd> mute</p>
       <p class="small" id="title-best"></p>
     </section>
 
@@ -37,13 +39,17 @@
       <h2>Paused</h2>
       <button class="btn primary" id="resume-btn">Resume</button>
       <button class="btn" id="restart-btn">Restart</button>
+      <button class="btn" id="quit-btn">Menu</button>
     </section>
 
     <section class="overlay hidden" id="over-screen">
       <h2>The tray is full</h2>
+      <p class="tag hidden" id="over-tag"></p>
       <p class="final">Score <b id="final-score">0</b></p>
       <p class="small" id="final-note"></p>
-      <button class="btn primary" id="again-btn">Play again</button>
+      <div class="row"><button class="btn primary" id="again-btn">Play again</button>
+      <button class="btn hidden" id="share-btn">Copy result</button>
+      <button class="btn" id="menu-btn">Menu</button></div>
     </section>
   </div>
 

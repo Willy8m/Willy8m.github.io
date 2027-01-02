@@ -131,4 +131,14 @@ test('board never holds an unresolved group after a turn', () => {
   }
 });
 
+test('daily seed is stable per date and differs between dates', () => {
+  assert.equal(L.dateKey(new Date(2027, 0, 2)), '2027-01-02');
+  assert.equal(L.seedForDate('2027-01-02'), L.seedForDate('2027-01-02'));
+  assert.notEqual(L.seedForDate('2027-01-02'), L.seedForDate('2027-01-03'));
+  const a = L.newGame(L.seedForDate('2027-01-02'));
+  const b = L.newGame(L.seedForDate('2027-01-02'));
+  assert.deepEqual([...a.board], [...b.board]);
+  assert.deepEqual(a.next, b.next);
+});
+
 console.log(`\n${n} tests passed`);
